@@ -3,11 +3,19 @@ import path from "node:path";
 
 import { z } from "zod";
 
+import { forms } from "./config";
+
 /** Le variabili del CMS, che servono solo col CMS (D4) */
 const cmsSchema = z.object({
   HELLOCMS_URL: z.url(),
   HELLOCMS_KEY: z.string().startsWith("hcms_"),
   HELLOCMS_WEBHOOK_SECRET: z.string().min(1),
+});
+
+/** L'SMTP del sito e il mittente delle email dei moduli (D8) */
+const mailSchema = z.object({
+  SMTP_URL: z.url({ protocol: /^smtps?$/ }),
+  MAIL_FROM: z.string().min(1),
 });
 
 /**
@@ -24,14 +32,35 @@ export function cmsEnv(): z.infer<typeof cmsSchema> {
   return cmsSchema.parse(process.env);
 }
 
+/** L'SMTP, già validato all'avvio; `null` senza `SMTP_URL`, che fuori produzione manda le email in console (D8) */
+export function mailEnv(): z.infer<typeof mailSchema> | null {
+  return process.env.SMTP_URL ? mailSchema.parse(process.env) : null;
+}
+
+function check<Schema extends z.ZodType>(schema: Schema, title: string): void {
+  const result = schema.safeParse(process.env);
+  if (!result.success) throw new Error(`${title} mancanti o non valide:\n${z.prettifyError(result.error)}`);
+}
+
 /** All'avvio (`src/instrumentation.ts`): un ambiente sbagliato ferma il server, invece di sbagliare alla prima pagina */
 export function validateEnv(): void {
   if (usesCms()) {
-    const result = cmsSchema.safeParse(process.env);
-    if (!result.success) {
-      throw new Error(`Variabili d'ambiente del CMS mancanti o non valide:\n${z.prettifyError(result.error)}`);
+    check(cmsSchema, "Variabili d'ambiente del CMS");
+  } else {
+    if (!existsSync(path.join(process.cwd(), "content", "site.json"))) {
+      throw new Error("Senza HELLOCMS_URL il sito legge content/, ma content/site.json non c'è");
     }
-  } else if (!existsSync(path.join(process.cwd(), "content", "site.json"))) {
-    throw new Error("Senza HELLOCMS_URL il sito legge content/, ma content/site.json non c'è");
+    // Senza CMS un messaggio sono le sue email: un modulo senza avviso lo perderebbe
+    for (const [slug, { emails }] of Object.entries(forms)) {
+      if (!Object.values(emails).some((email) => "to" in email)) {
+        throw new Error(`Senza HELLOCMS_URL ogni modulo vuole un avviso (to), e «${slug}» non ce l'ha`);
+      }
+    }
+  }
+
+  // In produzione le email partono davvero; fuori, senza SMTP_URL, finiscono in console
+  const sendsEmails = Object.values(forms).some(({ emails }) => Object.keys(emails).length > 0);
+  if (sendsEmails && (process.env.NODE_ENV === "production" || process.env.SMTP_URL)) {
+    check(mailSchema, "Variabili d'ambiente delle email");
   }
 }

@@ -75,6 +75,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             const href = details.social[network];
             return href ? [{ label: t(`footer.social.${network}`), href }] : [];
           })}
+          links={Object.values(messages.navigation.footer)}
         />
       </body>
     </html>

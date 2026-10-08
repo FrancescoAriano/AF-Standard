@@ -24,15 +24,22 @@ Il sito sceglie la fonte dei contenuti dall'ambiente:
 Il sito parte su <http://localhost:3000>: `/` è la home italiana, `/en/` l'inglese. Un ambiente sbagliato (il CMS
 senza chiave, o niente CMS e niente `content/site.json`) ferma il server all'avvio, col nome della variabile.
 
+I moduli di `config/forms.json` mandano le loro email dall'SMTP di `SMTP_URL`, col mittente `MAIL_FROM`; in sviluppo,
+senza `SMTP_URL`, le email finiscono nella console del server. In produzione, anche con `npm start` in locale,
+`SMTP_URL` e `MAIL_FROM` servono. Col CMS ogni modulo va creato anche in Moduli → Gestione, con lo stesso slug di
+`forms.json`: è lì che arrivano i messaggi, e nessun test può controllarlo senza scriverne uno.
+
 ## Controlli
 
 ```bash
-npm run check   # lint senza avvisi, tipi (next typegen e tsc), test
-npm run build   # la build: ogni pagina dev'essere statica
+npm run check      # lint senza avvisi, tipi (next typegen e tsc), test
+npm run build      # la build: ogni pagina dev'essere statica
+npm run test:e2e   # la build senza CMS, nel browser: Chromium, Firefox e WebKit
 ```
 
 I test stanno in `test/`: `unit/` gira sempre, `acceptance/` solo con `HELLOCMS_URL` e `HELLOCMS_KEY` nel `.env`, e
-allora vuole `../HelloCMS` acceso.
+allora vuole `../HelloCMS` acceso. `e2e/` fa la build senza CMS e la avvia sulla porta 3100, con le email verso un SMTP
+finto sulla 2525; la prima volta i browser si scaricano con `npx playwright install`.
 
 Per provare il webhook in locale:
 

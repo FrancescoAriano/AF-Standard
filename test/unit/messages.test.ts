@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { routing } from "@/i18n/routing";
+import { forms } from "@/lib/config";
 
 /** I messaggi come li legge next-intl, uno per lingua di `routing.ts` */
 const messages = new Map(
@@ -24,6 +25,23 @@ const hrefsSchema = z.object({
   navigation: z.record(z.string(), linksSchema),
   archive: z.object({ filters: linksSchema }),
 });
+
+/** I testi dei moduli, con le chiavi che vengono da `config/forms.json` */
+const formsTextsSchema = z.object({
+  forms: z.record(
+    z.string(),
+    z.object({
+      title: z.string().min(1),
+      submit: z.string().min(1),
+      sent: z.string().min(1),
+      fields: z.record(z.string(), z.string().min(1)),
+      options: z.record(z.string(), z.record(z.string(), z.string().min(1))).default({}),
+      emails: z.record(z.string(), z.object({ subject: z.string().min(1), text: z.string().min(1) })),
+    }),
+  ),
+});
+
+const sorted = (values: string[]) => values.toSorted();
 
 /** Un percorso col prefisso della sua lingua e la barra finale, o un indirizzo `https://` intero (D2) */
 function isHref(href: string, locale: string): boolean {
@@ -46,6 +64,31 @@ describe("messages/", () => {
       Object.values(links).map(({ href }) => href),
     );
     expect(hrefs.filter((href) => !isHref(href, locale))).toEqual([]);
+  });
+
+  it.each(routing.locales)("%s ha un testo per ogni modulo, campo, scelta ed email di forms.json", (locale) => {
+    const texts = formsTextsSchema.parse(messages.get(locale)).forms;
+    expect(sorted(Object.keys(texts))).toEqual(sorted(Object.keys(forms)));
+    for (const [slug, { fields, emails }] of Object.entries(forms)) {
+      const own = texts[slug];
+      expect(sorted(Object.keys(own.fields)), slug).toEqual(sorted(fields.map(({ name }) => name)));
+      const options = fields.flatMap((field) => (field.type === "select" ? [[field.name, field.options] as const] : []));
+      expect(sorted(Object.keys(own.options)), slug).toEqual(sorted(options.map(([name]) => name)));
+      for (const [name, values] of options) expect(sorted(Object.keys(own.options[name])), name).toEqual(sorted(values));
+      expect(sorted(Object.keys(own.emails)), slug).toEqual(sorted(Object.keys(emails)));
+    }
+  });
+
+  it("nella lingua predefinita le etichette di un modulo non si ripetono, e stanno nei 200 caratteri di submitForm", () => {
+    for (const [slug, { fields }] of Object.entries(formsTextsSchema.parse(messages.get(routing.defaultLocale)).forms)) {
+      const labels = Object.values(fields).map((label) => label.replaceAll(/<\/?\w+>/g, ""));
+      expect(new Set(labels).size, slug).toBe(labels.length);
+      expect(labels.filter((label) => label.length > 200), slug).toEqual([]);
+    }
+  });
+
+  it.each(routing.locales)("%s non ha un apostrofo dritto prima di un tag, che per l'ICU lo renderebbe testo", (locale) => {
+    expect(readFileSync(`messages/${locale}.json`, "utf8")).not.toMatch(/'</);
   });
 
   it("riconosce un href sbagliato", () => {

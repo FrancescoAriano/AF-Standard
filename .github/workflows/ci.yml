@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   check:
-    name: Lint, tipi, test e build senza CMS
+    name: Lint, tipi, test, e build senza CMS nel browser
     runs-on: ubuntu-latest
     env:
       NEXT_TELEMETRY_DISABLED: 1
@@ -25,4 +25,11 @@ jobs:
       - run: npm ci
       # Senza HELLOCMS_URL il test col CMS si salta, e la build legge content/
       - run: npm run check
-      - run: npm run build
+      - run: npx playwright install --with-deps chromium firefox webkit
+      # La build senza CMS, provata in Chromium, Firefox e WebKit (playwright.config.ts)
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright
+          path: test-results/

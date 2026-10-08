@@ -16,6 +16,9 @@
     "header": {
       "blog": { "label": "Blog", "href": "/en/blog/" },
       "contact": { "label": "Contact", "href": "/en/contact/" }
+    },
+    "footer": {
+      "privacy": { "label": "Privacy", "href": "/en/privacy/" }
     }
   },
   "footer": {
@@ -53,5 +56,80 @@
     "title": "Get in touch",
     "email": "Email",
     "phone": "Phone"
+  },
+  "form": {
+    "optional": "optional",
+    "choose": "Choose",
+    "sending": "Sending…",
+    "failed": "Your message wasn't sent: please try again in a few minutes",
+    "trap": "Leave this field empty",
+    "yes": "Yes",
+    "newTab": "opens in a new tab",
+    "errors": {
+      "required": "This field is required",
+      "select": "Choose one of the options",
+      "checkbox": "Tick the box to continue",
+      "email": "Enter a valid email address, like name@example.com",
+      "tel": "Enter a valid phone number, with digits, spaces and the +",
+      "url": "Enter a full web address, like https://example.com",
+      "number": "Enter a number, like 1500",
+      "date": "Enter a valid date",
+      "tooLong": "{max, number} characters at most"
+    }
+  },
+  "forms": {
+    "contatti": {
+      "title": "Write to us",
+      "fields": {
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "message": "Message",
+        "privacy": "I have read the <privacy>privacy policy</privacy>"
+      },
+      "submit": "Send",
+      "sent": "Thank you: we'll reply within one working day",
+      "emails": {
+        "notify": {
+          "subject": "A message from the website",
+          "text": "A visitor wrote from the Contact form."
+        },
+        "confirm": {
+          "subject": "We received your message",
+          "text": "Thank you for writing to us: we'll reply within one working day.\n\nDemo"
+        }
+      }
+    },
+    "preventivo": {
+      "title": "Request a quote",
+      "fields": {
+        "name": "Name",
+        "email": "Email",
+        "service": "Service",
+        "budget": "Budget in euros",
+        "start": "Start date",
+        "message": "Message",
+        "privacy": "I have read the <privacy>privacy policy</privacy>"
+      },
+      "options": {
+        "service": {
+          "consulenza": "Consulting",
+          "progettazione": "Design",
+          "assistenza": "Support"
+        }
+      },
+      "submit": "Request the quote",
+      "sent": "Thank you: we'll send you the quote within two working days",
+      "emails": {
+        "notify": {
+          "subject": "A quote request from the website",
+          "text": "A visitor requested a quote."
+        },
+        "confirm": {
+          "subject": "We received your request",
+          "text": "Thank you for your request: we'll send you the quote within two working days.\n\nDemo"
+        }
+      }
+    }
   }
 }

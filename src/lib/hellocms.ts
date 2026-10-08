@@ -19,7 +19,15 @@ export async function hellocms<T>(query: string, variables: Record<string, unkno
   "use cache";
   cacheLife("max");
   cacheTag(...tags);
+  return request<T>(query, variables);
+}
 
+/** Una mutation, fuori dalla cache e senza aree: `submitForm` dei moduli (D8) */
+export async function hellocmsMutation<T>(mutation: string, variables: Record<string, unknown>): Promise<T> {
+  return request<T>(mutation, variables);
+}
+
+async function request<T>(query: string, variables: Record<string, unknown>): Promise<T> {
   const { HELLOCMS_URL, HELLOCMS_KEY } = cmsEnv();
   const response = await fetch(`${HELLOCMS_URL}/api/graphql`, {
     method: "POST",

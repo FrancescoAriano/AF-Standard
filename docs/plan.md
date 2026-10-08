@@ -1,6 +1,6 @@
 # HelloStandard — piano di ricostruzione
 
-Stato: **v1** (2026-10-08): decisioni chiuse con l'utente; completate S1, S2 e S3. Il CMS che il sito legge sta in
+Stato: **v1** (2026-10-08): decisioni chiuse con l'utente; completate S1, S2, S3 e S4. Il CMS che il sito legge sta in
 `../HelloCMS/docs/plan.md` (decisioni) e in `../HelloCMS/docs/frontend.md` (l'API).
 
 ## 0. Come si usa
@@ -564,7 +564,7 @@ errore. La CI del modello fa `check`, la build senza CMS e i test nel browser.
 S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → S10 → S11
 ```
 
-Stato: completate S1, S2 e S3.
+Stato: completate S1, S2, S3 e S4.
 
 ### S1 — Fondamenta
 
@@ -644,6 +644,12 @@ Stato: completate S1, S2 e S3.
   Moduli → Messaggi del CMS; con l'SMTP spento il visitatore vede l'errore e nel CMS non arriva niente; un campo
   sbagliato mostra l'errore accanto a sé, coi valori rimasti e senza una richiesta al server; il campo trappola pieno
   non manda niente; senza CMS partono solo le email; i test nel browser sono verdi nei tre browser.
+- **Completata** (2026-10-08). Deviazioni: l'SMTP finto del test nel browser è `smtp-server`, fra i pacchetti di
+  sviluppo, perché la build di produzione vuole un SMTP e il test prova anche le email rifiutate; la mutation
+  `SubmitForm`, che non ha una rotta, sta in `src/lib/query.ts`; il consenso porta a `navigation.footer.privacy`, che
+  il piede mostra; i campi hanno `autocomplete` in `forms.json`; gli errori sono nel colore d'accento; `color-scheme`
+  nei token, per i controlli nativi in scuro; il test col CMS prova la mutation con un messaggio vuoto, perché uno slug
+  si prova solo scrivendo un messaggio; nella CI `test:e2e` fa anche la build senza CMS.
 
 ### S5 — SEO, redirect e produzione
 

@@ -1,0 +1,30 @@
+{
+  "contatti": {
+    "fields": [
+      { "name": "name", "type": "text", "required": true, "maxLength": 200, "autocomplete": "name" },
+      { "name": "email", "type": "email", "required": true, "maxLength": 200, "autocomplete": "email" },
+      { "name": "phone", "type": "tel", "maxLength": 30, "autocomplete": "tel" },
+      { "name": "message", "type": "textarea", "required": true },
+      { "name": "privacy", "type": "checkbox", "required": true }
+    ],
+    "emails": {
+      "notify": { "to": ["info@demo.example"] },
+      "confirm": { "toField": "email" }
+    }
+  },
+  "preventivo": {
+    "fields": [
+      { "name": "name", "type": "text", "required": true, "maxLength": 200, "autocomplete": "name" },
+      { "name": "email", "type": "email", "required": true, "maxLength": 200, "autocomplete": "email" },
+      { "name": "service", "type": "select", "required": true, "options": ["consulenza", "progettazione", "assistenza"] },
+      { "name": "budget", "type": "number" },
+      { "name": "start", "type": "date" },
+      { "name": "message", "type": "textarea", "maxLength": 2000 },
+      { "name": "privacy", "type": "checkbox", "required": true }
+    ],
+    "emails": {
+      "notify": { "to": ["info@demo.example", "commerciale@demo.example"] },
+      "confirm": { "toField": "email" }
+    }
+  }
+}

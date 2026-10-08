@@ -12,7 +12,8 @@ import { loadLayout } from "@/app/[locale]/load";
 import { loadUris } from "@/app/load";
 import { routing } from "@/i18n/routing";
 import { contentUris } from "@/lib/content";
-import { hellocms } from "@/lib/hellocms";
+import { hellocms, hellocmsMutation } from "@/lib/hellocms";
+import { SUBMIT_FORM } from "@/lib/query";
 
 // Fuori da Next `"use cache"` non c'è, e le sue funzioni vanno a vuoto
 vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
@@ -93,6 +94,14 @@ describe.skipIf(!process.env.HELLOCMS_URL || !process.env.HELLOCMS_KEY)("HelloCM
     });
     expect(cardsOf(fromCms)?.nodes.length).toBeGreaterThan(0);
     expect(withoutCursors(fromContent)).toEqual(withoutCursors(fromCms));
+  });
+
+  // Un messaggio vero finirebbe nella posta del cliente, e lo slug il CMS lo cerca solo dopo aver validato i campi: un
+  // messaggio vuoto prova la mutation contro lo schema senza scrivere niente
+  it("accetta la mutation SubmitForm, e rifiuta un messaggio vuoto senza salvarlo", async () => {
+    await expect(hellocmsMutation(SUBMIT_FORM, { form: "contatti", locale: "it", fields: [] })).rejects.toThrow(
+      "Il messaggio è vuoto",
+    );
   });
 
   it.each(routing.locales)("ha ogni percorso del menu e dei filtri di %s", async (locale) => {

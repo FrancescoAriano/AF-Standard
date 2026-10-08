@@ -17,6 +17,24 @@ Modello:
 
 ---
 
+## 2026-10-08 · S4 — Moduli e test nel browser
+
+- **Fatto**: `config/forms.json` («contatti», «preventivo») col suo schema in `src/lib/config.ts`; testi in `form` e
+  `forms`; `SiteForm` e `FormFields` con `useActionState`, lo schema di `form-schema.ts` nei due lati, `sendForm` (D8);
+  email con nodemailer, in console senza `SMTP_URL`; i moduli in Contatti; Playwright con axe-core nei tre browser, e
+  nella CI. Provato contro `../HelloCMS`: un messaggio per modulo e lingua in Moduli → Messaggi, otto email in console;
+  con l'SMTP spento l'errore, e nessun messaggio nel CMS. 151 test unitari e col CMS, 84 nel browser, due giri verdi.
+- **Deviazioni dal piano**: `smtp-server` per l'SMTP finto del test nel browser; la mutation in `src/lib/query.ts`;
+  `navigation.footer.privacy`, link del consenso e del piede; `autocomplete` in `forms.json`; `color-scheme` nei token.
+- **Pattern nuovi**: un modulo → `site-form.tsx`; uno schema in server e browser → `form-schema.ts`; testi con chiavi da
+  `config/` → `formTexts()`; test nel browser → `test/e2e/forms.spec.ts`.
+- **Debiti**: lo slug di un modulo nel CMS non si prova senza scrivere un messaggio (lo dice il README); in WebKit su
+  macOS Tab salta i link e il test usa Option+Tab; Next segnala in sviluppo che i `params` della pagina, fuori da
+  `Suspense`, rendono la navigazione non istantanea (S11).
+- **Per la prossima sessione**: `npm start` in locale vuole `SMTP_URL` e `MAIL_FROM`; il CMS sulla 3001 è partito con la
+  build di `../HelloCMS` già fatta, senza ricompilare, perché lì c'erano modifiche in corso. Nel database di sviluppo
+  restano i quattro messaggi di prova («Prova S4», «Test S4»).
+
 ## 2026-10-08 · S3 — Il blog: filtri, «Mostra altri» e breadcrumb
 
 - **Fatto**: `Pagina` con `ancestors`, `genitore`, le categorie dei filtri e `pageInfo`; senza CMS cursore, antenati e

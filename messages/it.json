@@ -16,6 +16,9 @@
     "header": {
       "blog": { "label": "Blog", "href": "/blog/" },
       "contact": { "label": "Contatti", "href": "/contatti/" }
+    },
+    "footer": {
+      "privacy": { "label": "Privacy", "href": "/privacy/" }
     }
   },
   "footer": {
@@ -53,5 +56,80 @@
     "title": "Recapiti",
     "email": "Email",
     "phone": "Telefono"
+  },
+  "form": {
+    "optional": "facoltativo",
+    "choose": "Scegli",
+    "sending": "Invio in corso…",
+    "failed": "Il messaggio non è partito: riprova fra qualche minuto",
+    "trap": "Lascia vuoto questo campo",
+    "yes": "Sì",
+    "newTab": "si apre in una nuova scheda",
+    "errors": {
+      "required": "Questo campo è obbligatorio",
+      "select": "Scegli una delle voci",
+      "checkbox": "Spunta la casella per continuare",
+      "email": "Scrivi un indirizzo email valido, come nome@esempio.it",
+      "tel": "Scrivi un numero di telefono valido, con cifre, spazi e il +",
+      "url": "Scrivi un indirizzo web intero, come https://esempio.it",
+      "number": "Scrivi un numero, come 1500",
+      "date": "Scrivi una data valida",
+      "tooLong": "Al massimo {max, number} caratteri"
+    }
+  },
+  "forms": {
+    "contatti": {
+      "title": "Scrivici",
+      "fields": {
+        "name": "Nome",
+        "email": "Email",
+        "phone": "Telefono",
+        "message": "Messaggio",
+        "privacy": "Ho letto l’<privacy>informativa sulla privacy</privacy>"
+      },
+      "submit": "Invia",
+      "sent": "Grazie: ti risponderemo entro un giorno lavorativo",
+      "emails": {
+        "notify": {
+          "subject": "Un messaggio dal sito",
+          "text": "Un visitatore ha scritto dal modulo Contatti."
+        },
+        "confirm": {
+          "subject": "Abbiamo ricevuto il tuo messaggio",
+          "text": "Grazie per averci scritto: ti risponderemo entro un giorno lavorativo.\n\nDemo"
+        }
+      }
+    },
+    "preventivo": {
+      "title": "Richiedi un preventivo",
+      "fields": {
+        "name": "Nome",
+        "email": "Email",
+        "service": "Servizio",
+        "budget": "Budget in euro",
+        "start": "Data d'inizio",
+        "message": "Messaggio",
+        "privacy": "Ho letto l’<privacy>informativa sulla privacy</privacy>"
+      },
+      "options": {
+        "service": {
+          "consulenza": "Consulenza",
+          "progettazione": "Progettazione",
+          "assistenza": "Assistenza"
+        }
+      },
+      "submit": "Chiedi il preventivo",
+      "sent": "Grazie: ti manderemo il preventivo entro due giorni lavorativi",
+      "emails": {
+        "notify": {
+          "subject": "Una richiesta di preventivo dal sito",
+          "text": "Un visitatore ha chiesto un preventivo."
+        },
+        "confirm": {
+          "subject": "Abbiamo ricevuto la tua richiesta",
+          "text": "Grazie per la richiesta: ti manderemo il preventivo entro due giorni lavorativi.\n\nDemo"
+        }
+      }
+    }
   }
 }

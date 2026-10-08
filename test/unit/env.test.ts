@@ -5,6 +5,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { register } from "@/instrumentation";
+import { forms } from "@/lib/config";
 import { usesCms, validateEnv } from "@/lib/env";
 
 const CMS = {
@@ -39,6 +40,32 @@ describe("l'ambiente", () => {
 
     vi.spyOn(process, "cwd").mockReturnValue(mkdtempSync(path.join(tmpdir(), "hellostandard-")));
     expect(validateEnv).toThrow(/content\/site\.json/);
+  });
+
+  it("senza CMS vuole un avviso per ogni modulo", () => {
+    stubEnv({ HELLOCMS_URL: "" });
+    const emails = forms.contatti.emails;
+    forms.contatti.emails = { confirm: { toField: "email" } };
+    try {
+      expect(validateEnv).toThrow(/contatti/);
+    } finally {
+      forms.contatti.emails = emails;
+    }
+  });
+
+  it("in produzione vuole l'SMTP e il mittente delle email", () => {
+    stubEnv({ ...CMS, NODE_ENV: "production", SMTP_URL: "", MAIL_FROM: "" });
+    expect(validateEnv).toThrow(/SMTP_URL/);
+
+    stubEnv({ SMTP_URL: "https://smtp.example.com", MAIL_FROM: "Demo <sito@demo.example>" });
+    expect(validateEnv).toThrow(/SMTP_URL/);
+
+    stubEnv({ SMTP_URL: "smtps://utente:password@smtp.example.com:465" });
+    expect(validateEnv).not.toThrow();
+
+    // Fuori produzione, senza SMTP_URL, le email finiscono in console
+    stubEnv({ NODE_ENV: "development", SMTP_URL: "", MAIL_FROM: "" });
+    expect(validateEnv).not.toThrow();
   });
 
   it("si valida all'avvio del server Node", async () => {

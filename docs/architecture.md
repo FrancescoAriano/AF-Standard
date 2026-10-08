@@ -10,17 +10,22 @@ con `@tailwindcss/turbopack`: le impostazioni di `create-next-app` 16.4, col cod
 
 | Pacchetto     | A cosa serve                                                                                 |
 | ------------- | -------------------------------------------------------------------------------------------- |
-| `next-intl`   | lingue, indirizzi col prefisso e testi di `messages/` (D7)                                   |
-| `zod`         | la validazione ai confini: ambiente, file di `content/`, corpo del webhook                    |
-| `server-only` | fa fallire la build se `hellocms.ts` o `content.ts` finiscono in un componente client         |
-| `vitest`      | i test di `test/`                                                                             |
-| `@types/node` | i tipi di Node 24, il runtime del sito (il template porta quelli di Node 20)                   |
+| `next-intl`             | lingue, indirizzi col prefisso e testi di `messages/` (D7)                                   |
+| `zod`                   | la validazione ai confini: ambiente, `config/`, `content/`, webhook, moduli (Zod mini nel browser) |
+| `server-only`           | fa fallire la build se `hellocms.ts`, `content.ts` o `forms.ts` finiscono in un componente client |
+| `nodemailer`            | le email dei moduli dall'SMTP del sito (D8), coi tipi di `@types/nodemailer`                   |
+| `vitest`                | i test di `test/unit/` e `test/acceptance/`                                                   |
+| `@playwright/test`      | il test nel browser di `test/e2e/`, in Chromium, Firefox e WebKit                             |
+| `@axe-core/playwright`  | le violazioni di accessibilità nel test nel browser, in chiaro e in scuro                     |
+| `smtp-server`           | l'SMTP finto del test nel browser (`test/e2e/smtp.mts`), coi tipi di `@types/smtp-server`     |
+| `@types/node`           | i tipi di Node 24, il runtime del sito (il template porta quelli di Node 20)                   |
 
 ## Struttura
 
 ```text
-messages/{lingua}.json          i testi dell'interfaccia, il menu (`navigation.header`) e l'indirizzo di «Tutti» dei
-                                filtri (`archive.filters.post`), per lingua (D2)
+messages/{lingua}.json          i testi dell'interfaccia, i menu (`navigation.header` e `.footer`), l'indirizzo di
+                                «Tutti» dei filtri (`archive.filters.post`) e i testi dei moduli (`form`, `forms`) (D2)
+config/forms.json               i moduli per slug: campi ed email, senza testi (D2, D8)
 content/
   site.json                     senza CMS: nome, indirizzo e anagrafica del sito (D4)
   {lingua}/…                    un file per indirizzo: `it/index.json` è `/`, `en/blog/new-office.json` è
@@ -35,7 +40,7 @@ src/
     globals.css                 i token del design (D10)
     query.ts · load.ts          la query Uris (Q12): gli indirizzi del sito, per generateStaticParams e la sitemap
     [locale]/
-      layout.tsx                il layout radice: <html lang>, «Salta al contenuto», piede
+      layout.tsx                il layout radice: <html lang>, «Salta al contenuto», piede coi link di servizio
       query.ts · load.ts · content.ts   la query Layout, dal CMS o da content/site.json
       site-header.tsx           la testata: dati del layout, menu e traduzioni del nodo
       [[...uri]]/               page.tsx, con query.ts · load.ts · content.ts: la query Pagina di ogni indirizzo,
@@ -47,14 +52,23 @@ src/
                                 del breadcrumb compresi
   components/                   header, nav-links, languages, breadcrumb, footer, hero, rich-text, item-grid,
                                 item-list (client: «Mostra altri»), term-links
+    form/                       site-form (sul server: campi e testi del modulo), form-fields (il form nel browser)
   lib/
-    env.ts                      gli schemi dell'ambiente, usesCms(), cmsEnv(), validateEnv()
-    hellocms.ts                 la chiamata all'API, in cache coi tag
+    env.ts                      gli schemi dell'ambiente, usesCms(), cmsEnv(), mailEnv(), validateEnv()
+    config.ts                   gli schemi dei JSON di config/, letti all'import
+    hellocms.ts                 la chiamata all'API, in cache coi tag, e la mutation fuori cache
+    query.ts                    la mutation SubmitForm, che non ha una rotta
+    form-schema.ts              lo schema dei valori di un modulo, nel server e nel browser
+    forms.ts                    i testi dei moduli, i campi per submitForm, le email
+    form-action.ts              sendForm, la server action di ogni modulo
     content.ts                  senza CMS: i file, l'indice per indirizzo, i pezzi comuni degli schemi e i calcoli
                                 (pagine di archivi e termini, antenati, termini dei filtri)
 test/
-  unit/                         messaggi, query e scelta della fonte, ambiente, webhook, content/ e i suoi calcoli
-  acceptance/cms.test.ts        contro il CMS vero: Layout, lingue, Uris, parità di ogni indirizzo, menu
+  unit/                         messaggi, query e scelta della fonte, ambiente, webhook, content/ e i suoi calcoli,
+                                config/, moduli
+  acceptance/cms.test.ts        contro il CMS vero: Layout, lingue, Uris, parità di ogni indirizzo, menu, SubmitForm
+  e2e/                          nel browser, sulla build senza CMS: navigazione, 404, moduli, axe-core; smtp.mts
+playwright.config.ts            i tre browser, la build sulla porta 3100 e l'SMTP finto sulla 2525
 ```
 
 Non c'è `src/app/layout.tsx`: il layout radice è quello di `[locale]`, come vuole next-intl con `next/root-params`.
@@ -62,7 +76,7 @@ Non c'è `src/app/layout.tsx`: il layout radice è quello di `[locale]`, come vu
 ## Le due fonti
 
 La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). `usesCms()` si chiama solo nel
-`load.ts` di ogni query, nel webhook, nell'invio dei moduli (S4) e in `validateEnv()`, e
+`load.ts` di ogni query, nel webhook, nell'invio dei moduli (`src/lib/form-action.ts`) e in `validateEnv()`, e
 `test/unit/queries.test.ts` lo prova. Rotte e componenti ricevono lo stesso tipo dalle due fonti.
 
 - **Col CMS**: `hellocms<T>(query, variables, tags)` (`src/lib/hellocms.ts`) è una funzione `"use cache"` con
@@ -113,6 +127,14 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
 - **Un componente**: `src/components/item-grid.tsx`. Props semplici (testi, link, immagini come `{ src, alt, width,
   height }`), nessun tipo delle query né testo proprio. Un'immagine sta in un riquadro `bg-current/5` con `fill`, e le
   proporzioni dalle sue misure quando ci sono.
+- **Un modulo**: `<SiteForm form="contatti" />` (`src/components/form/site-form.tsx`) in un template; il modulo nuovo
+  sta in `config/forms.json`, i suoi testi in `forms.{slug}` di ogni lingua, e nel CMS in Moduli → Gestione.
+- **Lo stesso schema nel server e nel browser**: `src/lib/form-schema.ts`. Zod mini a namespace, da file server solo
+  tipi, e i testi già scritti nelle props.
+- **Testi con chiavi che vengono da `config/`**: `formTexts()` di `src/lib/forms.ts`, un `createTranslator()` per livello
+  su un tipo scritto a mano.
+- **Un test nel browser**: `test/e2e/forms.spec.ts`. Elementi per ruolo ed etichetta, errori con
+  `toHaveAccessibleDescription`, i casi senza JavaScript in un `describe` con `javaScriptEnabled: false`.
 - **I testi**: nei componenti server `getTranslations()`, coi tipi di `src/global.ts`; il menu con `getMessages()`. Ai
   componenti client un `NextIntlClientProvider` ristretto ai loro testi, come quello del layout per `error.tsx`, mai
   tutti i messaggi.
@@ -122,6 +144,51 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
   fuori cache, un cookie o un header fermano `next dev` e la build. `generateStaticParams` del layout dà le lingue,
   quello del catch-all gli indirizzi di `loadUris()` nella lingua, home compresa (`{ uri: [] }`); un indirizzo che non
   c'è si genera alla prima visita e resta.
+
+## Moduli
+
+Un modulo è una voce di `config/forms.json` (D2, D8), con lo slug di Moduli → Gestione del CMS come chiave: i campi
+(`name`, `type`, `required`, `maxLength`, `options`, `autocomplete`) e le email, per nome (`notify` con `to`, `confirm`
+con `toField`). I testi stanno in `messages/`: `forms.{slug}` (titolo, etichette, scelte, bottone, conferma, oggetto e
+testo di ogni email) e `form`, comuni (facoltativo, scegli, invio in corso e fallito, un errore per tipo, «Sì»).
+
+- **Lo schema di `forms.json`** (`src/lib/config.ts`) vuole per ogni tipo le sole sue chiavi; nomi camelCase senza
+  `_`, perché sono chiavi dei testi e `name` degli input, e così non incontrano il campo trappola (`website_url`); nomi
+  unici; da 1 a 50 campi e `maxLength` al più 5000, i tetti di `submitForm`; la conferma su un campo email
+  obbligatorio. `validateEnv()` aggiunge le regole che dipendono dall'ambiente: senza CMS ogni modulo vuole un avviso,
+  e in produzione, se un modulo manda email, `SMTP_URL` e `MAIL_FROM`. Che lo slug esista nel CMS nessun test lo può
+  dire senza scrivere un messaggio: il CMS valida i campi prima di cercare il modulo, e il test col CMS prova solo la
+  mutation, con un messaggio vuoto.
+- **I testi** li legge `formTexts()` (`src/lib/forms.ts`) con `getMessages({ locale })`, che vale anche nella server
+  action, dove `next/root-params` non c'è. Campi, scelte ed email hanno nomi che vengono da `forms.json`, e i tipi di
+  next-intl seguono una sola parte variabile per chiave: un `createTranslator()` per livello (etichette, scelte di un
+  campo, email), sul tipo scritto in `FormTexts`. Che ogni nome abbia il suo testo lo prova `messages.test.ts`, con le
+  etichette uniche e nei 200 caratteri del CMS. Il consenso porta all'informativa col tag `<privacy>`, verso
+  `navigation.footer.privacy`, e in una scheda nuova, così il modulo tiene i valori; davanti al tag l'apostrofo è
+  `’`, perché per l'ICU uno dritto lo renderebbe testo.
+- **`SiteForm`** (`src/components/form/site-form.tsx`) prepara sul server i campi con etichette, scelte ed errori nella
+  lingua della pagina, e lega modulo e lingua a `sendForm`. **`FormFields`** (`form-fields.tsx`) è il form nel browser,
+  con `useActionState`: `noValidate`, lo schema di `src/lib/form-schema.ts` all'invio e poi a ogni modifica, l'errore
+  sotto il campo con `aria-describedby` e `aria-invalid`, il focus sul primo da correggere; `required`, `type`,
+  `maxlength` e `autocomplete` restano per lettori di schermo e tastiere. Invia da `onSubmit` con `startTransition`,
+  perché l'`action` di React dopo l'invio svuoterebbe il form, e se le email non partono i valori resterebbero persi.
+  La conferma prende il posto del form, col focus; quando Next nasconde la pagina (Activity) un `useLayoutEffect` di
+  pulizia cambia la chiave del form, che torna vuoto. Gli id vengono da `useId()`, unici anche fra pagine nascoste.
+  Senza JavaScript il form va al server, che rimanda la pagina con errori e valori nello stesso posto.
+- **Lo schema dei valori** va nel bundle del browser: Zod mini importato a namespace, e da `config.ts` solo tipi, così
+  `forms.json` con i suoi indirizzi resta sul server (`forms.test.ts` lo controlla). Ogni campo porta gli errori già
+  scritti nella sua lingua, quindi il browser non formatta testi. Le regole sono quelle dell'HTML: valori senza spazi
+  intorno e con gli a capo di Windows contati come uno, come `maxlength`; un facoltativo vuoto vale `undefined`;
+  `z.email()`, l'URL solo `http(s)`, la data `AAAA-MM-GG`, il numero col punto.
+- **`sendForm`** (`src/lib/form-action.ts`) segue D8: modulo e lingua, che arrivano dal browser, in `forms.json` e in
+  `routing.ts`, o lancia; il campo trappola pieno risponde come un invio; lo schema, con gli errori e i valori
+  rimandati; le email tutte insieme, e se una non parte lo stato `failed` coi valori e niente al CMS; infine, col CMS,
+  `submitForm` con `hellocmsMutation()`, il cui errore va nei log. Etichette e scelte vanno al CMS e negli avvisi nella
+  lingua predefinita (`submissionFields()`), la lingua del visitatore in `locale`.
+- **Le email** (`sendEmails()`): un avviso va agli indirizzi di `to`, nella lingua predefinita, col suo testo, le righe
+  `Etichetta: valore` dei campi pieni e il `Reply-To` del primo campo email; una conferma va all'indirizzo di
+  `toField`, nella lingua del visitatore, col solo suo testo. Partono con nodemailer dall'SMTP di `SMTP_URL`; fuori
+  produzione, senza, finiscono in console.
 
 ## Indirizzi
 
@@ -170,6 +237,11 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
 `max-w-5xl` con `px-6`, i titoli delle pagine sono `text-4xl`, quelli delle sezioni `text-2xl`, le etichette
 `text-sm uppercase tracking-widest`, i bottoni pillole col bordo; la pagina aperta nel menu è in `text-accent`.
 
+I campi dei moduli hanno angoli di 4 px (`rounded`) e il bordo `border-current/60`; un errore colora il bordo e il
+testo sotto il campo con l'accento, l'unico colore degli stati. `color-scheme: light dark` fa seguire il tema ai
+controlli nativi (data, selezione, spunta), e la spunta ha l'accento (`accent-accent`). Il piede ha le pagine di
+servizio di `navigation.footer`, l'informativa sulla privacy.
+
 Il testo formattato passa solo da `RichText` (`src/components/rich-text.tsx`), con gli stili scritti lì in Tailwind
 (titoli, elenchi, citazioni, link sottolineati): `@tailwindcss/typography` porterebbe colori e misure da riscrivere.
 Le immagini passano da `next/image`, con gli store Vercel Blob e i segnaposto di «Demo» (`picsum.photos/seed/`) fra i
@@ -180,12 +252,18 @@ decorativa (`alt=""`), perché il link ha già il titolo. Le date si scrivono co
 ## Ambiente e controlli
 
 Le variabili sono in `.env.example`, e `validateEnv()` le controlla all'avvio: col CMS `HELLOCMS_URL`, `HELLOCMS_KEY`
-(`hcms_…`) e `HELLOCMS_WEBHOOK_SECRET`; senza CMS deve esserci `content/site.json`. Se mancano il server non si
-prepara: risponde 500 a tutto e scrive nei log le variabili che mancano.
+(`hcms_…`) e `HELLOCMS_WEBHOOK_SECRET`; senza CMS deve esserci `content/site.json`, e ogni modulo vuole un avviso; in
+produzione, o con `SMTP_URL`, servono `SMTP_URL` (`smtp://` o `smtps://`) e `MAIL_FROM`. Se mancano il server non si
+prepara: risponde 500 a tutto e scrive nei log le variabili che mancano. `validateEnv()` non gira nella build, che
+quindi non vuole l'SMTP; `npm start` in locale sì.
 
 `npm run check` è lint senza avvisi, `next typegen` con `tsc` e Vitest. Vitest legge il `.env` come Next, così il
-test col CMS gira quando `HELLOCMS_URL` e `HELLOCMS_KEY` ci sono, e si salta senza. La CI
-(`.github/workflows/ci.yml`) fa `check` e la build senza CMS.
+test col CMS gira quando `HELLOCMS_URL` e `HELLOCMS_KEY` ci sono, e si salta senza. `npm run test:e2e` è Playwright
+(`playwright.config.ts`): fa la build senza CMS (`HELLOCMS_URL` vuota vince sul `.env`) e la avvia sulla 3100, con
+l'SMTP finto di `test/e2e/smtp.mts` sulla 2525, che rifiuta gli indirizzi di `rifiuta.example`; prova i tre browser.
+I test cercano gli elementi per ruolo ed etichetta; in WebKit su macOS Tab salta i link, come Safari, e si usa
+Option+Tab. La CI (`.github/workflows/ci.yml`) fa `check`, poi installa i browser e fa `test:e2e`, che contiene la
+build senza CMS.
 
 ## Deviazioni dalle impostazioni predefinite
 
@@ -199,6 +277,8 @@ test col CMS gira quando `HELLOCMS_URL` e `HELLOCMS_KEY` ci sono, e si salta sen
 | `@types/node` 24                             | il runtime è Node 24, come nel CMS                                                        |
 | `NextIntlClientProvider` coi soli testi client | la guida di next-intl passa tutti i messaggi, che avranno anche le email dei moduli (D7) |
 | `server-only` vuoto nei test                 | fuori dai React Server Components lancerebbe; Next fa lo stesso con `react-server`         |
+| `smtp-server` fra i pacchetti di sviluppo    | il test nel browser prova le email dei moduli, partite e rifiutate, sulla build di produzione |
+| `color-scheme: light dark` in `globals.css`  | senza, in scuro i controlli nativi dei moduli restano chiari                               |
 
 ## Deviazioni dalle WCAG e da `AGENTS.md`
 
