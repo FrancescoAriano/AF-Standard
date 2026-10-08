@@ -16,7 +16,7 @@ con `@tailwindcss/turbopack`: le impostazioni di `create-next-app` 16.4, col cod
 | `nodemailer`            | le email dei moduli dall'SMTP del sito (D8), coi tipi di `@types/nodemailer`                   |
 | `@vercel/analytics`     | `<Analytics />` nel layout: le visite di Vercel Web Analytics, senza cookie (D9)               |
 | `next-transition-router` | il velo fra le pagine: intercetta i link e lascia animare uscita ed entrata (D11)             |
-| `motion`                | la tenda del velo, il cursore, il bottone che si riempie e lo stato del puntatore (D12)        |
+| `motion`                | la tenda del velo, il cursore, il bottone che si riempie, lo stato del puntatore e le scene di scroll degli effetti (D12) |
 | `lenis`                 | lo scorrimento morbido, che segue le ancore e rispetta «riduci movimento» (D12)               |
 | `swiper`                | la galleria degli articoli, col suo core montato in un effetto (Movimento, sotto)              |
 | `lucide-react`          | le icone: le frecce della galleria, l'hamburger e le X di menu e popup                        |
@@ -65,11 +65,15 @@ src/
     api/revalidate/route.ts     il webhook del CMS (D5)
   templates/                    home, page (Pagina), contact (Contatti), article (Articolo), archive (archivi e
                                 termini, coi filtri); props.ts dai tipi delle query alle props dei componenti: passi
-                                del breadcrumb, sede e social dell'anagrafica, popup e marquee
+                                del breadcrumb, immagini delle gallerie, sede e social dell'anagrafica, popup e marquee
+    home/                       le sezioni della Home, una per file, dall'alto: hero, collage, manifesto, numbers,
+                                services, method, vision (le altre in S9)
   components/                   header, nav-links, languages, breadcrumb, footer, hero, rich-text, item-grid,
                                 item-list (client: «Mostra altri»), term-links, json-ld; il movimento (D11, D12):
-                                page-transition (il velo), cursor, fill-button, split-text, reveal, fade-image, gallery,
-                                mobile-menu; popup e marquee (D13)
+                                page-transition (il velo), cursor, fill-button, split-text, reveal, mask-lines,
+                                fade-image, gallery, mobile-menu; popup e marquee (D13)
+    effects/                    gli effetti di Olivier Larose (D15), uno per file: zoom-parallax, scroll-text,
+                                count-up, hover-gallery, stacked-cards, scroll-path, perspective-sections
     form/                       site-form (sul server: campi e testi del modulo), form-fields (il form nel browser)
   lib/
     env.ts                      gli schemi dell'ambiente, usesCms(), cmsEnv(), mailEnv(), validateEnv()
@@ -93,8 +97,8 @@ test/
   acceptance/cms.test.ts        contro il CMS vero: Layout di ogni lingua, lingue, Uris, parità di ogni indirizzo,
                                 menu e destinazioni dei redirect, SubmitForm
   e2e/                          nel browser, sulla build senza CMS: navigazione, 404, moduli, axe-core, SEO, redirect
-                                e header, movimento, menu mobile, popup e marquee; helpers.ts (gli aiuti comuni),
-                                smtp.mts
+                                e header, movimento, menu mobile, popup e marquee, le scene della Home; helpers.ts (gli
+                                aiuti comuni), smtp.mts
 playwright.config.ts            i tre browser, la build sulla porta 3100, l'SMTP finto sulla 2525 e i popup di
                                 content/ già chiusi
 ```
@@ -118,10 +122,12 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
   (`z.strictObject`: una chiave sconosciuta è un errore) e li trasforma nel tipo del `query.ts`. Il webhook risponde
   404.
 - **I file** hanno il tipo (`"type": "Post"`) e i campi della query con meno strati: il template per nome, traduzioni,
-  termini e relazioni come indirizzi, un'immagine come `{ src, alt, width, height }`, un link come `{ title, url }`, la
-  data col fuso. Ciò che manca vale `null`; un gruppo che il template ha c'è sempre (`seo`, `articolo`), uno che non
+  termini e relazioni come indirizzi, un'immagine come `{ src, alt, width, height }`, una galleria come elenco di
+  immagini, un ripetitore come elenco di righe, un link come `{ title, url }`, la data col fuso. Ciò che manca vale
+  `null`; un gruppo che il template ha c'è sempre (`seo`, `articolo`), uno che non
   ha vale `null` se il file non lo scrive. I pezzi comuni (`text`, `image`, `link`, `dateGmt`, `translations`) stanno
-  in `src/lib/content.ts` ed escono già nella forma del CMS. Popup e marquee, che non hanno indirizzi, sono un elenco
+  in `src/lib/content.ts` ed escono già nella forma del CMS; la galleria (`{ nodes }`) e `optional()` (un gruppo, un
+  ripetitore o un campo che il file non scrive vale `null`) stanno nel `content.ts` della rotta. Popup e marquee, che non hanno indirizzi, sono un elenco
   per tipo con la lingua su ogni voce (`"language": "it"`), il gruppo del template (`datiPopup`, `datiMarquee`) e le
   date come giorni; l'`id` di un popup è lo stesso in ogni traduzione, come `databaseId`.
 - **Ciò che il CMS calcola** lo ricava `src/lib/content.ts`: i contenuti di un archivio (i file con la data sotto il
@@ -152,8 +158,16 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
   dall'indirizzo, perché `next/root-params` nelle action non vale. La rotta la lega all'indirizzo con `.bind` e la
   passa al template, che la dà al componente client come prop `…Action`.
 - **Un'entrata**: `src/components/reveal.tsx`. L'animazione è in CSS (`animate-enter`, `animate-rise` di
-  `globals.css`), quindi parte col primo disegno senza aspettare JavaScript; un effetto fa aspettare solo ciò che nasce
-  sotto lo schermo (`data-waiting`), e lo stato fermo sta in `motion-reduce:`. Niente sopra la piega nasce invisibile.
+  `globals.css`), quindi parte col primo disegno senza aspettare JavaScript; `useWaiting()` fa aspettare solo ciò che
+  nasce sotto lo schermo (`data-waiting`, che toglie l'animazione, così riparte da capo all'arrivo), e lo stato fermo
+  sta in `motion-reduce:`. Niente sopra la piega nasce invisibile. `MaskLines` usa lo stesso aiuto, con
+  `in-data-waiting:` sulle righe.
+- **Una scena di scroll**: `src/components/effects/perspective-sections.tsx`. `useScroll` di Motion sul contenitore
+  della scena, i valori con `useTransform` negli stili di `motion.div`; il server rende il primo valore, quindi lo
+  stato fermo è `motion-reduce:transform-none!` e `noscript:transform-none!`. Ciò che si ferma (`sticky`) resta in
+  pagina anche fermo, perché è lo scroll.
+- **Una sezione della Home**: `src/templates/home/numbers.tsx`. Riceve il suo gruppo della query, non c'è se è vuoto,
+  e porta i dati nelle props semplici dell'effetto; `src/templates/home.tsx` mette le sezioni in fila.
 - **Una libreria che tocca il DOM**: `src/components/gallery.tsx`. Il server rende il markup che la libreria si
   aspetta, e il browser la monta in un `useEffect` che la distrugge nella pulizia, così Activity la smonta e la
   rimonta con la pagina.
@@ -430,6 +444,26 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   0,8 s; col focus si ferma subito, col link della prima copia sullo schermo. Le altre copie sono `inert` e
   `aria-hidden`. Con «riduci movimento» e senza JavaScript resta fermo, e un testo più largo dello schermo si scorre a
   mano.
+- **La Home** (§3 del piano) alterna sezioni calme e scene di scroll; gli effetti stanno in `src/components/effects/`,
+  coi loro commenti, e leggono lo scroll della finestra, che Lenis muove. Ognuno ha lo stato fermo per «riduci
+  movimento» e per chi è senza JavaScript, e niente esce dalla larghezza dello schermo (il test lo prova da 320 a 1920
+  px):
+  - `ZoomParallax` (collage): tre schermi di scroll con il collage `sticky`, i livelli crescono fino a 4–9 volte dentro
+    un riquadro `overflow-hidden`; fermo, la scena è alta uno schermo;
+  - `ScrollText` (manifesto): lo scroll scrive solo `--progress` sul paragrafo (`useMotionValueEvent`, perché i tipi di
+    Motion non ammettono variabili CSS in `style`), e ogni lettera ne ricava l'opacità con `clamp()`; parte da 0 in
+    CSS;
+  - `MaskLines` e `CountUp` (numeri): le righe salgono come le entrate; il numero finale è nell'HTML, e conta da zero
+    solo se nasce sotto lo schermo, con le cifre nella forma della lingua e i decimali del valore;
+  - `HoverGallery` (servizi): l'anteprima è `fixed`, segue il punto di `src/lib/pointer.ts` con una molla più lenta, c'è
+    solo col puntatore fine e carica le immagini alla prima riga sotto il mouse; il link della riga la copre con
+    `::after`, quindi nessun antenato del link si trasforma (diventerebbe il riquadro dell'`::after`); un
+    `useLayoutEffect` di pulizia la chiude quando Activity nasconde la pagina;
+  - `StackedCards` sopra `ScrollPath` (metodo): un `<ol>` di voci `sticky` sotto il marquee, che si rimpiccioliscono
+    del 5% per ogni scheda che arriva dopo; la linea è `sticky` per tutta la scena, alta più schermi, e si disegna con
+    `pathLength` dall'ingresso della scena alla sua fine. Sulle schede d'accento `data-cursor-color="page"`;
+  - `PerspectiveSections` (visione): il testo su fondo d'accento, `sticky`, si allontana inclinandosi mentre l'immagine
+    sale e si raddrizza; inclinate e rimpicciolite, le due scene restano dentro lo schermo.
 
 ## Ambiente e controlli
 

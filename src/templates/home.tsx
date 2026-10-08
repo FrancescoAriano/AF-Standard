@@ -1,18 +1,27 @@
 import type { PageNode } from "@/app/[locale]/[[...uri]]/query";
-import { Hero } from "@/components/hero";
 
-import { linkProps } from "./props";
+import { CollageSection } from "./home/collage";
+import { HeroSection } from "./home/hero";
+import { ManifestoSection } from "./home/manifesto";
+import { MethodSection } from "./home/method";
+import { NumbersSection } from "./home/numbers";
+import { ServicesSection } from "./home/services";
+import { VisionSection } from "./home/vision";
 
-/** Il template Home: per ora l'apertura, senza immagine perché la prima è il collage (§3 del piano) */
+/**
+ * Il template Home: le sezioni del §3 del piano dall'alto, una per file in `home/`, che alternano sezioni calme e scene
+ * di scroll. Una sezione senza contenuti non c'è
+ */
 export function HomeTemplate({ page }: { page: PageNode }) {
   return (
-    <div className="mx-auto max-w-5xl px-6 py-24">
-      <Hero
-        title={page.hero?.titolo ?? page.title}
-        subtitle={page.hero?.sottotitolo ?? null}
-        image={null}
-        cta={linkProps(page.hero?.cta ?? null)}
-      />
-    </div>
+    <>
+      <HeroSection page={page} />
+      <CollageSection collage={page.collage} />
+      <ManifestoSection manifesto={page.manifesto} />
+      <NumbersSection numbers={page.numeri} />
+      <ServicesSection services={page.servizi} />
+      <MethodSection method={page.metodo} />
+      <VisionSection vision={page.visione} />
+    </>
   );
 }

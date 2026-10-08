@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 
 type Props = {
   children: ReactNode;
@@ -10,14 +10,12 @@ type Props = {
 };
 
 /**
- * Un blocco che sale comparendo (D12). L'entrata è in CSS: un blocco sullo schermo entra col primo disegno, senza
- * aspettare JavaScript; uno ancora sotto aspetta di arrivarci (`data-waiting`), poi entra. Con «riduci movimento» è
- * fermo, e senza JavaScript entra col primo disegno, sullo schermo o no
+ * Fa aspettare un elemento che nasce sotto lo schermo: lo segna con `data-waiting` finché non sale di un decimo dello
+ * schermo. Chi lo usa, finché aspetta, toglie l'entrata e lo tiene nascosto in CSS, così l'entrata riparte da capo
+ * quando arriva. Uno già sullo schermo non aspetta. Vale anche quando Activity rimostra la pagina: le sue entrate
+ * ripartono, e quelle sotto lo schermo tornano ad aspettare
  */
-export function Reveal({ children, delay = 0, className = "" }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  // Anche quando Activity rimostra la pagina: le sue entrate ripartono, e quelle sotto lo schermo tornano ad aspettare
+export function useWaiting(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const element = ref.current;
     if (!element || element.getBoundingClientRect().top < innerHeight) return;
@@ -36,7 +34,17 @@ export function Reveal({ children, delay = 0, className = "" }: Props) {
       observer.disconnect();
       delete element.dataset.waiting;
     };
-  }, []);
+  }, [ref]);
+}
+
+/**
+ * Un blocco che sale comparendo (D12). L'entrata è in CSS: un blocco sullo schermo entra col primo disegno, senza
+ * aspettare JavaScript; uno ancora sotto aspetta di arrivarci (`useWaiting`), poi entra. Con «riduci movimento» è
+ * fermo, e senza JavaScript entra col primo disegno, sullo schermo o no
+ */
+export function Reveal({ children, delay = 0, className = "" }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  useWaiting(ref);
 
   return (
     <div

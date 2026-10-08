@@ -1,6 +1,6 @@
 # HelloStandard — piano di ricostruzione
 
-Stato: **v1** (2026-10-08): decisioni chiuse con l'utente; completate S1, S2, S3, S4, S5, S6 e S7. Il CMS che il sito legge
+Stato: **v1** (2026-10-08): decisioni chiuse con l'utente; completate S1, S2, S3, S4, S5, S6, S7 e S8. Il CMS che il sito legge
 sta in `../HelloCMS/docs/plan.md` (decisioni) e in `../HelloCMS/docs/frontend.md` (l'API).
 
 ## 0. Come si usa
@@ -565,7 +565,7 @@ errore. La CI del modello fa `check`, la build senza CMS e i test nel browser.
 S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → S10 → S11
 ```
 
-Stato: completate S1, S2, S3, S4, S5, S6 e S7.
+Stato: completate S1, S2, S3, S4, S5, S6, S7 e S8.
 
 ### S1 — Fondamenta
 
@@ -717,6 +717,16 @@ Stato: completate S1, S2, S3, S4, S5, S6 e S7.
   nel browser.
 - **Completa quando**: ogni sezione risponde allo scroll o al mouse, è ferma con «riduci movimento» e si legge senza
   JavaScript; la parità della home passa; niente allarga la pagina da 320 a 1920 px; lo scroll resta fluido.
+- **Completata** (2026-10-08). Deviazioni: in `numeri` ogni numero con la sua etichetta è una riga di `MaskLines`, che
+  riceve blocchi, e l'attesa di `Reveal` è un aiuto, `useWaiting()`, che `MaskLines` riusa; `CountUp` ha il numero
+  finale nell'HTML e conta solo se nasce sotto lo schermo; in `HoverGallery` il link della riga, col testo del CMS, la
+  copre tutta, una riga senza link mostra l'immagine senza «Apri», e l'anteprima è fissa sullo schermo e carica le
+  immagini alla prima riga sotto il mouse; `ScrollPath` resta fermo sullo schermo per tutta la scena del metodo, alta
+  più schermi, e il titolo sta fuori dalla linea; `StackedCards` è un elenco ordinato, e l'ultima scheda non si
+  rimpicciolisce; la visione è il testo su fondo d'accento e poi l'immagine, e senza immagine resta il testo; le schede
+  e la visione d'accento sono le prime sezioni coi toni del cursore; `ScrollText` scrive `--progress` con
+  `useMotionValueEvent`, perché i tipi di Motion non ammettono variabili CSS in `style`; `galleryProps()` serve anche
+  l'articolo.
 
 ### S9 — La Home, seconda parte
 

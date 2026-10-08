@@ -53,6 +53,71 @@ export const PAGINA = /* GraphQL */ `
         contenuto {
           testo
         }
+        collage {
+          immagini {
+            nodes {
+              sourceUrl
+              altText
+              mediaDetails {
+                width
+                height
+              }
+            }
+          }
+        }
+        manifesto {
+          testo
+        }
+        numeri {
+          titolo
+          elenco {
+            valore
+            etichetta
+          }
+        }
+        servizi {
+          titolo
+          elenco {
+            titolo
+            testo
+            immagine {
+              node {
+                sourceUrl
+                altText
+                mediaDetails {
+                  width
+                  height
+                }
+              }
+            }
+            link {
+              title
+              url
+              target
+            }
+          }
+        }
+        metodo {
+          titolo
+          passi {
+            titolo
+            testo
+          }
+        }
+        visione {
+          titolo
+          testo
+          immagine {
+            node {
+              sourceUrl
+              altText
+              mediaDetails {
+                width
+                height
+              }
+            }
+          }
+        }
       }
       ... on Post {
         title
@@ -284,6 +349,16 @@ export type PageNode = {
     cta: Link | null;
   } | null;
   contenuto: { testo: string | null } | null;
+  // Le sezioni della Home (§3 del piano): un ripetitore è una lista di righe, `null` se vuoto
+  collage: { immagini: { nodes: Image["node"][] } | null } | null;
+  manifesto: { testo: string | null } | null;
+  numeri: { titolo: string | null; elenco: { valore: number; etichetta: string | null }[] | null } | null;
+  servizi: {
+    titolo: string | null;
+    elenco: { titolo: string; testo: string | null; immagine: Image | null; link: Link | null }[] | null;
+  } | null;
+  metodo: { titolo: string | null; passi: { titolo: string; testo: string | null }[] | null } | null;
+  visione: { titolo: string | null; testo: string | null; immagine: Image | null } | null;
 };
 
 export type PostNode = {

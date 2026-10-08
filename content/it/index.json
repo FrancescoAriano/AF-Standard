@@ -16,5 +16,155 @@
       "title": "Parliamone",
       "url": "/contatti/"
     }
+  },
+  "collage": {
+    "immagini": [
+      {
+        "src": "https://picsum.photos/seed/demo-ufficio/1600/1067",
+        "alt": "L'ufficio di Demo a Milano",
+        "width": 1600,
+        "height": 1067
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-gruppo/1600/900",
+        "alt": "Il gruppo al lavoro",
+        "width": 1600,
+        "height": 900
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-riunione/1600/1067",
+        "alt": "Una riunione con un cliente",
+        "width": 1600,
+        "height": 1067
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-scrivania/1200/1200",
+        "alt": "Una scrivania con appunti e un portatile",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-dettaglio/1200/1600",
+        "alt": "Il dettaglio di un disegno",
+        "width": 1200,
+        "height": 1600
+      }
+    ]
+  },
+  "manifesto": {
+    "testo": "Ascoltiamo prima di proporre, scriviamo ciò che promettiamo e consegniamo quando abbiamo detto"
+  },
+  "numeri": {
+    "titolo": "Demo in numeri",
+    "elenco": [
+      {
+        "valore": 10,
+        "etichetta": "anni di lavoro"
+      },
+      {
+        "valore": 120,
+        "etichetta": "clienti seguiti"
+      },
+      {
+        "valore": 14,
+        "etichetta": "persone nel gruppo"
+      },
+      {
+        "valore": 98,
+        "etichetta": "clienti su cento che rinnovano"
+      }
+    ]
+  },
+  "servizi": {
+    "titolo": "Cosa facciamo",
+    "elenco": [
+      {
+        "titolo": "Consulenza",
+        "testo": "Capiamo i bisogni e scriviamo con voi un piano chiaro",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-consulenza/1200/900",
+          "alt": "Due persone davanti a un grafico",
+          "width": 1200,
+          "height": 900
+        },
+        "link": {
+          "title": "Chiedi una consulenza",
+          "url": "/contatti/"
+        }
+      },
+      {
+        "titolo": "Progettazione",
+        "testo": "Dal piano al progetto esecutivo, con tempi e costi certi",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-progettazione/1200/900",
+          "alt": "Schizzi su un tavolo",
+          "width": 1200,
+          "height": 900
+        },
+        "link": {
+          "title": "Chiedi un preventivo",
+          "url": "/contatti/"
+        }
+      },
+      {
+        "titolo": "Assistenza",
+        "testo": "Un referente che risponde anche dopo la consegna",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-assistenza/1200/900",
+          "alt": "Una telefonata con un cliente",
+          "width": 1200,
+          "height": 900
+        }
+      },
+      {
+        "titolo": "Formazione",
+        "testo": "Workshop e corsi per chi lavora con noi",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-formazione/1200/900",
+          "alt": "Una lezione in aula",
+          "width": 1200,
+          "height": 900
+        },
+        "link": {
+          "title": "Leggi il blog",
+          "url": "/blog/"
+        }
+      }
+    ]
+  },
+  "metodo": {
+    "titolo": "Il metodo",
+    "passi": [
+      {
+        "titolo": "Ascolto",
+        "testo": "Un primo incontro su obiettivi, vincoli e tempi"
+      },
+      {
+        "titolo": "Proposta",
+        "testo": "Un piano scritto, con costi e date"
+      },
+      {
+        "titolo": "Lavoro",
+        "testo": "Un referente solo e un aggiornamento ogni due settimane"
+      },
+      {
+        "titolo": "Consegna",
+        "testo": "Verifichiamo insieme il risultato, punto per punto"
+      },
+      {
+        "titolo": "Assistenza",
+        "testo": "Restiamo a disposizione anche dopo"
+      }
+    ]
+  },
+  "visione": {
+    "titolo": "La nostra visione",
+    "testo": "Un buon servizio si vede quando non serve chiamare: le cose funzionano, e quando cambiano lo sapete per primi",
+    "immagine": {
+      "src": "https://picsum.photos/seed/demo-luce/1200/1600",
+      "alt": "Luce su una parete",
+      "width": 1200,
+      "height": 1600
+    }
   }
 }

@@ -10,7 +10,7 @@ import { RichText } from "@/components/rich-text";
 import { SplitText } from "@/components/split-text";
 import { TermLinks } from "@/components/term-links";
 
-import { cardProps, imageProps } from "./props";
+import { cardProps, galleryProps, imageProps } from "./props";
 
 /**
  * Il template Articolo: titolo e data, l'immagine in evidenza, il testo, la galleria, categorie e tag, i correlati, e
@@ -22,7 +22,7 @@ export async function ArticleTemplate({ post }: { post: PostNode }) {
   const date = new Date(`${post.dateGmt}Z`);
   const image = imageProps(post.featuredImage);
   const related = post.articolo.correlati?.nodes ?? [];
-  const gallery = post.articolo.galleria?.nodes ?? [];
+  const gallery = galleryProps(post.articolo.galleria);
 
   return (
     <article className="mx-auto grid max-w-5xl gap-12 px-6 py-16">
@@ -50,7 +50,7 @@ export async function ArticleTemplate({ post }: { post: PostNode }) {
       {gallery.length > 0 && (
         <Reveal>
           <Gallery
-            images={gallery.map(({ sourceUrl, altText }) => ({ src: sourceUrl, alt: altText }))}
+            images={gallery}
             labels={{ previous: t("gallery.previous"), next: t("gallery.next") }}
           />
         </Reveal>

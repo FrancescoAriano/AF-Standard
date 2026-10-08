@@ -23,6 +23,14 @@ import type { Card, Cards, PaginaQuery } from "./query";
 const uris = z.array(z.string()).default([]);
 const seo = z.strictObject({ title: text, metaDesc: text }).prefault({});
 
+/** Un gruppo, un ripetitore o un campo che il file non scrive: vale `null`, come nel CMS */
+function optional<Schema extends z.ZodType>(schema: Schema) {
+  return schema.nullable().default(null);
+}
+
+/** Una galleria: le immagini nel file, `{ nodes }` nella query */
+const gallery = optional(z.array(image)).transform((images) => images && { nodes: images.map(({ node }) => node) });
+
 const pageFile = z.strictObject({
   type: z.literal("Page"),
   title: z.string().min(1),
@@ -40,6 +48,32 @@ const pageFile = z.strictObject({
     .nullable()
     .default(null),
   contenuto: z.strictObject({ testo: text }).nullable().default(null),
+  // Le sezioni della Home (§3 del piano)
+  collage: optional(z.strictObject({ immagini: gallery })),
+  manifesto: optional(z.strictObject({ testo: text })),
+  numeri: optional(
+    z.strictObject({
+      titolo: text,
+      elenco: optional(z.array(z.strictObject({ valore: z.number(), etichetta: text }))),
+    }),
+  ),
+  servizi: optional(
+    z.strictObject({
+      titolo: text,
+      elenco: optional(
+        z.array(
+          z.strictObject({ titolo: z.string().min(1), testo: text, immagine: optional(image), link: optional(link) }),
+        ),
+      ),
+    }),
+  ),
+  metodo: optional(
+    z.strictObject({
+      titolo: text,
+      passi: optional(z.array(z.strictObject({ titolo: z.string().min(1), testo: text }))),
+    }),
+  ),
+  visione: optional(z.strictObject({ titolo: text, testo: text, immagine: optional(image) })),
 });
 
 const postFile = z.strictObject({
@@ -56,7 +90,7 @@ const postFile = z.strictObject({
     .strictObject({
       sommario: text,
       testo: text,
-      galleria: z.array(image).nullable().default(null),
+      galleria: gallery,
       correlati: z.array(z.string()).nullable().default(null),
     })
     .prefault({}),
@@ -125,6 +159,12 @@ function node(uri: string, after: string | null): PaginaQuery["nodeByUri"] {
         },
         hero: file.hero,
         contenuto: file.contenuto,
+        collage: file.collage,
+        manifesto: file.manifesto,
+        numeri: file.numeri,
+        servizi: file.servizi,
+        metodo: file.metodo,
+        visione: file.visione,
       };
     case "Post":
       return {
@@ -139,7 +179,7 @@ function node(uri: string, after: string | null): PaginaQuery["nodeByUri"] {
         articolo: {
           sommario: file.articolo.sommario,
           testo: file.articolo.testo,
-          galleria: file.articolo.galleria && { nodes: file.articolo.galleria.map(({ node }) => node) },
+          galleria: file.articolo.galleria,
           correlati: file.articolo.correlati && { nodes: cards(file.articolo.correlati) },
         },
       };

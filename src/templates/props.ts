@@ -18,6 +18,11 @@ export function imageProps(image: Image | null) {
   return image && { src: image.node.sourceUrl, alt: image.node.altText, ...image.node.mediaDetails };
 }
 
+/** Le immagini di una galleria, nessuna se è vuota */
+export function galleryProps(gallery: { nodes: Image["node"][] } | null) {
+  return (gallery?.nodes ?? []).map(({ sourceUrl, altText }) => ({ src: sourceUrl, alt: altText }));
+}
+
 /** Un campo link come invito: senza titolo, il testo è l'indirizzo; `target` vuoto vale come assente */
 export function linkProps(link: Link | null) {
   return link && { label: link.title ?? link.url, href: link.url, target: link.target || null };

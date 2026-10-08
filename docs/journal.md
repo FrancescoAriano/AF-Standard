@@ -17,6 +17,23 @@ Modello:
 
 ---
 
+## 2026-10-08 · S8 — La Home, prima parte
+
+- **Fatto**: `collage`, `manifesto`, `numeri`, `servizi`, `metodo` e `visione` in `Pagina`, nei tipi, in `content.ts` e
+  nei file; `src/templates/home/`, una sezione per file; sette effetti in `src/components/effects/` e `MaskLines`;
+  `test/e2e/home.spec.ts`. Provato: parità col CMS; build col CMS e senza; 252 casi nel browser, due giri verdi nei tre
+  browser (fra i due, un caso instabile in Firefox, corretto); a vista da 320 a 1920 px, in chiaro e in scuro, senza
+  JavaScript e con «riduci movimento»; la rotella a 60 fps anche con la CPU rallentata 4 volte.
+- **Deviazioni dal piano**: `MaskLines` a blocchi, con `useWaiting()` estratto da `Reveal`; `CountUp` non aspetta il
+  velo; il link copre la riga dei servizi; `ScrollPath` ferma per una scena alta più schermi. Le altre nel §5 del piano.
+- **Pattern nuovi**: scena di scroll → `src/components/effects/perspective-sections.tsx`; sezione della Home →
+  `src/templates/home/numbers.tsx`.
+- **Debiti**: la parità del `Layout` resta rossa col CMS locale (`generalSettings.url`, come in S7); le immagini dei
+  servizi solo col puntatore fine; il peso dei sette effetti client della Home lo guarda S11.
+- **Per la prossima sessione**: un antenato trasformato, anche solo al passaggio del mouse, diventa il riquadro degli
+  `::after` assoluti e dei `fixed` che contiene; un'entrata che aspetta va tolta (`animate-none`), non messa in pausa,
+  o resta dove l'idratazione l'ha trovata. Sulla 3000 gira il `next dev` di `../HelloCMS` dell'utente.
+
 ## 2026-10-08 · S7 — Menu mobile, popup e marquee
 
 - **Fatto**: `Layout` per lingua con popup e marquee, `content/popups.json` e `marquees.json`; `src/lib/schedule.ts`

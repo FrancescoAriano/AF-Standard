@@ -16,5 +16,155 @@
       "title": "Let's talk",
       "url": "/en/contact/"
     }
+  },
+  "collage": {
+    "immagini": [
+      {
+        "src": "https://picsum.photos/seed/demo-ufficio/1600/1067",
+        "alt": "Demo's office in Milan",
+        "width": 1600,
+        "height": 1067
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-gruppo/1600/900",
+        "alt": "The team at work",
+        "width": 1600,
+        "height": 900
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-riunione/1600/1067",
+        "alt": "A meeting with a client",
+        "width": 1600,
+        "height": 1067
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-scrivania/1200/1200",
+        "alt": "A desk with notes and a laptop",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-dettaglio/1200/1600",
+        "alt": "A drawing up close",
+        "width": 1200,
+        "height": 1600
+      }
+    ]
+  },
+  "manifesto": {
+    "testo": "We listen before we propose, we write down what we promise and we deliver when we said we would"
+  },
+  "numeri": {
+    "titolo": "Demo in numbers",
+    "elenco": [
+      {
+        "valore": 10,
+        "etichetta": "years of work"
+      },
+      {
+        "valore": 120,
+        "etichetta": "clients served"
+      },
+      {
+        "valore": 14,
+        "etichetta": "people on the team"
+      },
+      {
+        "valore": 98,
+        "etichetta": "clients out of a hundred who renew"
+      }
+    ]
+  },
+  "servizi": {
+    "titolo": "What we do",
+    "elenco": [
+      {
+        "titolo": "Consulting",
+        "testo": "We understand your needs and write a clear plan with you",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-consulenza/1200/900",
+          "alt": "Two people looking at a chart",
+          "width": 1200,
+          "height": 900
+        },
+        "link": {
+          "title": "Ask for advice",
+          "url": "/en/contact/"
+        }
+      },
+      {
+        "titolo": "Design",
+        "testo": "From the plan to the final design, with fixed times and costs",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-progettazione/1200/900",
+          "alt": "Sketches on a table",
+          "width": 1200,
+          "height": 900
+        },
+        "link": {
+          "title": "Request a quote",
+          "url": "/en/contact/"
+        }
+      },
+      {
+        "titolo": "Support",
+        "testo": "One contact person who answers after delivery too",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-assistenza/1200/900",
+          "alt": "A call with a client",
+          "width": 1200,
+          "height": 900
+        }
+      },
+      {
+        "titolo": "Training",
+        "testo": "Workshops and courses for the people we work with",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-formazione/1200/900",
+          "alt": "A class in the classroom",
+          "width": 1200,
+          "height": 900
+        },
+        "link": {
+          "title": "Read the blog",
+          "url": "/en/blog/"
+        }
+      }
+    ]
+  },
+  "metodo": {
+    "titolo": "Our method",
+    "passi": [
+      {
+        "titolo": "Listen",
+        "testo": "A first meeting on goals, limits and times"
+      },
+      {
+        "titolo": "Propose",
+        "testo": "A written plan, with costs and dates"
+      },
+      {
+        "titolo": "Work",
+        "testo": "One contact and an update every two weeks"
+      },
+      {
+        "titolo": "Deliver",
+        "testo": "We check the result together, point by point"
+      },
+      {
+        "titolo": "Support",
+        "testo": "We stay available afterwards"
+      }
+    ]
+  },
+  "visione": {
+    "titolo": "Our vision",
+    "testo": "Good service shows when you don't need to call: things work, and when they change you are the first to know",
+    "immagine": {
+      "src": "https://picsum.photos/seed/demo-luce/1200/1600",
+      "alt": "Light on a wall",
+      "width": 1200,
+      "height": 1600
+    }
   }
 }
