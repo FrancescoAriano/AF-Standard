@@ -4,6 +4,8 @@
     "description": "Demo offre consulenza, progettazione e assistenza alle imprese",
     "skipToContent": "Salta al contenuto",
     "menu": "Menu principale",
+    "openMenu": "Apri il menu",
+    "closeMenu": "Chiudi il menu",
     "notFound": "Questa pagina non c'è",
     "backHome": "Torna alla home",
     "error": {
@@ -15,6 +17,12 @@
   },
   "cursor": {
     "open": "Apri"
+  },
+  "popup": {
+    "close": "Chiudi"
+  },
+  "marquee": {
+    "label": "In evidenza"
   },
   "navigation": {
     "header": {

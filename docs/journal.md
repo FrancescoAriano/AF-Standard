@@ -17,6 +17,22 @@ Modello:
 
 ---
 
+## 2026-10-08 · S7 — Menu mobile, popup e marquee
+
+- **Fatto**: `Layout` per lingua con popup e marquee, `content/popups.json` e `marquees.json`; `src/lib/schedule.ts`
+  (`today()` in cache fino alla mezzanotte di Roma); `MobileMenu` con la fascia, `Popup`, `Marquee`; Lenis `autoToggle`
+  e i dialog in dissolvenza in CSS; `test/unit/schedule.test.ts` con date finte, `menu.spec.ts`, `popup-marquee.spec.ts`
+  e `test/e2e/helpers.ts`. Provato: build col CMS e senza; la rigenerazione dopo la scadenza, con una sonda di 20 s; 220
+  casi nel browser, due giri verdi nei tre browser; a vista 320, 390 e 1280 px, in chiaro e in scuro.
+- **Deviazioni dal piano**: `loadLayout(locale)`, e robots e sitemap leggono la lingua predefinita; `readContent` con
+  file facoltativi; senza JavaScript il menu sta nella testata anche sotto `lg`; il marquee fermo si scorre a mano.
+- **Pattern nuovi**: dialog → `src/components/popup.tsx`; scelta che dipende dal giorno → `src/lib/schedule.ts`; aiuti
+  dei test nel browser → `test/e2e/helpers.ts`.
+- **Debiti**: il menu aperto resta aperto se lo schermo si allarga oltre `lg` (si chiude con la X); sopra un dialog la
+  tenda è inerte. La parità del `Layout` è rossa: il CMS ha `generalSettings.url` `http://localhost:3001`, «Demo» no.
+- **Per la prossima sessione**: per fermare un server si uccide il PID della sua porta (`lsof -ti tcp:PORTA`): un
+  `pkill` sul nome ha fermato anche il `next dev` dell'utente. Il CMS sulla 3000 si avvia dalla build di `../HelloCMS`.
+
 ## 2026-10-08 · S6 — Movimento di base
 
 - **Fatto**: il velo con next-transition-router e Motion, provato per primo con Activity e Partial Prefetching; Lenis;

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { globSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import type { Locale } from "next-intl";
@@ -24,9 +24,12 @@ function readJson(file: string): unknown {
   return JSON.parse(readFileSync(path.join(process.cwd(), "content", file), "utf8"));
 }
 
-/** Un file di `content/` che non è un indirizzo, come `site.json` */
+/**
+ * Un file di `content/` che non è un indirizzo, come `site.json`. Se non c'è vale `undefined`, e lo schema decide: un
+ * elenco facoltativo, come `popups.json`, è vuoto
+ */
 export function readContent<Schema extends z.ZodType>(file: string, schema: Schema): z.output<Schema> {
-  return parse(file, readJson(file), schema);
+  return parse(file, existsSync(path.join(process.cwd(), "content", file)) ? readJson(file) : undefined, schema);
 }
 
 // I pezzi comuni dei file, che escono nella forma del CMS

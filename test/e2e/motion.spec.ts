@@ -1,56 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { ready, uncovered, veil, watchVeil, withoutJavaScript } from "./helpers";
+
 // Il movimento (D11, D12): il velo fra le pagine, il cursore, le entrate, la galleria; fermo con «riduci movimento» e
 // leggibile senza JavaScript
-
-/**
- * Registra in `window.veil` cosa succede col velo: se la tenda copriva tutto lo schermo quando l'indirizzo è cambiato
- * (`history.pushState` del router), e quante volte è partito (`data-transition` su `<html>`)
- */
-async function watchVeil(page: Page) {
-  await page.addInitScript(() => {
-    const covered: boolean[] = [];
-    const veil = { covered, started: 0 };
-    Reflect.set(window, "veil", veil);
-    const push = history.pushState.bind(history);
-    history.pushState = (data: unknown, unused: string, url?: string | URL | null) => {
-      const curtain = [...document.querySelectorAll("[data-curtain]")].find((element) => element.checkVisibility());
-      const corners = [
-        [1, 1],
-        [innerWidth - 2, 1],
-        [innerWidth / 2, innerHeight / 2],
-        [1, innerHeight - 2],
-        [innerWidth - 2, innerHeight - 2],
-      ];
-      veil.covered.push(Boolean(curtain) && corners.every(([x, y]) => document.elementFromPoint(x, y) === curtain));
-      push(data, unused, url);
-    };
-    // Sul documento: lo script parte prima che `<html>` ci sia
-    new MutationObserver((records) => {
-      for (const { oldValue } of records) {
-        if (oldValue === null && document.documentElement.dataset.transition === "leaving") veil.started++;
-      }
-    }).observe(document, { subtree: true, attributeFilter: ["data-transition"], attributeOldValue: true });
-  });
-}
-
-/**
- * Il JavaScript del layout è partito: Lenis ha messo la sua classe a `<html>`, e prima di lui il velo ascolta i link.
- * Un clic che arriva prima carica la pagina per intero, senza velo né cursore
- */
-async function ready(page: Page) {
-  await expect(page.locator("html")).toHaveClass(/\blenis\b/);
-}
-
-async function veil(page: Page): Promise<{ covered: boolean[]; started: number }> {
-  return page.evaluate(() => Reflect.get(window, "veil"));
-}
-
-/** Il velo è finito: la tenda non c'è più e `<html>` non ha `data-transition` */
-async function uncovered(page: Page) {
-  await expect(page.locator("html")).not.toHaveAttribute("data-transition");
-  await expect(page.locator("[data-curtain]").filter({ visible: true })).toHaveCount(0);
-}
 
 test.describe("il velo", () => {
   test("copre lo schermo prima che l'indirizzo cambi, poi scopre la pagina nuova", async ({ page }) => {
@@ -274,7 +227,7 @@ test.describe("con «riduci movimento»", () => {
 });
 
 test.describe("senza JavaScript", () => {
-  test.use({ javaScriptEnabled: false });
+  test.use(withoutJavaScript);
 
   test("le schede si leggono tutte", async ({ page }) => {
     await page.goto("/blog/");

@@ -2,6 +2,7 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
 import { Header } from "@/components/header";
 import { homePath, routing } from "@/i18n/routing";
+import { addressProps, officeOf, socialProps } from "@/templates/props";
 
 import type { Translation } from "./[[...uri]]/query";
 import { loadLayout } from "./load";
@@ -14,15 +15,15 @@ type Props = {
 
 /**
  * La testata, che rende la pagina perché ha l'indirizzo e le traduzioni del nodo (D6): il menu di `navigation.header`
- * con la pagina aperta, e ogni altra lingua verso la traduzione pubblicata o, se non c'è, verso la sua home. Il nome
- * del sito viene dalla query `Layout`, già in cache
+ * con la pagina aperta, e ogni altra lingua verso la traduzione pubblicata o, se non c'è, verso la sua home. Nome del
+ * sito e anagrafica, per il menu mobile, vengono dalla query `Layout`, già in cache
  */
 export async function SiteHeader({ uri, translations }: Props) {
-  const [locale, messages, t, { generalSettings }] = await Promise.all([
-    getLocale(),
+  const locale = await getLocale();
+  const [messages, t, { generalSettings, details }] = await Promise.all([
     getMessages(),
     getTranslations("site"),
-    loadLayout(),
+    loadLayout(locale),
   ]);
   const languages = await Promise.all(
     routing.locales
@@ -42,6 +43,10 @@ export async function SiteHeader({ uri, translations }: Props) {
       menuLabel={t("menu")}
       items={Object.values(messages.navigation.header).map(({ label, href }) => ({ label, href, current: href === uri }))}
       languages={{ label: t("languages"), items: languages }}
+      address={addressProps(officeOf(details))}
+      social={socialProps(details.social, messages.footer.social)}
+      openLabel={t("openMenu")}
+      closeLabel={t("closeMenu")}
     />
   );
 }

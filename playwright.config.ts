@@ -1,8 +1,16 @@
+import { readFileSync } from "node:fs";
+
 import { defineConfig, devices } from "@playwright/test";
 
 /** Fuori dalle porte di `npm run dev` (3000) e del CMS in locale (3001) */
 const PORT = 3100;
 const SMTP_PORT = 2525;
+
+/**
+ * I popup di `content/`, che si aprono alla prima visita e coprono la pagina: nei test sono già chiusi, come li ricorda
+ * `src/components/popup.tsx`, tranne in `popup-marquee.spec.ts`, che li prova
+ */
+const popups: { id: string }[] = JSON.parse(readFileSync("content/popups.json", "utf8"));
 
 /**
  * Il test nel browser, in Chromium, Firefox e WebKit, sulla build di produzione senza CMS, così gira anche nella CI. Le
@@ -17,6 +25,15 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "on-first-retry",
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://localhost:${PORT}`,
+          localStorage: popups.map(({ id }) => ({ name: `popup:${id}`, value: "closed" })),
+        },
+      ],
+    },
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },

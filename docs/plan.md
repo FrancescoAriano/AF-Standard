@@ -1,6 +1,6 @@
 # HelloStandard — piano di ricostruzione
 
-Stato: **v1** (2026-10-08): decisioni chiuse con l'utente; completate S1, S2, S3, S4, S5 e S6. Il CMS che il sito legge
+Stato: **v1** (2026-10-08): decisioni chiuse con l'utente; completate S1, S2, S3, S4, S5, S6 e S7. Il CMS che il sito legge
 sta in `../HelloCMS/docs/plan.md` (decisioni) e in `../HelloCMS/docs/frontend.md` (l'API).
 
 ## 0. Come si usa
@@ -565,7 +565,7 @@ errore. La CI del modello fa `check`, la build senza CMS e i test nel browser.
 S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → S10 → S11
 ```
 
-Stato: completate S1, S2, S3, S4, S5 e S6.
+Stato: completate S1, S2, S3, S4, S5, S6 e S7.
 
 ### S1 — Fondamenta
 
@@ -699,6 +699,14 @@ Stato: completate S1, S2, S3, S4, S5 e S6.
   tornando a una pagina è chiuso; popup e marquee si vedono solo fra inizio e fine, il più recente se ce n'è più d'uno,
   già nell'HTML del server; il popup chiuso non torna; il marquee si ferma col mouse e col focus, ed è fermo con
   «riduci movimento»; la pagina non salta all'arrivo del marquee.
+- **Completata** (2026-10-08). Deviazioni: `loadLayout()` riceve la lingua, e sitemap e robots leggono il `Layout`
+  della predefinita; le aree del `Layout` sono anche `posts` e `media`; `today()` riceve gli elementi già in props e ne
+  restituisce uno, e le pagine scadono alla mezzanotte di Roma con lui (la rigenerazione rifà la scelta, provato);
+  `readContent` accetta un file che manca, così `popups.json` e `marquees.json` sono facoltativi; senza JavaScript il
+  menu sta nella testata anche sotto `lg`; con «riduci movimento» e senza JavaScript il marquee si scorre a mano; le
+  copie del marquee sono `inert` e `aria-hidden`; la dissolvenza dei dialog è in CSS; i test nel browser hanno i popup
+  di `content/` già chiusi e gli aiuti in `test/e2e/helpers.ts`. Sopra un dialog modale la tenda è inerte: si vede, ma
+  i clic arrivano al menu sotto di lei.
 
 ### S8 — La Home, prima parte
 

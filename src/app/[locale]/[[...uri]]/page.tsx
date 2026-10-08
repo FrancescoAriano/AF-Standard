@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import type { Locale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { loadUris } from "@/app/load";
@@ -46,14 +47,14 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/[[...uri
 }
 
 /** Il template dal tipo del nodo e, per le pagine, dal loro template (D6) */
-async function render(uri: string, node: NonNullable<PaginaQuery["nodeByUri"]>, categories: Term[]) {
+async function render(locale: Locale, uri: string, node: NonNullable<PaginaQuery["nodeByUri"]>, categories: Term[]) {
   switch (node.__typename) {
     case "Page":
       switch (node.template.templateName) {
         case "Home":
           return <HomeTemplate page={node} />;
         case "Contatti":
-          return <ContactTemplate page={node} details={(await loadLayout()).details} />;
+          return <ContactTemplate page={node} details={(await loadLayout(locale)).details} />;
         default:
           return <PageTemplate page={node} />;
       }
@@ -75,7 +76,7 @@ async function render(uri: string, node: NonNullable<PaginaQuery["nodeByUri"]>, 
 export default async function Pagina({ params }: PageProps<"/[locale]/[[...uri]]">) {
   const { locale, uri, nodeByUri: node, genitore, categories } = await loadNode(params);
   if (!node) notFound();
-  const [t, { generalSettings }] = await Promise.all([getTranslations("breadcrumb"), loadLayout()]);
+  const [t, { generalSettings }] = await Promise.all([getTranslations("breadcrumb"), loadLayout(locale)]);
   const home = homePath(locale);
 
   return (
@@ -94,7 +95,7 @@ export default async function Pagina({ params }: PageProps<"/[locale]/[[...uri]]
             url={generalSettings.url}
           />
         )}
-        {await render(uri, node, categories.nodes)}
+        {await render(locale, uri, node, categories.nodes)}
       </main>
     </>
   );

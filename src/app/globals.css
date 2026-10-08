@@ -42,6 +42,53 @@ html[data-transition] {
   padding-right: var(--scrollbar-gap);
 }
 
+/* Il menu mobile aperto sotto la tenda (`mobile-menu.tsx`) è fisso: senza la barra si allargherebbe */
+html[data-transition] dialog:modal {
+  padding-right: var(--scrollbar-gap);
+}
+
+/*
+ * L'altezza del marquee (D13), che il layout mette su `<html>` nei giorni in cui ce n'è uno: il menu mobile sta sotto
+ * di lui, e le ancore non finiscono sotto la sua striscia (Lenis legge `scroll-padding-top`)
+ */
+@layer base {
+  :root {
+    --marquee-height: 0px;
+  }
+}
+
+html {
+  scroll-padding-top: var(--marquee-height);
+}
+
+/* Con un `<dialog>` modale aperto, il menu o il popup, la pagina sotto non scorre, e Lenis si ferma (`autoToggle`) */
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
+/* I `<dialog>`, col loro sfondo, compaiono e spariscono in dissolvenza in 0,3 s; con «riduci movimento» subito */
+dialog:not([open]),
+dialog:not([open])::backdrop {
+  opacity: 0;
+}
+
+@starting-style {
+  dialog[open],
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog,
+  dialog::backdrop {
+    transition:
+      opacity 0.3s var(--ease-out-quint),
+      display 0.3s allow-discrete,
+      overlay 0.3s allow-discrete;
+  }
+}
+
 /*
  * Le entrate (D12): parole e righe salgono da sotto una maschera (`rise`), i blocchi salgono comparendo (`enter`). Sono
  * in CSS, quindi partono col primo disegno della pagina, senza aspettare JavaScript; chi le usa le toglie con

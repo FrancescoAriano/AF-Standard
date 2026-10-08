@@ -7,6 +7,7 @@ import type {
   ParentNode,
   TermNode,
 } from "@/app/[locale]/[[...uri]]/query";
+import type { LayoutQuery, Marquee, Office, Popup } from "@/app/[locale]/query";
 import { parentOf } from "@/i18n/routing";
 
 // Dai tipi delle query alle props semplici dei componenti, che non conoscono il CMS
@@ -20,6 +21,57 @@ export function imageProps(image: Image | null) {
 /** Un campo link come invito: senza titolo, il testo è l'indirizzo; `target` vuoto vale come assente */
 export function linkProps(link: Link | null) {
   return link && { label: link.title ?? link.url, href: link.url, target: link.target || null };
+}
+
+type Details = LayoutQuery["details"];
+
+/** La sede da mostrare: l'operativa, se c'è (§10 di `../HelloCMS/docs/frontend.md`) */
+export function officeOf(details: Details): Office | null {
+  return details.operatingOffice ?? details.registeredOffice;
+}
+
+/** La sede in una riga, come «Via Roma 1, 20121 Milano (MI)» */
+export function addressProps(office: Office | null): string | null {
+  if (!office) return null;
+  const city = [office.zip, office.city, office.province && `(${office.province})`].filter(Boolean).join(" ");
+  return [office.address, city].filter(Boolean).join(", ") || null;
+}
+
+const NETWORKS = [
+  "facebook",
+  "instagram",
+  "linkedin",
+  "x",
+  "youtube",
+  "telegram",
+  "tiktok",
+  "whatsapp",
+] as const satisfies (keyof Details["social"])[];
+
+/** I social dell'anagrafica che ci sono, in quest'ordine, coi nomi di `footer.social` */
+export function socialProps(social: Details["social"], labels: Record<(typeof NETWORKS)[number], string>) {
+  return NETWORKS.flatMap((network) => {
+    const href = social[network];
+    return href ? [{ label: labels[network], href }] : [];
+  });
+}
+
+/** Un popup, con le sue date per sceglierlo (D13) */
+export function popupProps({ databaseId, title, datiPopup: data }: Popup) {
+  return {
+    id: databaseId,
+    title,
+    text: data?.testo ?? null,
+    image: imageProps(data?.immagine ?? null),
+    link: linkProps(data?.link ?? null),
+    inizio: data?.inizio ?? null,
+    fine: data?.fine ?? null,
+  };
+}
+
+/** Un marquee, con le sue date per sceglierlo (D13); senza testo non ha niente da mostrare, e resta fuori */
+export function marqueeProps({ datiMarquee: data }: Marquee) {
+  return data?.testo ? [{ text: data.testo, link: linkProps(data.link), inizio: data.inizio, fine: data.fine }] : [];
 }
 
 export function cardProps({ uri, title, featuredImage, articolo }: Card) {

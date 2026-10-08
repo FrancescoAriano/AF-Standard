@@ -1,0 +1,63 @@
+import { expect, type Page } from "@playwright/test";
+
+// Gli aiuti dei test nel browser
+
+/**
+ * Registra in `window.veil` cosa succede col velo: se la tenda copriva tutto lo schermo quando l'indirizzo è cambiato
+ * (`history.pushState` del router), e quante volte è partito (`data-transition` su `<html>`)
+ */
+export async function watchVeil(page: Page) {
+  await page.addInitScript(() => {
+    const covered: boolean[] = [];
+    const veil = { covered, started: 0 };
+    Reflect.set(window, "veil", veil);
+    const push = history.pushState.bind(history);
+    history.pushState = (data: unknown, unused: string, url?: string | URL | null) => {
+      const curtain = [...document.querySelectorAll("[data-curtain]")].find((element) => element.checkVisibility());
+      const corners = [
+        [1, 1],
+        [innerWidth - 2, 1],
+        [innerWidth / 2, innerHeight / 2],
+        [1, innerHeight - 2],
+        [innerWidth - 2, innerHeight - 2],
+      ];
+      veil.covered.push(Boolean(curtain) && corners.every(([x, y]) => document.elementFromPoint(x, y) === curtain));
+      push(data, unused, url);
+    };
+    // Sul documento: lo script parte prima che `<html>` ci sia
+    new MutationObserver((records) => {
+      for (const { oldValue } of records) {
+        if (oldValue === null && document.documentElement.dataset.transition === "leaving") veil.started++;
+      }
+    }).observe(document, { subtree: true, attributeFilter: ["data-transition"], attributeOldValue: true });
+  });
+}
+
+/**
+ * Il JavaScript del layout è partito: Lenis ha messo la sua classe a `<html>`, e prima di lui il velo ascolta i link.
+ * Un clic che arriva prima carica la pagina per intero, senza velo né cursore
+ */
+export async function ready(page: Page) {
+  await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+}
+
+export async function veil(page: Page): Promise<{ covered: boolean[]; started: number }> {
+  return page.evaluate(() => Reflect.get(window, "veil"));
+}
+
+/** Il velo è finito: la tenda non c'è più e `<html>` non ha `data-transition` */
+export async function uncovered(page: Page) {
+  await expect(page.locator("html")).not.toHaveAttribute("data-transition");
+  await expect(page.locator("[data-curtain]").filter({ visible: true })).toHaveCount(0);
+}
+
+/** Il tasto che porta al link dopo: in WebKit su macOS, come in Safari, Tab salta i link e serve Option+Tab */
+export function tab(browserName: string) {
+  return browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+}
+
+/**
+ * Senza JavaScript, e senza la memoria del popup chiuso di `playwright.config.ts`: Firefox non apre un contesto che
+ * deve scrivere `localStorage` senza script, e senza JavaScript il popup non si apre comunque
+ */
+export const withoutJavaScript = { javaScriptEnabled: false, storageState: { cookies: [], origins: [] } };

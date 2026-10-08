@@ -59,9 +59,11 @@ const hrefsSchema = z.object({
 });
 
 describe.skipIf(!process.env.HELLOCMS_URL || !process.env.HELLOCMS_KEY)("HelloCMS", () => {
-  it("risponde alla query Layout", async () => {
-    const { generalSettings } = await loadLayout();
+  it.each(routing.locales)("risponde alla query Layout in %s, con un popup e un marquee", async (locale) => {
+    const { generalSettings, popups, marquees } = await loadLayout(locale);
     expect(generalSettings.title).toBeTruthy();
+    expect(popups.nodes.length).toBeGreaterThan(0);
+    expect(marquees.nodes.length).toBeGreaterThan(0);
   });
 
   it("ha le lingue di routing.ts, con la stessa predefinita", async () => {
@@ -70,8 +72,8 @@ describe.skipIf(!process.env.HELLOCMS_URL || !process.env.HELLOCMS_KEY)("HelloCM
     expect(defaultLanguage.code.toLowerCase()).toBe(routing.defaultLocale);
   });
 
-  it("dà lo stesso Layout di content/", async () => {
-    const [fromCms, fromContent] = await both(loadLayout);
+  it.each(routing.locales)("dà in %s lo stesso Layout di content/", async (locale) => {
+    const [fromCms, fromContent] = await both(() => loadLayout(locale));
     expect(fromContent).toEqual(fromCms);
   });
 

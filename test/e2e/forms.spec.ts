@@ -1,5 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { withoutJavaScript } from "./helpers";
+
 // I moduli di «Demo» nella pagina Contatti (D8). Le email vanno all'SMTP finto, che rifiuta gli indirizzi di
 // `rifiuta.example`; senza CMS il messaggio sono le sue email
 
@@ -93,7 +95,7 @@ test.describe("con JavaScript", () => {
 });
 
 test.describe("senza JavaScript", () => {
-  test.use({ javaScriptEnabled: false });
+  test.use(withoutJavaScript);
 
   test("gli errori arrivano dal server, accanto ai campi e coi valori", async ({ page }) => {
     await page.goto("/contatti/");

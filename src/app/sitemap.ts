@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+import { routing } from "@/i18n/routing";
+
 import { loadLayout } from "./[locale]/load";
 import { loadUris } from "./load";
 
@@ -9,7 +11,7 @@ import { loadUris } from "./load";
  * percorsi
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [uris, { generalSettings }] = await Promise.all([loadUris(), loadLayout()]);
+  const [uris, { generalSettings }] = await Promise.all([loadUris(), loadLayout(routing.defaultLocale)]);
   const { url } = generalSettings;
   return uris.map((uri) => ({ url: url ? new URL(uri, url).href : uri }));
 }

@@ -19,7 +19,7 @@ con `@tailwindcss/turbopack`: le impostazioni di `create-next-app` 16.4, col cod
 | `motion`                | la tenda del velo, il cursore, il bottone che si riempie e lo stato del puntatore (D12)        |
 | `lenis`                 | lo scorrimento morbido, che segue le ancore e rispetta «riduci movimento» (D12)               |
 | `swiper`                | la galleria degli articoli, col suo core montato in un effetto (Movimento, sotto)              |
-| `lucide-react`          | le icone, come le frecce della galleria                                                       |
+| `lucide-react`          | le icone: le frecce della galleria, l'hamburger e le X di menu e popup                        |
 | `vitest`                | i test di `test/unit/` e `test/acceptance/`                                                   |
 | `@playwright/test`      | il test nel browser di `test/e2e/`, in Chromium, Firefox e WebKit                             |
 | `@axe-core/playwright`  | le violazioni di accessibilità nel test nel browser, in chiaro e in scuro                     |
@@ -31,11 +31,13 @@ con `@tailwindcss/turbopack`: le impostazioni di `create-next-app` 16.4, col cod
 ```text
 messages/{lingua}.json          i testi dell'interfaccia, i menu (`navigation.header` e `.footer`), l'indirizzo di
                                 «Tutti» dei filtri (`archive.filters.post`), i testi dei moduli (`form`, `forms`), la
-                                descrizione del sito e il modello del titolo (`site.titleTemplate`) (D2)
+                                descrizione del sito e il modello del titolo (`site.titleTemplate`), i bottoni del menu
+                                mobile e del popup, il nome del marquee (D2)
 config/forms.json               i moduli per slug: campi ed email, senza testi (D2, D8)
 config/redirects.json           i redirect, nel formato di `redirects()` di Next (D2)
 content/
   site.json                     senza CMS: nome, indirizzo e anagrafica del sito (D4)
+  popups.json · marquees.json   senza CMS: popup e marquee, con la lingua su ogni voce; facoltativi (D13)
   {lingua}/…                    un file per indirizzo: `it/index.json` è `/`, `en/blog/new-office.json` è
                                 `/en/blog/new-office/`
 src/
@@ -50,21 +52,24 @@ src/
     query.ts · load.ts          la query Uris (Q12): gli indirizzi del sito, per generateStaticParams e la sitemap
     sitemap.ts · robots.ts      la sitemap dagli indirizzi di Uris, e robots.txt che la indica (D9)
     [locale]/
-      layout.tsx                il layout radice: <html lang>, «Salta al contenuto», piede coi link di servizio,
-                                metadati comuni, JSON-LD `Organization`, velo, cursore, Lenis, `<Analytics />`
+      layout.tsx                il layout radice: <html lang>, «Salta al contenuto», marquee e popup del giorno, piede
+                                coi link di servizio, metadati comuni, JSON-LD `Organization`, velo, cursore, Lenis,
+                                `<Analytics />`
       opengraph-image.png       l'immagine di condivisione del sito (qui e non in app/: vedi SEO)
-      query.ts · load.ts · content.ts   la query Layout, dal CMS o da content/site.json
-      site-header.tsx           la testata: dati del layout, menu e traduzioni del nodo
+      query.ts · load.ts · content.ts   la query Layout di una lingua (nome, anagrafica, popup e marquee), dal CMS o
+                                da content/
+      site-header.tsx           la testata: dati del layout, menu, menu mobile e traduzioni del nodo
       [[...uri]]/               page.tsx, con query.ts · load.ts · content.ts: la query Pagina di ogni indirizzo,
                                 home compresa; la pagina rende testata, breadcrumb e <main>; actions.ts: «Mostra altri»
       not-found.tsx · error.tsx
     api/revalidate/route.ts     il webhook del CMS (D5)
   templates/                    home, page (Pagina), contact (Contatti), article (Articolo), archive (archivi e
-                                termini, coi filtri); props.ts dai tipi delle query alle props dei componenti, passi
-                                del breadcrumb compresi
+                                termini, coi filtri); props.ts dai tipi delle query alle props dei componenti: passi
+                                del breadcrumb, sede e social dell'anagrafica, popup e marquee
   components/                   header, nav-links, languages, breadcrumb, footer, hero, rich-text, item-grid,
                                 item-list (client: «Mostra altri»), term-links, json-ld; il movimento (D11, D12):
-                                page-transition (il velo), cursor, fill-button, split-text, reveal, fade-image, gallery
+                                page-transition (il velo), cursor, fill-button, split-text, reveal, fade-image, gallery,
+                                mobile-menu; popup e marquee (D13)
     form/                       site-form (sul server: campi e testi del modulo), form-fields (il form nel browser)
   lib/
     env.ts                      gli schemi dell'ambiente, usesCms(), cmsEnv(), mailEnv(), validateEnv()
@@ -77,16 +82,21 @@ src/
     content.ts                  senza CMS: i file, l'indice per indirizzo, i pezzi comuni degli schemi e i calcoli
                                 (pagine di archivi e termini, antenati, termini dei filtri)
     metadata.ts                 pageMetadata(): dalle props della pagina al Metadata di Next (D9)
-    pointer.ts                  la posizione del punto del cursore, che cursore e bottone condividono (D12)
+    pointer.ts                  la posizione del punto del cursore, che cursore, bottone e menu mobile condividono
+                                (D12)
     top-layer.ts                raiseTopLayer(): tenda e cursore sopra ogni dialog, in quest'ordine (D12)
+    schedule.ts                 il giorno di Roma e today(): il popup e il marquee del giorno, in cache fino a
+                                mezzanotte (D13)
 test/
   unit/                         messaggi, query e scelta della fonte, ambiente, webhook, content/ e i suoi calcoli,
-                                config/ (moduli e redirect), moduli
-  acceptance/cms.test.ts        contro il CMS vero: Layout, lingue, Uris, parità di ogni indirizzo, menu e
-                                destinazioni dei redirect, SubmitForm
+                                config/ (moduli e redirect), moduli, il giorno di popup e marquee
+  acceptance/cms.test.ts        contro il CMS vero: Layout di ogni lingua, lingue, Uris, parità di ogni indirizzo,
+                                menu e destinazioni dei redirect, SubmitForm
   e2e/                          nel browser, sulla build senza CMS: navigazione, 404, moduli, axe-core, SEO, redirect
-                                e header, movimento; smtp.mts
-playwright.config.ts            i tre browser, la build sulla porta 3100 e l'SMTP finto sulla 2525
+                                e header, movimento, menu mobile, popup e marquee; helpers.ts (gli aiuti comuni),
+                                smtp.mts
+playwright.config.ts            i tre browser, la build sulla porta 3100, l'SMTP finto sulla 2525 e i popup di
+                                content/ già chiusi
 ```
 
 Non c'è `src/app/layout.tsx`: il layout radice è quello di `[locale]`, come vuole next-intl con `next/root-params`.
@@ -103,13 +113,17 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
 - **Senza CMS**: `src/lib/content.ts` indicizza i file di `content/{lingua}/` per indirizzo, una volta per processo in
   produzione e a ogni lettura in sviluppo e nei test, così un file cambiato si vede ricaricando. `readNode(uri, schema)`
   dà il file di un indirizzo validato, o `null` come `nodeByUri`; `readContent(file, schema)` un file fuori dagli
-  indirizzi, come `site.json`. Il `content.ts` della rotta ha lo schema dei suoi file (`z.strictObject`: una chiave
-  sconosciuta è un errore) e li trasforma nel tipo del `query.ts`. Il webhook risponde 404.
+  indirizzi, come `site.json`: se manca vale `undefined`, e lo schema decide, così `popups.json` e `marquees.json` sono
+  facoltativi e senza di loro gli elenchi sono vuoti. Il `content.ts` della rotta ha lo schema dei suoi file
+  (`z.strictObject`: una chiave sconosciuta è un errore) e li trasforma nel tipo del `query.ts`. Il webhook risponde
+  404.
 - **I file** hanno il tipo (`"type": "Post"`) e i campi della query con meno strati: il template per nome, traduzioni,
   termini e relazioni come indirizzi, un'immagine come `{ src, alt, width, height }`, un link come `{ title, url }`, la
   data col fuso. Ciò che manca vale `null`; un gruppo che il template ha c'è sempre (`seo`, `articolo`), uno che non
   ha vale `null` se il file non lo scrive. I pezzi comuni (`text`, `image`, `link`, `dateGmt`, `translations`) stanno
-  in `src/lib/content.ts` ed escono già nella forma del CMS.
+  in `src/lib/content.ts` ed escono già nella forma del CMS. Popup e marquee, che non hanno indirizzi, sono un elenco
+  per tipo con la lingua su ogni voce (`"language": "it"`), il gruppo del template (`datiPopup`, `datiMarquee`) e le
+  date come giorni; l'`id` di un popup è lo stesso in ogni traduzione, come `databaseId`.
 - **Ciò che il CMS calcola** lo ricava `src/lib/content.ts`: i contenuti di un archivio (i file con la data sotto il
   suo indirizzo) e di un termine (quelli che lo citano, senza i termini figli), dal più recente, 12 alla volta e con
   `pageInfo`, dove il cursore è la posizione del primo della pagina dopo; gli antenati di una pagina, i prefissi del
@@ -118,10 +132,11 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
   file di `parentOf(uri)`. Le schede di archivi e correlati le legge il `content.ts` della rotta, fuori dagli schemi,
   così due articoli correlati a vicenda non si leggono all'infinito. Un indirizzo citato senza file manca, come un
   contenuto eliminato nel CMS.
-- **Parità**: `test/acceptance/cms.test.ts` vuole lo stesso risultato dal `load.ts` nelle due modalità, per ogni
-  indirizzo di `content/` e per la seconda pagina del blog, senza i cursori, che ogni fonte scrive a modo suo;
-  `test/unit/content.test.ts` vuole ogni file valido, ogni link interno (menu e filtri compresi) verso un file e le
-  traduzioni reciproche, e prova i calcoli su una cartella di prova e il breadcrumb sui file di «Demo».
+- **Parità**: `test/acceptance/cms.test.ts` vuole lo stesso risultato dal `load.ts` nelle due modalità, per il
+  `Layout` di ogni lingua, per ogni indirizzo di `content/` e per la seconda pagina del blog, senza i cursori, che ogni
+  fonte scrive a modo suo;
+  `test/unit/content.test.ts` vuole ogni file valido, ogni link interno (menu, filtri, popup e marquee compresi) verso
+  un file e le traduzioni reciproche, e prova i calcoli su una cartella di prova e il breadcrumb sui file di «Demo».
 
 ## Pattern canonici
 
@@ -144,6 +159,15 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
   rimonta con la pagina.
 - **Lo stato condiviso fra interazioni**: `src/lib/pointer.ts`, un modulo di motion value, non un componente. Lo scrive
   il cursore, lo leggono gli altri.
+- **Un dialog**: `src/components/popup.tsx`. Un `<dialog>` modale reso dal server, chiuso; il browser lo apre con
+  `showModal()` e subito dopo chiama `raiseTopLayer()`, così tenda e cursore restano sopra; un `useLayoutEffect` di
+  pulizia lo chiude quando Activity nasconde chi lo contiene. Il focus lo porta il browser al primo bottone e lo
+  restituisce alla chiusura; `data-lenis-prevent` lo fa scorrere da sé; dissolvenza e pagina ferma sono in
+  `globals.css`, per ogni dialog. Un dialog nuovo azzera i margini del preflight solo se non sta al centro: il popup ha
+  `m-auto`.
+- **Una scelta che dipende dal giorno**: `today()` di `src/lib/schedule.ts`. Una funzione `"use cache"` che legge la
+  data e chiede `cacheLife({ revalidate })` fino alla mezzanotte di Roma: la pagina che la usa resta statica e scade
+  con lei. Le date si confrontano come testo `AAAA-MM-GG`.
 - **Un componente client**: `src/components/item-list.tsx`. Props semplici più l'action; dopo l'aggiornamento
   (`flushSync`) sposta il focus sul primo elemento nuovo e annuncia il risultato in un `role="status"` che c'è da
   subito; ciò che senza JavaScript non funziona sparisce con `noscript:hidden`.
@@ -165,10 +189,10 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
 - **Testi con chiavi che vengono da `config/`**: `formTexts()` di `src/lib/forms.ts`, un `createTranslator()` per livello
   su un tipo scritto a mano.
 - **Un test nel browser**: `test/e2e/forms.spec.ts`. Elementi per ruolo ed etichetta, errori con
-  `toHaveAccessibleDescription`, i casi senza JavaScript in un `describe` con `javaScriptEnabled: false`. Un caso che
-  clicca e si aspetta il velo o il cursore aspetta prima il JavaScript del layout (`ready()` di
-  `test/e2e/motion.spec.ts`); uno che clicca un elemento appena arrivato sullo schermo aspetta che la sua entrata sia
-  finita, perché mentre sale si sposta fra la pressione e il rilascio.
+  `toHaveAccessibleDescription`, i casi senza JavaScript in un `describe` con `test.use(withoutJavaScript)`. Gli aiuti
+  comuni stanno in `test/e2e/helpers.ts`: un caso che clicca qualcosa che vuole JavaScript (velo, cursore, «Mostra
+  altri», menu) aspetta prima il JavaScript del layout (`ready()`); uno che clicca un elemento appena arrivato sullo
+  schermo aspetta che la sua entrata sia finita, perché mentre sale si sposta fra la pressione e il rilascio.
 - **I testi**: nei componenti server `getTranslations()`, coi tipi di `src/global.ts`; il menu con `getMessages()`. Ai
   componenti client un `NextIntlClientProvider` ristretto ai loro testi, come quello del layout per `error.tsx`, mai
   tutti i messaggi.
@@ -177,7 +201,9 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
 - **Le pagine statiche**: `ensureStatic = "navigation"` nel layout di `[locale]` vale per ogni rotta sotto. Un dato
   fuori cache, un cookie o un header fermano `next dev` e la build. `generateStaticParams` del layout dà le lingue,
   quello del catch-all gli indirizzi di `loadUris()` nella lingua, home compresa (`{ uri: [] }`); un indirizzo che non
-  c'è si genera alla prima visita e resta.
+  c'è si genera alla prima visita e resta. Ogni pagina scade alla mezzanotte di Roma, con `today()` del layout: la
+  prima visita dopo riceve ancora la pagina di ieri e la fa rigenerare, e la rigenerazione rifà anche la scelta in
+  cache (provato con una scadenza di 20 s).
 
 ## SEO
 
@@ -205,8 +231,8 @@ Come Yoast (D9), dal nodo della pagina e da `generalSettings`, in `generateMetad
 - **JSON-LD**: `Organization` (nome, ragione sociale, indirizzo del sito, email, telefono, partita IVA, la sede del
   piede e i social come `sameAs`), `BreadcrumbList` e `Article` (titolo, data, immagine in evidenza). Un valore `null`
   resta fuori.
-- **`sitemap.ts` e `robots.ts`** sono statici e hanno i tag delle loro query (`posts`, `taxonomies`, `project`,
-  `details`), quindi il webhook li aggiorna come le pagine. La sitemap dà gli indirizzi di `loadUris()`: col CMS quelli
+- **`sitemap.ts` e `robots.ts`** sono statici e hanno i tag delle loro query (`posts`, `taxonomies`, `media`,
+  `project`, `details`), quindi il webhook li aggiorna come le pagine; leggono il `Layout` della lingua predefinita. La sitemap dà gli indirizzi di `loadUris()`: col CMS quelli
   di Q12, senza gli archivi; senza CMS ogni file di `content/`.
 - **`<Analytics />`** di `@vercel/analytics/next` nel layout: lo script c'è solo sulle deployment di Vercel, e in
   locale la sua richiesta risponde 404.
@@ -285,8 +311,9 @@ testo di ogni email) e `form`, comuni (facoltativo, scegli, invio in corso e fal
   indirizzi di Q12, e si generano alla prima visita; senza CMS ci sono tutti i file.
 - **La testata la rende la pagina** (`src/app/[locale]/site-header.tsx`), come nel prototipo: ha l'indirizzo, quindi
   il menu segna la pagina aperta con `aria-current="page"` già nell'HTML, e le traduzioni del nodo, quindi ogni altra
-  lingua porta alla traduzione o, senza (un archivio), alla sua home. Il nome del sito viene da `loadLayout()`, già in
-  cache. La 404 rende la stessa testata, con le altre lingue verso le loro home; la pagina d'errore, un componente
+  lingua porta alla traduzione o, senza (un archivio), alla sua home. Nome del sito, sede e social del menu mobile
+  vengono da `loadLayout()`, già in cache. Sotto `lg` il menu sta nel menu mobile; senza JavaScript, che il menu
+  mobile vuole, sta nella testata anche lì (`noscript:`). La 404 rende la stessa testata, con le altre lingue verso le loro home; la pagina d'errore, un componente
   client, ne è senza.
 - **Il breadcrumb** (D14) lo rende la pagina, in cima al `<main>`, tranne in home: la home di `breadcrumb.home`, i
   passi di `trailProps()` (`src/templates/props.ts`) e la pagina aperta, con `aria-current="page"`, e gli stessi passi
@@ -352,8 +379,10 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   con la sua in un `useLayoutEffect`, e quello nascosto chiude la sua. Passando all'altro layout React riprende
   `<html>` e gli toglie gli attributi che non sono suoi, quindi `data-transition` si riscrive a ogni metà.
 - **Il top layer** ha un ordine solo (`raiseTopLayer()` di `src/lib/top-layer.ts`): i popover con `data-top-layer`
-  tornano in cima nell'ordine del documento, la tenda e poi il cursore. Lo chiama il velo quando apre la tenda, e lo
-  chiamerà chi apre un `<dialog>` modale (S7), senza osservare il documento.
+  tornano in cima nell'ordine del documento, la tenda e poi il cursore. Lo chiamano il velo quando apre la tenda, e
+  menu mobile e popup dopo `showModal()`, senza osservare il documento. Sopra un dialog modale la tenda si vede ma è
+  inerte, come tutto ciò che sta fuori dal dialog: i clic arrivano al menu sotto di lei, e il router ignora un secondo
+  link mentre la tenda scende.
 - **Il cursore** (`src/components/cursor.tsx`) è un punto d'accento che segue la freccia con la molla di
   `src/lib/pointer.ts`; si vede solo con `pointer-fine:` e `motion-safe:`. Legge gli attributi più vicini alla freccia:
   `data-cursor="open"` è il cerchio con «Apri» (`cursor.open` dei messaggi, passato dal layout), un valore vuoto lo fa
@@ -376,7 +405,31 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   `FillButton` con le icone di lucide; senza JavaScript la galleria scorre in orizzontale (`noscript:overflow-x-auto!`,
   col `!` perché il CSS di Swiper non sta in un layer) e le frecce non ci sono.
 - **Lenis** (`<ReactLenis root>` nel layout) segue le ancore e, dopo un clic su un link, ferma lo slancio; con «riduci
-  movimento» segue la rotella uno a uno da sé (`respectReducedMotion`). Si fermerà sotto un `<dialog>` modale con S7.
+  movimento» segue la rotella uno a uno da sé (`respectReducedMotion`). Con un `<dialog>` modale aperto `globals.css`
+  toglie lo scorrimento a `<html>` (`html:has(dialog:modal)`), e Lenis si ferma da sé (`autoToggle`); i dialog hanno
+  `data-lenis-prevent`. Le ancore si fermano sotto il marquee, perché Lenis legge `scroll-padding-top`.
+- **I dialog** compaiono e spariscono in dissolvenza in 0,3 s, in CSS: `@starting-style` e `display`/`overlay` con
+  `allow-discrete` in `globals.css`, fermi con «riduci movimento».
+- **Il menu mobile** (`src/components/mobile-menu.tsx`, D12) è un `<dialog>` modale sotto `lg`, aperto dall'hamburger
+  in `FillButton`. Sta sotto il marquee (`--marquee-height`) e ripete in cima la riga della testata, con le stesse
+  misure, e la X tonda d'accento al posto dell'hamburger; porta il focus alla X. Le voci sono numerate, con la pagina
+  aperta in accento; in fondo sede e social, da `officeOf()`, `addressProps()` e `socialProps()` di
+  `src/templates/props.ts`, che usa anche il piede. La fascia è una copia delle voci coi colori invertiti, ritagliata
+  con `clip-path` intorno al suo centro: col mouse il punto di `src/lib/pointer.ts`, quindi entra ed esce dai bordi
+  dell'elenco con la molla del cursore; con la tastiera il centro della voce del focus, e da una voce all'altra scorre
+  in 0,3 s; col tocco non c'è; con «riduci movimento» sta sulla voce sotto la freccia. Un link a un'altra pagina lascia
+  il menu aperto, la tenda lo copre e lui si chiude quando Activity nasconde la pagina; se il velo non parte (la pagina
+  aperta, un altro sito, «riduci movimento») si chiude subito.
+- **Il popup** (`src/components/popup.tsx`, D13) è il dialog del pattern: il server lo rende chiuso, il browser lo apre
+  se `localStorage` non ha `popup:{id}`, e lo ricorda chiuso con la X, con Esc o col suo link. L'`id` è lo stesso
+  nelle traduzioni.
+- **Il marquee** (`src/components/marquee.tsx`, D13) è `sticky` in cima, alto `--marquee-height`, che il layout mette
+  su `<html>` solo quando c'è un marquee (una classe e non `:has()`, perché Activity tiene nel documento il layout
+  nascosto di un'altra lingua). Il server rende una copia del testo; nel browser le copie riempiono la striscia
+  (`ResizeObserver`) e scorrono a 60 px al secondo (`useAnimationFrame`). Col mouse sopra la velocità va a zero in
+  0,8 s; col focus si ferma subito, col link della prima copia sullo schermo. Le altre copie sono `inert` e
+  `aria-hidden`. Con «riduci movimento» e senza JavaScript resta fermo, e un testo più largo dello schermo si scorre a
+  mano.
 
 ## Ambiente e controlli
 
@@ -394,7 +447,10 @@ test col CMS gira quando `HELLOCMS_URL` e `HELLOCMS_KEY` ci sono, e si salta sen
 (`playwright.config.ts`): fa la build senza CMS (`HELLOCMS_URL` vuota vince sul `.env`) e la avvia sulla 3100, con
 l'SMTP finto di `test/e2e/smtp.mts` sulla 2525, che rifiuta gli indirizzi di `rifiuta.example`; prova i tre browser.
 I test cercano gli elementi per ruolo ed etichetta; in WebKit su macOS Tab salta i link, come Safari, e si usa
-Option+Tab. axe-core gira con «riduci movimento», sullo stato finale della pagina: senza, misurerebbe un'entrata a
+Option+Tab (`tab()` di `test/e2e/helpers.ts`). I popup di `content/` si aprono alla prima visita e coprono la pagina:
+`playwright.config.ts` li dà già chiusi, scrivendo in `localStorage` del contesto le loro chiavi, e solo
+`popup-marquee.spec.ts` parte senza. Firefox non apre un contesto che scrive `localStorage` con JavaScript spento,
+quindi i casi senza JavaScript partono senza memoria (`withoutJavaScript`). axe-core gira con «riduci movimento», sullo stato finale della pagina: senza, misurerebbe un'entrata a
 metà dissolvenza, e salterebbe i blocchi che aspettano trasparenti sotto lo schermo. La CI (`.github/workflows/ci.yml`) fa `check`, poi installa i browser e fa `test:e2e`, che contiene la
 build senza CMS. Passa ai passi `HELLOCMS_URL` dalle variabili del repository, `HELLOCMS_KEY` e
 `HELLOCMS_WEBHOOK_SECRET` dai segreti: nel modello sono vuote, un sito col CMS le imposta.
@@ -421,4 +477,6 @@ build senza CMS. Passa ai passi `HELLOCMS_URL` dalle variabili del repository, `
 
 - Senza JavaScript la 404 è una pagina vuota, per un bug di Next su `notFound()` (Indirizzi, sopra): lo stato 404 e
   `noindex` restano.
-- Marquee e `ScrollVelocity` (S7, S9) non rispetteranno 2.2.2, per scelta dell'utente (D13).
+- Il marquee non rispetta 2.2.2 (Pausa, stop, nascondi, livello A): scorre senza un bottone di pausa, per scelta
+  dell'utente (D13). Si ferma col mouse e col focus, è fermo con «riduci movimento», e i lettori di schermo lo leggono
+  una volta. `ScrollVelocity` (S9) farà lo stesso.

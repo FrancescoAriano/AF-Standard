@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { readPagina } from "@/app/[locale]/[[...uri]]/content";
+import { readLayout } from "@/app/[locale]/content";
 import { homePath, localeOf, parentOf, routing } from "@/i18n/routing";
 import { redirects } from "@/lib/config";
 import {
@@ -13,6 +14,7 @@ import {
   archiveContents,
   contentUris,
   dateGmt,
+  readContent,
   readNode,
   termContents,
   termsOf,
@@ -56,15 +58,28 @@ describe("content/ (D4)", () => {
     expect(readPagina(uri).nodeByUri).not.toBeNull();
   });
 
-  it("ogni link interno, di menu, filtri e redirect compresi, porta a un file", () => {
+  it.each(routing.locales)("ha in %s nome, anagrafica, popup e marquee, coi loro schemi", (locale) => {
+    const { generalSettings, popups, marquees } = readLayout(locale);
+    expect(generalSettings.title).toBeTruthy();
+    expect(popups.nodes.length).toBeGreaterThan(0);
+    expect(marquees.nodes.length).toBeGreaterThan(0);
+  });
+
+  it("senza popups.json e marquees.json non ha popup né marquee", () => {
+    fixture({ "site.json": { name: "Prova", details: {} } });
+    expect(readLayout("it")).toMatchObject({ popups: { nodes: [] }, marquees: { nodes: [] } });
+  });
+
+  it("ogni link interno, di menu, filtri, popup, marquee e redirect compresi, porta a un file", () => {
     const menus = routing.locales.map((locale) => {
       const { navigation, archive } = JSON.parse(readFileSync(`messages/${locale}.json`, "utf8"));
       return { navigation, archive };
     });
+    const notices = ["popups.json", "marquees.json"].map((file) => readContent(file, z.unknown()));
     // Una destinazione coi parametri, come `/blog/:slug/`, non è un indirizzo solo
     const destinations = redirects.map(({ destination }) => destination).filter((href) => !href.includes(":"));
-    const internal = [...uris.map((uri) => readNode(uri, z.unknown())), ...menus, destinations].flatMap(links);
-    expect(internal.filter((href) => !uris.includes(href))).toEqual([]);
+    const internal = [...uris.map((uri) => readNode(uri, z.unknown())), ...menus, ...notices, destinations];
+    expect(internal.flatMap(links).filter((href) => !uris.includes(href))).toEqual([]);
   });
 
   it("le traduzioni sono reciproche, ognuna in un'altra lingua", () => {

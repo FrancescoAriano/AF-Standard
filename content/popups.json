@@ -1,0 +1,36 @@
+[
+  {
+    "id": "01a11bbd-d54a-79f7-9085-a832ac62bc10",
+    "language": "it",
+    "title": "Un preventivo in due giorni",
+    "datiPopup": {
+      "testo": "Raccontateci cosa vi serve: vi rispondiamo per iscritto",
+      "immagine": {
+        "src": "https://picsum.photos/seed/demo-riunione/1600/1067",
+        "alt": "Una riunione con un cliente",
+        "width": 1600,
+        "height": 1067
+      },
+      "link": { "title": "Chiedi un preventivo", "url": "/contatti/" },
+      "inizio": "2025-01-01",
+      "fine": "2030-12-31"
+    }
+  },
+  {
+    "id": "01a11bbd-d54a-79f7-9085-a832ac62bc10",
+    "language": "en",
+    "title": "A quote in two days",
+    "datiPopup": {
+      "testo": "Tell us what you need: we reply in writing",
+      "immagine": {
+        "src": "https://picsum.photos/seed/demo-riunione/1600/1067",
+        "alt": "A meeting with a client",
+        "width": 1600,
+        "height": 1067
+      },
+      "link": { "title": "Request a quote", "url": "/en/contact/" },
+      "inizio": "2025-01-01",
+      "fine": "2030-12-31"
+    }
+  }
+]

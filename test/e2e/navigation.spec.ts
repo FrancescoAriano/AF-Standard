@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { ready, tab } from "./helpers";
+
 // Navigazione, lingue, 404 e accessibilità, sulle pagine di «Demo» in content/
 
 test("il menu porta alle pagine e segna quella aperta", async ({ page }) => {
@@ -33,8 +35,7 @@ test("/it/ porta allo stesso indirizzo senza prefisso", async ({ page }) => {
 
 test("«Salta al contenuto» porta al contenuto della pagina", async ({ page, browserName }) => {
   await page.goto("/blog/");
-  // WebKit su macOS, come Safari, passa ai link con Option+Tab
-  await page.keyboard.press(browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab");
+  await page.keyboard.press(tab(browserName));
   await expect(page.getByRole("link", { name: "Salta al contenuto" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
@@ -49,6 +50,8 @@ test("un articolo dice dove sta", async ({ page }) => {
 
 test("«Mostra altri» porta gli articoli dopo i primi 12, col focus sul primo nuovo", async ({ page }) => {
   await page.goto("/blog/");
+  // Prima dell'idratazione il bottone non ha ancora il suo gestore
+  await ready(page);
   // Le schede sono i link col titolo dell'articolo
   const cards = page.getByRole("main").getByRole("link").filter({ has: page.getByRole("heading") });
   await expect(cards).toHaveCount(12);

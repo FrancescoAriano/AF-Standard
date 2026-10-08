@@ -4,6 +4,8 @@
     "description": "Demo provides consulting, design and support to businesses",
     "skipToContent": "Skip to content",
     "menu": "Main menu",
+    "openMenu": "Open the menu",
+    "closeMenu": "Close the menu",
     "notFound": "This page doesn't exist",
     "backHome": "Back to the home page",
     "error": {
@@ -15,6 +17,12 @@
   },
   "cursor": {
     "open": "Open"
+  },
+  "popup": {
+    "close": "Close"
+  },
+  "marquee": {
+    "label": "Featured"
   },
   "navigation": {
     "header": {

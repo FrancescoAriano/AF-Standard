@@ -8,11 +8,14 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Cursor } from "@/components/cursor";
 import { Footer } from "@/components/footer";
 import { JsonLd } from "@/components/json-ld";
+import { Marquee } from "@/components/marquee";
 import { PageTransition } from "@/components/page-transition";
+import { Popup } from "@/components/popup";
 import { routing } from "@/i18n/routing";
+import { today } from "@/lib/schedule";
+import { addressProps, marqueeProps, officeOf, popupProps, socialProps } from "@/templates/props";
 
 import { loadLayout } from "./load";
-import type { LayoutQuery } from "./query";
 
 import "lenis/dist/lenis.css";
 import "../globals.css";
@@ -35,7 +38,7 @@ export function generateStaticParams() {
  * indirizzo, come in «Demo», canonici e hreflang restano percorsi
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const [{ generalSettings }, t] = await Promise.all([loadLayout(), getTranslations("site")]);
+  const [{ generalSettings }, t] = await Promise.all([loadLayout(await getLocale()), getTranslations("site")]);
   const name = generalSettings.title ?? "";
   return {
     metadataBase: generalSettings.url,
@@ -44,35 +47,25 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const SOCIAL = [
-  "facebook",
-  "instagram",
-  "linkedin",
-  "x",
-  "youtube",
-  "telegram",
-  "tiktok",
-  "whatsapp",
-] as const satisfies (keyof LayoutQuery["details"]["social"])[];
-
 export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
-  const [locale, messages, t, { generalSettings, details }] = await Promise.all([
-    getLocale(),
+  const locale = await getLocale();
+  const [messages, t, { generalSettings, details, popups, marquees }] = await Promise.all([
     getMessages(),
     getTranslations(),
-    loadLayout(),
+    loadLayout(locale),
   ]);
   const name = generalSettings.title ?? "";
-  // La sede da mostrare: l'operativa, se c'è (§10 di `../HelloCMS/docs/frontend.md`)
-  const office = details.operatingOffice ?? details.registeredOffice;
-  const city = office && [office.zip, office.city, office.province && `(${office.province})`].filter(Boolean).join(" ");
-  const social = SOCIAL.flatMap((network) => {
-    const href = details.social[network];
-    return href ? [{ label: t(`footer.social.${network}`), href }] : [];
-  });
+  const office = officeOf(details);
+  const social = socialProps(details.social, messages.footer.social);
+  // Il popup e il marquee del giorno (D13), scelti qui e già nell'HTML
+  const [popup, marquee] = await Promise.all([
+    today(popups.nodes.map(popupProps)),
+    today(marquees.nodes.flatMap(marqueeProps)),
+  ]);
 
   return (
-    <html lang={locale} className={`${geist.variable} antialiased`}>
+    // L'altezza del marquee, se c'è: menu mobile e ancore stanno sotto di lui (`globals.css`)
+    <html lang={locale} className={`${geist.variable} antialiased ${marquee ? "[--marquee-height:--spacing(10)]" : ""}`}>
       <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground">
         {/*
           L'ancora la seguono il browser, che porta il focus al contenuto, e Lenis, che ci scorre; il velo la darebbe al
@@ -85,6 +78,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         >
           {t("site.skipToContent")}
         </a>
+        {marquee && <Marquee label={t("marquee.label")} text={marquee.text} link={marquee.link} />}
         {/*
           Testata e <main id="content"> li rende la pagina, che ha le traduzioni del nodo (D6). Al browser vanno solo i
           testi dei componenti client: qui quelli della pagina d'errore (D7)
@@ -93,7 +87,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         <Footer
           name={details.legalName ?? name}
           vatNumber={details.vatNumber && t("footer.vatNumber", { vatNumber: details.vatNumber })}
-          address={office && ([office.address, city].filter(Boolean).join(", ") || null)}
+          address={addressProps(office)}
           email={details.email}
           phone={details.phone}
           social={social}
@@ -118,14 +112,25 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             sameAs: social.map(({ href }) => href),
           }}
         />
+        {popup && (
+          <Popup
+            id={popup.id}
+            title={popup.title}
+            text={popup.text}
+            image={popup.image}
+            link={popup.link}
+            closeLabel={t("popup.close")}
+          />
+        )}
         {/* La tenda prima del cursore: nel top layer il cursore resta sopra (`src/lib/top-layer.ts`) */}
         <PageTransition />
         <Cursor labels={messages.cursor} />
         {/*
           Lo scorrimento morbido (D12), che segue anche le ancore. Con «riduci movimento» Lenis segue la rotella uno a
-          uno, e dopo un clic su un link ferma lo slancio, così la pagina nuova parte dall'alto
+          uno, e dopo un clic su un link ferma lo slancio, così la pagina nuova parte dall'alto. Sotto un `<dialog>`
+          modale, che toglie lo scorrimento a `<html>` (`globals.css`), si ferma da sé
         */}
-        <ReactLenis root options={{ anchors: true, stopInertiaOnNavigate: true }} />
+        <ReactLenis root options={{ anchors: true, stopInertiaOnNavigate: true, autoToggle: true }} />
         {/* Le visite della dashboard del CMS, senza cookie: lo script c'è solo sulle deployment di Vercel */}
         <Analytics />
       </body>

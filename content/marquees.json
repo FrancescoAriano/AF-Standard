@@ -1,0 +1,18 @@
+[
+  {
+    "language": "it",
+    "datiMarquee": {
+      "testo": "Abbiamo una nuova sede a Milano: venite a trovarci",
+      "link": { "title": "Leggi", "url": "/blog/nuova-sede/" },
+      "inizio": "2025-01-01"
+    }
+  },
+  {
+    "language": "en",
+    "datiMarquee": {
+      "testo": "We have a new office in Milan: come and visit us",
+      "link": { "title": "Read", "url": "/en/blog/new-office/" },
+      "inizio": "2025-01-01"
+    }
+  }
+]
