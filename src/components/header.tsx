@@ -18,7 +18,7 @@ type Props = {
 export function Header({ name, homeHref, menuLabel, items, languages }: Props) {
   return (
     <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-12 gap-y-4 px-6 py-6">
-      <Link href={homeHref} className="text-sm font-semibold uppercase tracking-widest">
+      <Link href={homeHref} className="link text-sm font-semibold uppercase tracking-widest">
         {name}
       </Link>
       <div className="flex flex-wrap items-center gap-x-12 gap-y-4">

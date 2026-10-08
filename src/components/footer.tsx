@@ -20,14 +20,24 @@ export function Footer({ name, vatNumber, address, email, phone, social, links }
         <span className="font-semibold uppercase tracking-widest">{name}</span>
         {address && <span>{address}</span>}
         {vatNumber && <span>{vatNumber}</span>}
-        {email && <a href={`mailto:${email}`}>{email}</a>}
-        {phone && <a href={`tel:${phone.replaceAll(" ", "")}`}>{phone}</a>}
+        {email && (
+          <a href={`mailto:${email}`} className="link self-start">
+            {email}
+          </a>
+        )}
+        {phone && (
+          <a href={`tel:${phone.replaceAll(" ", "")}`} className="link self-start">
+            {phone}
+          </a>
+        )}
       </address>
       {links.length > 0 && (
         <ul className="flex flex-wrap gap-x-6 gap-y-2 uppercase tracking-widest">
           {links.map(({ label, href }) => (
             <li key={href}>
-              <Link href={href}>{label}</Link>
+              <Link href={href} className="link">
+                {label}
+              </Link>
             </li>
           ))}
         </ul>
@@ -36,7 +46,9 @@ export function Footer({ name, vatNumber, address, email, phone, social, links }
         <ul className="flex flex-wrap gap-x-6 gap-y-2 uppercase tracking-widest">
           {social.map(({ label, href }) => (
             <li key={href}>
-              <a href={href}>{label}</a>
+              <a href={href} className="link">
+                {label}
+              </a>
             </li>
           ))}
         </ul>

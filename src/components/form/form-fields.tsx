@@ -15,6 +15,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 
+import { FillButton } from "@/components/fill-button";
 import { fieldErrors, type FormState, formValues, type SchemaField, TRAP, valuesSchema } from "@/lib/form-schema";
 
 type Field = SchemaField & {
@@ -196,13 +197,9 @@ function Form({ fields, action, texts, reset }: Props & { reset: () => void }) {
           {texts.failed}
         </p>
       )}
-      <button
-        type="submit"
-        aria-disabled={pending}
-        className="justify-self-start rounded-full border px-6 py-3 text-sm uppercase tracking-widest"
-      >
+      <FillButton type="submit" aria-disabled={pending} className="justify-self-start px-6 py-3">
         {pending ? texts.sending : texts.submit}
-      </button>
+      </FillButton>
     </form>
   );
 }

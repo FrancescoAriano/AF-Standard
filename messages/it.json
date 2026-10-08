@@ -13,6 +13,9 @@
     "language": "Italiano",
     "languages": "Altre lingue"
   },
+  "cursor": {
+    "open": "Apri"
+  },
   "navigation": {
     "header": {
       "blog": { "label": "Blog", "href": "/blog/" },
@@ -51,7 +54,11 @@
   "article": {
     "categories": "Categorie",
     "tags": "Tag",
-    "related": "Leggi anche"
+    "related": "Leggi anche",
+    "gallery": {
+      "previous": "Immagine precedente",
+      "next": "Immagine successiva"
+    }
   },
   "contact": {
     "title": "Recapiti",

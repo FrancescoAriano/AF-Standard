@@ -13,6 +13,9 @@
     "language": "English",
     "languages": "Other languages"
   },
+  "cursor": {
+    "open": "Open"
+  },
   "navigation": {
     "header": {
       "blog": { "label": "Blog", "href": "/en/blog/" },
@@ -51,7 +54,11 @@
   "article": {
     "categories": "Categories",
     "tags": "Tags",
-    "related": "Read also"
+    "related": "Read also",
+    "gallery": {
+      "previous": "Previous image",
+      "next": "Next image"
+    }
   },
   "contact": {
     "title": "Get in touch",

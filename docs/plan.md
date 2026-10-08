@@ -1,6 +1,6 @@
 # HelloStandard — piano di ricostruzione
 
-Stato: **v1** (2026-10-08): decisioni chiuse con l'utente; completate S1, S2, S3, S4 e S5. Il CMS che il sito legge
+Stato: **v1** (2026-10-08): decisioni chiuse con l'utente; completate S1, S2, S3, S4, S5 e S6. Il CMS che il sito legge
 sta in `../HelloCMS/docs/plan.md` (decisioni) e in `../HelloCMS/docs/frontend.md` (l'API).
 
 ## 0. Come si usa
@@ -565,7 +565,7 @@ errore. La CI del modello fa `check`, la build senza CMS e i test nel browser.
 S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → S10 → S11
 ```
 
-Stato: completate S1, S2, S3, S4 e S5.
+Stato: completate S1, S2, S3, S4, S5 e S6.
 
 ### S1 — Fondamenta
 
@@ -678,6 +678,16 @@ Stato: completate S1, S2, S3, S4 e S5.
 - **Completa quando**: il velo copre lo schermo prima che l'indirizzo cambi; il titolo in cima è nell'HTML, visibile
   senza aspettare l'idratazione; il cursore c'è solo col puntatore fine e senza «riduci movimento»; con «riduci
   movimento» niente si muove; senza JavaScript tutto si legge; axe-core non trova violazioni, in chiaro e in scuro.
+- **Completata** (2026-10-08). next-transition-router regge con Activity e Partial Prefetching, anche fra due lingue.
+  Deviazioni: il cambio di lingua cambia il layout radice, che Activity tiene nascosto con la sua tenda, quindi le
+  tende sono una per layout e lo stato del velo uno per documento; le entrate sono in CSS («CSS dove basta», D12), e
+  `SplitText` è un componente server che rende il titolo, col nome in `aria-label`; `Reveal` e `FadeImage` fanno
+  aspettare solo ciò che nasce sotto lo schermo; `MaskLines` arriva in S8 con `numeri`, la sua sola sezione (D15);
+  `stick` e i toni del cursore ci sono ma nessuna sezione li usa ancora, e il test li prova su un elemento aggiunto; la
+  galleria monta il core di Swiper in un effetto, perché `swiper/react` legge `Date.now()` nel render e Cache
+  Components ferma il prerender; l'ordine del top layer sta in `src/lib/top-layer.ts`; `autoToggle` di Lenis arriva in
+  S7 col primo dialog; axe-core gira con «riduci movimento», sullo stato finale della pagina; `articolo.galleria` entra
+  in `Pagina` e nei file di «nuova-sede».
 
 ### S7 — Menu mobile, popup e marquee
 

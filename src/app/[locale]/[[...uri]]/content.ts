@@ -56,6 +56,7 @@ const postFile = z.strictObject({
     .strictObject({
       sommario: text,
       testo: text,
+      galleria: z.array(image).nullable().default(null),
       correlati: z.array(z.string()).nullable().default(null),
     })
     .prefault({}),
@@ -138,6 +139,7 @@ function node(uri: string, after: string | null): PaginaQuery["nodeByUri"] {
         articolo: {
           sommario: file.articolo.sommario,
           testo: file.articolo.testo,
+          galleria: file.articolo.galleria && { nodes: file.articolo.galleria.map(({ node }) => node) },
           correlati: file.articolo.correlati && { nodes: cards(file.articolo.correlati) },
         },
       };

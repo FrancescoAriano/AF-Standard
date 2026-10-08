@@ -10,7 +10,7 @@ export function TermLinks({ label, terms }: { label: string; terms: { name: stri
         <ul className="flex flex-wrap gap-x-4 gap-y-2">
           {terms.map(({ name, href }) => (
             <li key={href}>
-              <Link href={href} className="underline underline-offset-4">
+              <Link href={href} className="link">
                 {name}
               </Link>
             </li>

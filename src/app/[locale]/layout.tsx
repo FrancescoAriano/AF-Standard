@@ -1,16 +1,20 @@
 import { Analytics } from "@vercel/analytics/next";
+import { ReactLenis } from "lenis/react";
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
+import { Cursor } from "@/components/cursor";
 import { Footer } from "@/components/footer";
 import { JsonLd } from "@/components/json-ld";
+import { PageTransition } from "@/components/page-transition";
 import { routing } from "@/i18n/routing";
 
 import { loadLayout } from "./load";
 import type { LayoutQuery } from "./query";
 
+import "lenis/dist/lenis.css";
 import "../globals.css";
 
 const geist = Geist({
@@ -70,8 +74,13 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   return (
     <html lang={locale} className={`${geist.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground">
+        {/*
+          L'ancora la seguono il browser, che porta il focus al contenuto, e Lenis, che ci scorre; il velo la darebbe al
+          router, che non sposta il focus
+        */}
         <a
           href="#content"
+          data-transition-ignore
           className="sr-only rounded-full border bg-background px-6 py-3 text-sm uppercase tracking-widest focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50"
         >
           {t("site.skipToContent")}
@@ -109,6 +118,14 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             sameAs: social.map(({ href }) => href),
           }}
         />
+        {/* La tenda prima del cursore: nel top layer il cursore resta sopra (`src/lib/top-layer.ts`) */}
+        <PageTransition />
+        <Cursor labels={messages.cursor} />
+        {/*
+          Lo scorrimento morbido (D12), che segue anche le ancore. Con «riduci movimento» Lenis segue la rotella uno a
+          uno, e dopo un clic su un link ferma lo slancio, così la pagina nuova parte dall'alto
+        */}
+        <ReactLenis root options={{ anchors: true, stopInertiaOnNavigate: true }} />
         {/* Le visite della dashboard del CMS, senza cookie: lo script c'è solo sulle deployment di Vercel */}
         <Analytics />
       </body>

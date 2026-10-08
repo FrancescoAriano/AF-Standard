@@ -25,6 +25,26 @@
   "articolo": {
     "sommario": "Da ottobre lavoriamo in uno spazio più grande, vicino alla stazione",
     "testo": "<h2>Più spazio per lavorare insieme</h2><p>Abbiamo scelto un open space luminoso, con due sale per i clienti <strong>e un&#39;aula per i workshop</strong></p><ul><li>Due sale riunioni</li><li>Un&#39;aula per venti persone</li><li>Una cucina per tutto il gruppo</li></ul><p>Leggi anche <a href=\"/blog/come-lavoriamo/\">come lavoriamo</a></p>",
+    "galleria": [
+      {
+        "src": "https://picsum.photos/seed/demo-ufficio/1600/1067",
+        "alt": "L'ufficio di Demo a Milano",
+        "width": 1600,
+        "height": 1067
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-sede/1600/1067",
+        "alt": "L'ingresso della sede",
+        "width": 1600,
+        "height": 1067
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-luce/1200/1600",
+        "alt": "Luce su una parete",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
     "correlati": [
       "/blog/come-lavoriamo/",
       "/blog/workshop-di-primavera/",

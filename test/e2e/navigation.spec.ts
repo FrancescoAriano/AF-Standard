@@ -65,11 +65,22 @@ test("un indirizzo che non c'è risponde 404, con la testata", async ({ page }) 
   await expect(page.getByRole("navigation", { name: "Menu principale" })).toBeVisible();
 });
 
-const PAGES = ["/", "/blog/", "/blog/come-lavoriamo/", "/category/eventi/workshop/", "/contatti/", "/privacy/", "/en/"];
+const PAGES = [
+  "/",
+  "/blog/",
+  "/blog/come-lavoriamo/",
+  "/blog/nuova-sede/",
+  "/category/eventi/workshop/",
+  "/contatti/",
+  "/privacy/",
+  "/en/",
+];
 
 for (const colorScheme of ["light", "dark"] as const) {
   test.describe(`axe-core, in ${colorScheme === "light" ? "chiaro" : "scuro"}`, () => {
-    test.use({ colorScheme });
+    // Con «riduci movimento» la pagina è già nel suo stato finale: niente a metà di un'entrata, e niente che aspetta
+    // sotto lo schermo, trasparente, di arrivarci
+    test.use({ colorScheme, reducedMotion: "reduce" });
 
     for (const path of PAGES) {
       test(`${path} non ha violazioni`, async ({ page }) => {

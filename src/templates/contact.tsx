@@ -33,7 +33,9 @@ export async function ContactTemplate({ page, details }: Props) {
                 <div className="grid gap-1">
                   <dt className="text-sm uppercase tracking-widest">{t("email")}</dt>
                   <dd className="text-lg">
-                    <a href={`mailto:${details.email}`}>{details.email}</a>
+                    <a href={`mailto:${details.email}`} className="link">
+                      {details.email}
+                    </a>
                   </dd>
                 </div>
               )}
@@ -41,7 +43,9 @@ export async function ContactTemplate({ page, details }: Props) {
                 <div className="grid gap-1">
                   <dt className="text-sm uppercase tracking-widest">{t("phone")}</dt>
                   <dd className="text-lg">
-                    <a href={`tel:${details.phone.replaceAll(" ", "")}`}>{details.phone}</a>
+                    <a href={`tel:${details.phone.replaceAll(" ", "")}`} className="link">
+                      {details.phone}
+                    </a>
                   </dd>
                 </div>
               )}

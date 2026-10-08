@@ -27,3 +27,76 @@
   --font-sans: var(--font-geist-sans);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/*
+ * Lo spazio della barra di scorrimento resta anche dove la pagina non scorre, così nessuna pagina salta di lato (D11).
+ * Finché la tenda del velo si muove (`page-transition.tsx`) la barra, che è della pagina che se ne va e che la tenda
+ * non copre, non si vede: al suo posto resta il suo spazio, misurato in `--scrollbar-gap`
+ */
+html {
+  scrollbar-gutter: stable;
+}
+
+html[data-transition] {
+  scrollbar-width: none;
+  padding-right: var(--scrollbar-gap);
+}
+
+/*
+ * Le entrate (D12): parole e righe salgono da sotto una maschera (`rise`), i blocchi salgono comparendo (`enter`). Sono
+ * in CSS, quindi partono col primo disegno della pagina, senza aspettare JavaScript; chi le usa le toglie con
+ * «riduci movimento» (`motion-reduce:animate-none`)
+ */
+@theme {
+  --animate-rise: rise 0.9s var(--ease-out-quint) both;
+  --animate-enter: enter 0.9s var(--ease-out-quint) both;
+
+  @keyframes rise {
+    from {
+      translate: 0 110%;
+    }
+  }
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      translate: 0 2.5rem;
+    }
+  }
+}
+
+/*
+ * Le entrate della pagina nuova aspettano la tenda (D11): nascono sotto di lei, ferme all'inizio, e partono quando
+ * comincia a scoprirle
+ */
+html[data-transition="leaving"] :is(.animate-rise, .animate-enter) {
+  animation-play-state: paused;
+}
+
+/*
+ * La riga di un link (D10): col mouse sopra, o col focus della tastiera, cresce da sinistra; quando esce si ritira
+ * verso destra. È uno sfondo, quindi segue anche un link che va a capo; dentro un link che la contiene, come una
+ * scheda, risponde al link (`<span className="link">`). Col tocco niente, con «riduci movimento» c'è o non c'è. I link
+ * dentro un testo restano sottolineati (`RichText`), perché lì il colore da solo non basta a riconoscerli (WCAG 1.4.1)
+ */
+@utility link {
+  background: linear-gradient(currentColor, currentColor) no-repeat right bottom / 0% max(1px, 0.06em);
+
+  &:focus-visible,
+  a:focus-visible & {
+    background-position: left bottom;
+    background-size: 100% max(1px, 0.06em);
+  }
+
+  @media (hover: hover) {
+    &:hover,
+    a:hover & {
+      background-position: left bottom;
+      background-size: 100% max(1px, 0.06em);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-size 0.35s var(--ease-out-quint);
+  }
+}

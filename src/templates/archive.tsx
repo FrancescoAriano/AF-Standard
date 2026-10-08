@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import type { ArchiveNode, Term, TermNode } from "@/app/[locale]/[[...uri]]/query";
 import { ItemList } from "@/components/item-list";
 import { NavLinks } from "@/components/nav-links";
+import { SplitText } from "@/components/split-text";
 
 import { cardsProps } from "./props";
 
@@ -30,7 +31,7 @@ export async function ArchiveTemplate({ uri, node, categories, loadAction }: Pro
 
   return (
     <section className="mx-auto grid max-w-5xl gap-12 px-6 py-16">
-      <h1 className="text-4xl text-balance">{node.__typename === "ContentType" ? node.label : node.name}</h1>
+      <SplitText text={node.__typename === "ContentType" ? node.label : node.name} className="text-4xl text-balance" />
       {filters.some(({ current }) => current) && <NavLinks label={t("filters.post.label")} items={filters} />}
       {/* Un indirizzo nuovo è un elenco nuovo, anche se la navigazione riusa il componente */}
       <ItemList

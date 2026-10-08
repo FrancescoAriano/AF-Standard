@@ -15,6 +15,11 @@ con `@tailwindcss/turbopack`: le impostazioni di `create-next-app` 16.4, col cod
 | `server-only`           | fa fallire la build se `hellocms.ts`, `content.ts` o `forms.ts` finiscono in un componente client |
 | `nodemailer`            | le email dei moduli dall'SMTP del sito (D8), coi tipi di `@types/nodemailer`                   |
 | `@vercel/analytics`     | `<Analytics />` nel layout: le visite di Vercel Web Analytics, senza cookie (D9)               |
+| `next-transition-router` | il velo fra le pagine: intercetta i link e lascia animare uscita ed entrata (D11)             |
+| `motion`                | la tenda del velo, il cursore, il bottone che si riempie e lo stato del puntatore (D12)        |
+| `lenis`                 | lo scorrimento morbido, che segue le ancore e rispetta «riduci movimento» (D12)               |
+| `swiper`                | la galleria degli articoli, col suo core montato in un effetto (Movimento, sotto)              |
+| `lucide-react`          | le icone, come le frecce della galleria                                                       |
 | `vitest`                | i test di `test/unit/` e `test/acceptance/`                                                   |
 | `@playwright/test`      | il test nel browser di `test/e2e/`, in Chromium, Firefox e WebKit                             |
 | `@axe-core/playwright`  | le violazioni di accessibilità nel test nel browser, in chiaro e in scuro                     |
@@ -40,13 +45,13 @@ src/
   i18n/routing.ts               lingue, predefinita, prefisso; homePath(), uriOf(), localeOf(), parentOf()
   i18n/request.ts               la lingua da next/root-params, i suoi messaggi, il fuso di Roma
   app/
-    globals.css                 i token del design (D10)
+    globals.css                 i token del design (D10), la riga dei link, le entrate e lo stato del velo (D11, D12)
     icon.png · apple-icon.png   le icone del sito, file di Next
     query.ts · load.ts          la query Uris (Q12): gli indirizzi del sito, per generateStaticParams e la sitemap
     sitemap.ts · robots.ts      la sitemap dagli indirizzi di Uris, e robots.txt che la indica (D9)
     [locale]/
       layout.tsx                il layout radice: <html lang>, «Salta al contenuto», piede coi link di servizio,
-                                metadati comuni, JSON-LD `Organization`, `<Analytics />`
+                                metadati comuni, JSON-LD `Organization`, velo, cursore, Lenis, `<Analytics />`
       opengraph-image.png       l'immagine di condivisione del sito (qui e non in app/: vedi SEO)
       query.ts · load.ts · content.ts   la query Layout, dal CMS o da content/site.json
       site-header.tsx           la testata: dati del layout, menu e traduzioni del nodo
@@ -58,7 +63,8 @@ src/
                                 termini, coi filtri); props.ts dai tipi delle query alle props dei componenti, passi
                                 del breadcrumb compresi
   components/                   header, nav-links, languages, breadcrumb, footer, hero, rich-text, item-grid,
-                                item-list (client: «Mostra altri»), term-links, json-ld
+                                item-list (client: «Mostra altri»), term-links, json-ld; il movimento (D11, D12):
+                                page-transition (il velo), cursor, fill-button, split-text, reveal, fade-image, gallery
     form/                       site-form (sul server: campi e testi del modulo), form-fields (il form nel browser)
   lib/
     env.ts                      gli schemi dell'ambiente, usesCms(), cmsEnv(), mailEnv(), validateEnv()
@@ -71,13 +77,15 @@ src/
     content.ts                  senza CMS: i file, l'indice per indirizzo, i pezzi comuni degli schemi e i calcoli
                                 (pagine di archivi e termini, antenati, termini dei filtri)
     metadata.ts                 pageMetadata(): dalle props della pagina al Metadata di Next (D9)
+    pointer.ts                  la posizione del punto del cursore, che cursore e bottone condividono (D12)
+    top-layer.ts                raiseTopLayer(): tenda e cursore sopra ogni dialog, in quest'ordine (D12)
 test/
   unit/                         messaggi, query e scelta della fonte, ambiente, webhook, content/ e i suoi calcoli,
                                 config/ (moduli e redirect), moduli
   acceptance/cms.test.ts        contro il CMS vero: Layout, lingue, Uris, parità di ogni indirizzo, menu e
                                 destinazioni dei redirect, SubmitForm
   e2e/                          nel browser, sulla build senza CMS: navigazione, 404, moduli, axe-core, SEO, redirect
-                                e header; smtp.mts
+                                e header, movimento; smtp.mts
 playwright.config.ts            i tre browser, la build sulla porta 3100 e l'SMTP finto sulla 2525
 ```
 
@@ -128,6 +136,14 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
   stesso `load.ts` della pagina, in cache, e restituisce solo le props che servono; la lingua la ricava
   dall'indirizzo, perché `next/root-params` nelle action non vale. La rotta la lega all'indirizzo con `.bind` e la
   passa al template, che la dà al componente client come prop `…Action`.
+- **Un'entrata**: `src/components/reveal.tsx`. L'animazione è in CSS (`animate-enter`, `animate-rise` di
+  `globals.css`), quindi parte col primo disegno senza aspettare JavaScript; un effetto fa aspettare solo ciò che nasce
+  sotto lo schermo (`data-waiting`), e lo stato fermo sta in `motion-reduce:`. Niente sopra la piega nasce invisibile.
+- **Una libreria che tocca il DOM**: `src/components/gallery.tsx`. Il server rende il markup che la libreria si
+  aspetta, e il browser la monta in un `useEffect` che la distrugge nella pulizia, così Activity la smonta e la
+  rimonta con la pagina.
+- **Lo stato condiviso fra interazioni**: `src/lib/pointer.ts`, un modulo di motion value, non un componente. Lo scrive
+  il cursore, lo leggono gli altri.
 - **Un componente client**: `src/components/item-list.tsx`. Props semplici più l'action; dopo l'aggiornamento
   (`flushSync`) sposta il focus sul primo elemento nuovo e annuncia il risultato in un `role="status"` che c'è da
   subito; ciò che senza JavaScript non funziona sparisce con `noscript:hidden`.
@@ -149,7 +165,10 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
 - **Testi con chiavi che vengono da `config/`**: `formTexts()` di `src/lib/forms.ts`, un `createTranslator()` per livello
   su un tipo scritto a mano.
 - **Un test nel browser**: `test/e2e/forms.spec.ts`. Elementi per ruolo ed etichetta, errori con
-  `toHaveAccessibleDescription`, i casi senza JavaScript in un `describe` con `javaScriptEnabled: false`.
+  `toHaveAccessibleDescription`, i casi senza JavaScript in un `describe` con `javaScriptEnabled: false`. Un caso che
+  clicca e si aspetta il velo o il cursore aspetta prima il JavaScript del layout (`ready()` di
+  `test/e2e/motion.spec.ts`); uno che clicca un elemento appena arrivato sullo schermo aspetta che la sua entrata sia
+  finita, perché mentre sale si sposta fra la pressione e il rilascio.
 - **I testi**: nei componenti server `getTranslations()`, coi tipi di `src/global.ts`; il menu con `getMessages()`. Ai
   componenti client un `NextIntlClientProvider` ristretto ai loro testi, come quello del layout per `error.tsx`, mai
   tutti i messaggi.
@@ -297,7 +316,10 @@ testo di ogni email) e `form`, comuni (facoltativo, scegli, invio in corso e fal
 `src/app/globals.css` ha i token di D10 in `@theme`: `background`, `foreground`, `accent`, `wash` e la curva
 `ease-out-quint`; il tema scuro segue il sistema. Il carattere è Geist, applicato col token `font-sans`. Il testo sta in
 `max-w-5xl` con `px-6`, i titoli delle pagine sono `text-4xl`, quelli delle sezioni `text-2xl`, le etichette
-`text-sm uppercase tracking-widest`, i bottoni pillole col bordo; la pagina aperta nel menu è in `text-accent`.
+`text-sm uppercase tracking-widest`; la pagina aperta nel menu è in `text-accent`. Ogni bottone, e ogni link che ne ha
+l'aspetto, è `FillButton`: una pillola col bordo, `text-sm uppercase tracking-widest`, con misure e spazi di chi lo usa.
+I link fuori da un testo hanno la riga di D10 (l'utilità `link` di `globals.css`, uno sfondo che segue anche gli a capo):
+menu, lingue, breadcrumb, termini, piede, recapiti, titoli delle schede; quelli dentro `RichText` restano sottolineati.
 
 I campi dei moduli hanno angoli di 4 px (`rounded`) e il bordo `border-current/60`; un errore colora il bordo e il
 testo sotto il campo con l'accento, l'unico colore degli stati. `color-scheme: light dark` fa seguire il tema ai
@@ -310,6 +332,51 @@ Le immagini passano da `next/image`, con gli store Vercel Blob e i segnaposto di
 `remotePatterns`; il redirect di picsum lo segue l'ottimizzatore senza ricontrollarlo. Nelle schede l'immagine è
 decorativa (`alt=""`), perché il link ha già il titolo. Le date si scrivono col fuso di Roma, quello del CMS
 (`timeZone` di `src/i18n/request.ts`).
+
+## Movimento
+
+Il movimento arricchisce un HTML che si legge già fermo (D12): niente sopra la piega nasce invisibile in attesa di
+JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript tutto si legge.
+
+- **Il velo** (`src/components/page-transition.tsx`, D11) è next-transition-router con `auto`, che sente i clic sui
+  link su `<html>`, prima del `next/link` di React su `document`, e una tenda `bg-wash` mossa da Motion in due metà di
+  0,5 s. La tenda è un popover nel top layer, aperto solo durante il velo, e prende clic e freccia. Finché si muove
+  `<html>` ha `data-transition` (`leaving`, `entering`): in `globals.css` nasconde la barra di scorrimento tenendone lo
+  spazio (`scrollbar-gutter: stable`, e `--scrollbar-gap` misurato prima) e ferma con `leaving` le entrate della
+  pagina nuova, che partono quando la tenda comincia a scoprirla. Con «riduci movimento» la pagina cambia subito;
+  indietro e avanti del browser non hanno velo; «Salta al contenuto» ha `data-transition-ignore`, perché il router non
+  sposterebbe il focus.
+- **Il velo fra due lingue.** Un link a un'altra lingua cambia il parametro del layout radice, e Activity tiene nascosto
+  il layout di prima, con la sua tenda: le tende sono una per layout, lo stato del velo (`covered`, `uncovering`) uno
+  per documento. Copre la tenda del layout che se ne va; il layout che arriva, nuovo o rimostrato da Activity, scopre
+  con la sua in un `useLayoutEffect`, e quello nascosto chiude la sua. Passando all'altro layout React riprende
+  `<html>` e gli toglie gli attributi che non sono suoi, quindi `data-transition` si riscrive a ogni metà.
+- **Il top layer** ha un ordine solo (`raiseTopLayer()` di `src/lib/top-layer.ts`): i popover con `data-top-layer`
+  tornano in cima nell'ordine del documento, la tenda e poi il cursore. Lo chiama il velo quando apre la tenda, e lo
+  chiamerà chi apre un `<dialog>` modale (S7), senza osservare il documento.
+- **Il cursore** (`src/components/cursor.tsx`) è un punto d'accento che segue la freccia con la molla di
+  `src/lib/pointer.ts`; si vede solo con `pointer-fine:` e `motion-safe:`. Legge gli attributi più vicini alla freccia:
+  `data-cursor="open"` è il cerchio con «Apri» (`cursor.open` dei messaggi, passato dal layout), un valore vuoto lo fa
+  sparire (`FillButton`), `stick` lo aggancia all'elemento col magnete della guida «Sticky Cursor»; `data-cursor-color`
+  sceglie un tono di `TONES` (`page` dove lo sfondo è d'accento). Mentre il velo si muove resta un punto. Il punto si
+  muove anche quando non si vede, perché `FillButton` lo legge.
+- **`FillButton`** (`src/components/fill-button.tsx`) copre la pillola con un cerchio d'accento centrato sul punto del
+  cursore (`clip-path` calcolato da `useTransform` sui motion value di `pointer.ts`), in 0,3 s come il cursore; col
+  focus della tastiera nasce dal centro, col tocco niente, con «riduci movimento» il colore arriva subito.
+- **Le entrate sono in CSS**: `animate-rise` (parole e righe sotto una maschera) e `animate-enter` (blocchi che salgono
+  comparendo) in `@theme` di `globals.css`, tolte da `motion-reduce:animate-none`. `SplitText` è un componente server:
+  rende il titolo con `aria-label` e le parole nascoste ai lettori di schermo, sfalsate di 0,06 s; entra col primo
+  disegno, anche senza JavaScript. `Reveal` è client solo per far aspettare un blocco che nasce sotto lo schermo: lo
+  mette in `data-waiting` (fermo e trasparente) finché non sale di un decimo dello schermo. `FadeImage` fa lo stesso con
+  le immagini: aspetta caricamento e metà sullo schermo, poi compare in 0,2 s. Activity rimostra una pagina con le
+  animazioni CSS che ripartono, e gli effetti rifanno l'attesa.
+- **La galleria** (`src/components/gallery.tsx`) è il core di Swiper (`A11y`, `Keyboard`, `Navigation`, `Pagination` a
+  barra) montato in un `useEffect` sul markup che il server ha già reso: `<Swiper>` di `swiper/react` crea l'istanza
+  durante il render, e il `Date.now()` del costruttore ferma il prerender con Cache Components. Le frecce sono
+  `FillButton` con le icone di lucide; senza JavaScript la galleria scorre in orizzontale (`noscript:overflow-x-auto!`,
+  col `!` perché il CSS di Swiper non sta in un layer) e le frecce non ci sono.
+- **Lenis** (`<ReactLenis root>` nel layout) segue le ancore e, dopo un clic su un link, ferma lo slancio; con «riduci
+  movimento» segue la rotella uno a uno da sé (`respectReducedMotion`). Si fermerà sotto un `<dialog>` modale con S7.
 
 ## Ambiente e controlli
 
@@ -327,7 +394,8 @@ test col CMS gira quando `HELLOCMS_URL` e `HELLOCMS_KEY` ci sono, e si salta sen
 (`playwright.config.ts`): fa la build senza CMS (`HELLOCMS_URL` vuota vince sul `.env`) e la avvia sulla 3100, con
 l'SMTP finto di `test/e2e/smtp.mts` sulla 2525, che rifiuta gli indirizzi di `rifiuta.example`; prova i tre browser.
 I test cercano gli elementi per ruolo ed etichetta; in WebKit su macOS Tab salta i link, come Safari, e si usa
-Option+Tab. La CI (`.github/workflows/ci.yml`) fa `check`, poi installa i browser e fa `test:e2e`, che contiene la
+Option+Tab. axe-core gira con «riduci movimento», sullo stato finale della pagina: senza, misurerebbe un'entrata a
+metà dissolvenza, e salterebbe i blocchi che aspettano trasparenti sotto lo schermo. La CI (`.github/workflows/ci.yml`) fa `check`, poi installa i browser e fa `test:e2e`, che contiene la
 build senza CMS. Passa ai passi `HELLOCMS_URL` dalle variabili del repository, `HELLOCMS_KEY` e
 `HELLOCMS_WEBHOOK_SECRET` dai segreti: nel modello sono vuote, un sito col CMS le imposta.
 
@@ -347,6 +415,7 @@ build senza CMS. Passa ai passi `HELLOCMS_URL` dalle variabili del repository, `
 | `color-scheme: light dark` in `globals.css`  | senza, in scuro i controlli nativi dei moduli restano chiari                               |
 | `opengraph-image.png` in `[locale]/`         | in `app/` non avrebbe il `metadataBase` del layout, e il suo indirizzo resterebbe `localhost` |
 | `headers()` e `poweredByHeader: false`       | gli header di D5: `nosniff`, `frame-ancestors 'none'`, niente `X-Powered-By`              |
+| il core di Swiper e non `swiper/react`       | `<Swiper>` legge `Date.now()` nel render, e Cache Components ferma il prerender (Movimento) |
 
 ## Deviazioni dalle WCAG e da `AGENTS.md`
 

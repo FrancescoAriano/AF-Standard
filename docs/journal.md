@@ -17,6 +17,22 @@ Modello:
 
 ---
 
+## 2026-10-08 · S6 — Movimento di base
+
+- **Fatto**: il velo con next-transition-router e Motion, provato per primo con Activity e Partial Prefetching; Lenis;
+  `src/lib/pointer.ts` e `top-layer.ts`; il cursore (`open`, `stick`, toni); `FillButton` in ogni bottone; la riga dei
+  link; `SplitText`, `Reveal`, `FadeImage` e la galleria Swiper negli articoli, con `articolo.galleria` in `Pagina`;
+  `test/e2e/motion.spec.ts`. Provato: parità col CMS; build col CMS e senza; 158 casi nel browser, tre giri verdi nei
+  tre browser; a vista in chiaro e in scuro, 390 e 1280 px.
+- **Deviazioni dal piano**: tende per layout (il cambio di lingua); entrate in CSS e `SplitText` sul server;
+  `MaskLines` in S8; core di Swiper in un effetto; axe-core con «riduci movimento». Le altre nel §5 del piano.
+- **Pattern nuovi**: entrata → `src/components/reveal.tsx`; libreria che tocca il DOM → `gallery.tsx`; stato condiviso
+  fra interazioni → `src/lib/pointer.ts`.
+- **Debiti**: `stick` e i toni senza una sezione fino a S7 e S10; in Firefox il tocco non si emula e quel caso si salta.
+- **Per la prossima sessione**: un clic su un elemento che sta entrando può mancarlo (si sposta fra pressione e
+  rilascio): nei test si aspetta la fine dell'entrata. `raiseTopLayer()` va chiamata dopo ogni `showModal()`. Il CMS
+  sulla 3001 è partito come in S4, dalla build già fatta di `../HelloCMS`, che ha modifiche in corso.
+
 ## 2026-10-08 · S5 — SEO, redirect e produzione
 
 - **Fatto**: `pageMetadata()` (titolo e descrizione SEO, canonico, hreflang con `x-default`), `metadataBase` e modello

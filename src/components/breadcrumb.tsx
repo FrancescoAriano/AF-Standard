@@ -21,7 +21,9 @@ export function Breadcrumb({ label, items, url }: Props) {
             <li key={href} className="flex gap-x-2">
               {index > 0 && <span aria-hidden="true">›</span>}
               {index < items.length - 1 ? (
-                <Link href={href}>{name}</Link>
+                <Link href={href} className="link">
+                  {name}
+                </Link>
               ) : (
                 <span aria-current="page">{name}</span>
               )}

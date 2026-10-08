@@ -21,6 +21,26 @@
   "articolo": {
     "sommario": "Since October we work in a larger space, close to the station",
     "testo": "<h2>More room to work together</h2><p>We chose a bright open space, with two meeting rooms <strong>and a classroom for workshops</strong></p><ul><li>Two meeting rooms</li><li>A classroom for twenty people</li><li>A kitchen for the whole team</li></ul><p>Read also <a href=\"/en/blog/how-we-work/\">how we work</a></p>",
+    "galleria": [
+      {
+        "src": "https://picsum.photos/seed/demo-ufficio/1600/1067",
+        "alt": "Demo's office in Milan",
+        "width": 1600,
+        "height": 1067
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-sede/1600/1067",
+        "alt": "The entrance of the office",
+        "width": 1600,
+        "height": 1067
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-luce/1200/1600",
+        "alt": "Light on a wall",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
     "correlati": [
       "/en/blog/how-we-work/"
     ]

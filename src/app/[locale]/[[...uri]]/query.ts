@@ -92,6 +92,16 @@ export const PAGINA = /* GraphQL */ `
         articolo {
           sommario
           testo
+          galleria {
+            nodes {
+              sourceUrl
+              altText
+              mediaDetails {
+                width
+                height
+              }
+            }
+          }
           correlati {
             nodes {
               uri
@@ -288,6 +298,7 @@ export type PostNode = {
   articolo: {
     sommario: string | null;
     testo: string | null;
+    galleria: { nodes: Image["node"][] } | null;
     correlati: { nodes: Card[] } | null;
   };
 };

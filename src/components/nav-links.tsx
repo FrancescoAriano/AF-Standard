@@ -14,7 +14,7 @@ export function NavLinks({ label, items }: Props) {
       <ul className="flex flex-wrap gap-x-8 gap-y-2 text-sm uppercase tracking-widest">
         {items.map(({ label, href, current }) => (
           <li key={href}>
-            <Link href={href} aria-current={current ? "page" : undefined} className="aria-[current=page]:text-accent">
+            <Link href={href} aria-current={current ? "page" : undefined} className="link aria-[current=page]:text-accent">
               {label}
             </Link>
           </li>

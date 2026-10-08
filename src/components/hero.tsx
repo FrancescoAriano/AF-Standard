@@ -1,5 +1,8 @@
 import Image from "next/image";
-import Link from "next/link";
+
+import { FillButton } from "./fill-button";
+import { Reveal } from "./reveal";
+import { SplitText } from "./split-text";
 
 type Props = {
   title: string;
@@ -9,20 +12,23 @@ type Props = {
   cta: { label: string; href: string; target: string | null } | null;
 };
 
-/** L'apertura di una pagina: il titolo, e se ci sono un sottotitolo, un invito e un'immagine */
+/**
+ * L'apertura di una pagina: il titolo, che sale parola per parola, e se ci sono un sottotitolo e un invito, che salgono
+ * dopo di lui, e un'immagine, ferma perché è la prima della pagina e il browser la misura per il caricamento (LCP)
+ */
 export function Hero({ title, subtitle, image, cta }: Props) {
   return (
     <div className="grid gap-8">
-      <h1 className="max-w-3xl text-4xl text-balance">{title}</h1>
-      {subtitle && <p className="max-w-2xl text-lg text-pretty">{subtitle}</p>}
-      {cta && (
-        <Link
-          href={cta.href}
-          target={cta.target ?? undefined}
-          className="justify-self-start rounded-full border px-6 py-3 text-sm uppercase tracking-widest"
-        >
-          {cta.label}
-        </Link>
+      <SplitText text={title} className="max-w-3xl text-4xl text-balance" />
+      {(subtitle || cta) && (
+        <Reveal delay={0.2} className="grid justify-items-start gap-8">
+          {subtitle && <p className="max-w-2xl text-lg text-pretty">{subtitle}</p>}
+          {cta && (
+            <FillButton href={cta.href} target={cta.target ?? undefined} className="px-6 py-3">
+              {cta.label}
+            </FillButton>
+          )}
+        </Reveal>
       )}
       {image && (
         <div

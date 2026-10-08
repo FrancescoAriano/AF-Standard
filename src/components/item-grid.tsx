@@ -1,5 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
+
+import { FadeImage } from "./fade-image";
+import { Reveal } from "./reveal";
 
 type Props = {
   /** `image` è solo l'indirizzo: nella scheda l'immagine è decorativa, il link ha già il titolo */
@@ -8,27 +10,34 @@ type Props = {
   heading?: "h2" | "h3";
 };
 
-/** Le schede dei contenuti, di archivi, termini e relazioni: immagine, titolo e testo, tutte link */
+/**
+ * Le schede dei contenuti, di archivi, termini e relazioni: immagine, titolo e testo, tutte link. Salgono sfalsate per
+ * riga, l'immagine compare in dissolvenza, e il cursore sopra la scheda dice «Apri»
+ */
 export function ItemGrid({ items, heading: Heading = "h2" }: Props) {
   return (
     <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map(({ href, title, text, image }) => (
+      {items.map(({ href, title, text, image }, index) => (
         <li key={href}>
-          <Link href={href} className="grid gap-4">
-            <div className="relative aspect-4/3 bg-current/5">
-              {image && (
-                <Image
-                  src={image}
-                  alt=""
-                  fill
-                  sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 50vw, 100vw"
-                  className="object-cover"
-                />
-              )}
-            </div>
-            <Heading className="text-lg text-balance">{title}</Heading>
-            {text && <p className="text-sm text-pretty">{text}</p>}
-          </Link>
+          <Reveal delay={(index % 3) * 0.1}>
+            <Link href={href} data-cursor="open" className="grid gap-4">
+              <div className="relative aspect-4/3 bg-current/5">
+                {image && (
+                  <FadeImage
+                    src={image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 50vw, 100vw"
+                    className="object-cover"
+                  />
+                )}
+              </div>
+              <Heading className="text-lg text-balance">
+                <span className="link">{title}</span>
+              </Heading>
+              {text && <p className="text-sm text-pretty">{text}</p>}
+            </Link>
+          </Reveal>
         </li>
       ))}
     </ul>

@@ -3,6 +3,7 @@
 import { type ComponentProps, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
+import { FillButton } from "./fill-button";
 import { ItemGrid } from "./item-grid";
 
 type Item = ComponentProps<typeof ItemGrid>["items"][number];
@@ -56,14 +57,9 @@ export function ItemList({ items: first, cursor: firstCursor, loadAction, labels
         {status.text}
       </p>
       {cursor && (
-        <button
-          type="button"
-          onClick={showMore}
-          aria-disabled={pending}
-          className="justify-self-start rounded-full border px-6 py-3 text-sm uppercase tracking-widest noscript:hidden"
-        >
+        <FillButton onClick={showMore} aria-disabled={pending} className="justify-self-start px-6 py-3 noscript:hidden">
           {labels.more}
-        </button>
+        </FillButton>
       )}
     </div>
   );

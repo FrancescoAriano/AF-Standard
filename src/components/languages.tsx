@@ -15,7 +15,7 @@ export function Languages({ label, items }: Props) {
       <ul className="flex gap-4 text-sm uppercase tracking-widest">
         {items.map(({ locale, name, href }) => (
           <li key={locale}>
-            <Link href={href} lang={locale} hrefLang={locale}>
+            <Link href={href} lang={locale} hrefLang={locale} className="link">
               {name}
             </Link>
           </li>
