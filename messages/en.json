@@ -1,0 +1,32 @@
+{
+  "site": {
+    "description": "Demo provides consulting, design and support to businesses",
+    "skipToContent": "Skip to content",
+    "menu": "Main menu",
+    "notFound": "This page doesn't exist",
+    "backHome": "Back to the home page",
+    "error": {
+      "title": "Something went wrong",
+      "retry": "Try again"
+    }
+  },
+  "navigation": {
+    "header": {
+      "blog": { "label": "Blog", "href": "/en/blog/" },
+      "contact": { "label": "Contact", "href": "/en/contact/" }
+    }
+  },
+  "footer": {
+    "vatNumber": "VAT no. {vatNumber}",
+    "social": {
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "linkedin": "LinkedIn",
+      "x": "X",
+      "youtube": "YouTube",
+      "telegram": "Telegram",
+      "tiktok": "TikTok",
+      "whatsapp": "WhatsApp"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "site": {
+    "description": "Demo offre consulenza, progettazione e assistenza alle imprese",
+    "skipToContent": "Salta al contenuto",
+    "menu": "Menu principale",
+    "notFound": "Questa pagina non c'è",
+    "backHome": "Torna alla home",
+    "error": {
+      "title": "Qualcosa non ha funzionato",
+      "retry": "Riprova"
+    }
+  },
+  "navigation": {
+    "header": {
+      "blog": { "label": "Blog", "href": "/blog/" },
+      "contact": { "label": "Contatti", "href": "/contatti/" }
+    }
+  },
+  "footer": {
+    "vatNumber": "P. IVA {vatNumber}",
+    "social": {
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "linkedin": "LinkedIn",
+      "x": "X",
+      "youtube": "YouTube",
+      "telegram": "Telegram",
+      "tiktok": "TikTok",
+      "whatsapp": "WhatsApp"
+    }
+  }
+}

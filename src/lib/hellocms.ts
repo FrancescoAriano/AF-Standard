@@ -1,0 +1,41 @@
+import "server-only";
+
+import { cacheLife, cacheTag } from "next/cache";
+
+import { cmsEnv } from "./env";
+
+/** Le aree del webhook (§12 di `../HelloCMS/docs/frontend.md`): ogni chiamata dichiara tutte quelle che legge */
+export const HELLOCMS_TAGS = ["posts", "taxonomies", "media", "details", "project"] as const;
+
+export type HellocmsTag = (typeof HELLOCMS_TAGS)[number];
+
+type GraphqlResponse<T> = { data?: T | null; errors?: { message: string }[] };
+
+/**
+ * Una query all'API del CMS, in cache finché il webhook non ne scade le aree (D5). Il tipo della risposta è quello
+ * scritto a mano nel `query.ts` della rotta (D3): l'API valida la query, il test di parità i tipi
+ */
+export async function hellocms<T>(query: string, variables: Record<string, unknown>, tags: HellocmsTag[]): Promise<T> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(...tags);
+
+  const { HELLOCMS_URL, HELLOCMS_KEY } = cmsEnv();
+  const response = await fetch(`${HELLOCMS_URL}/api/graphql`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      // Una query non valida risponde 400 invece di 200 con `errors` (§2 di frontend.md)
+      accept: "application/graphql-response+json",
+      authorization: `Bearer ${HELLOCMS_KEY}`,
+    },
+    body: JSON.stringify({ query, variables }),
+  });
+
+  // Un 503 può arrivare senza JSON: vale come una risposta senza `data`
+  const result: GraphqlResponse<T> = await response.json().catch(() => ({}));
+  if (!response.ok || result.errors?.length || !result.data) {
+    throw new Error(result.errors?.[0]?.message ?? `HelloCMS ha risposto ${response.status}`);
+  }
+  return result.data;
+}

@@ -1,0 +1,55 @@
+# Diario
+
+Una voce per sessione, la più recente in cima. Serve alla sessione dopo: dice cosa è cambiato, cosa non torna e
+cosa non va riproposto. Le voci vecchie non si riscrivono, e ognuna resta breve (al più quindici righe).
+
+Modello:
+
+```markdown
+## AAAA-MM-GG · Sx — titolo
+
+- **Fatto**: cosa esiste ora che prima non c'era
+- **Deviazioni dal piano**: cosa e perché, oppure «nessuna»
+- **Pattern nuovi**: nome → file modello (e riportato in `docs/architecture.md`)
+- **Debiti**: `ponytail:` aggiunti, test mancanti, casi rimandati
+- **Per la prossima sessione**: cosa sapere o fare prima di iniziare
+```
+
+---
+
+## 2026-10-08 · S1 — Fondamenta
+
+- **Fatto**: codice in `src/`; next-intl con `next/root-params`, proxy con la barra finale; `env.ts` e
+  `instrumentation.ts`; `hellocms()` in cache coi tag e il webhook; la query `Layout` nelle due modalità con
+  `content/site.json`; token e Geist; layout con testata, menu, piede e anagrafica; home provvisoria, `not-found`,
+  `error`; test unitari, test col CMS, CI. Provato con build e `next start` nelle due modalità: `/` e `/en/` statiche,
+  `/it/` → `/`, webhook 401/400/200/404, e un'anagrafica cambiata nel CMS arriva alla pagina col webhook.
+- **Deviazioni dal piano**: oltre a `site`, i messaggi hanno già `navigation.header` e `footer` (testata e piede);
+  `error.tsx` riceve `retry`, non `reset` (Next 16.4).
+- **Pattern nuovi**: query di rotta → `src/app/[locale]/{query,load,content}.ts`; componente a props semplici →
+  `src/components/header.tsx`; testi client col provider ristretto → `layout.tsx` ed `error.tsx`.
+- **Debiti**: `ponytail:` sulla home provvisoria (S2). `/non-esiste/` dà il 404 di Next, senza testata, finché S2 non
+  aggiunge il catch-all; `/foo.txt` passa fuori dal proxy, e la guida di next-intl suggerisce `global-not-found`.
+  `readContent()` legge da `process.cwd()`: il file tracing su Vercel va provato in S5.
+- **Per la prossima sessione**: il `.env` di `../HelloCMS` punta a Neon; in locale il CMS gira sul Postgres di Docker,
+  col prefisso `DATABASE_URL=postgres://postgres:postgres@localhost:5432/hellocms` per `npm run dev -- -p 3001` e
+  `db:reset`. La chiave «HelloStandard (sviluppo)» sta lì e nel `.env` del sito: un reset la cancella.
+
+## 2026-10-08 · Progettazione — il piano della ricostruzione
+
+- **Fatto**: `docs/plan.md` (decisioni, pagine di «Demo», fasi), `AGENTS.md` col protocollo, `CLAUDE.md` che lo
+  importa; le skill in `.claude/skills/` (`skills-lock.json`). Niente codice: il repository è ancora quello di
+  `create-next-app` 16.4.
+- **Scelte dell'utente, da non riproporre**: la modalità senza CMS resta, per landing e siti piccoli anche in una
+  lingua sola che non è l'italiano (scartato un sito solo col CMS); i file di `content/` sono semplificati e il sito
+  ricava ciò che il CMS calcola (scartate le risposte del CMS esportate); l'esempio è «Demo» del seed del CMS,
+  un'azienda di servizi generica, com'è (scartati un progetto nuovo «HelloStandard» e un sito che racconta se stesso);
+  niente `agent-browser` né `next-dev-loop`, le prove nel browser si fanno con Playwright. Dal prototipo restano
+  feature e design, con le loro scelte e le alternative scartate, riportate nel §2 del piano.
+- **Deviazioni dal piano**: nessuna.
+- **Pattern nuovi**: nessuno.
+- **Debiti**: nessuno.
+- **Per la prossima sessione**: in `../HelloCMS` un `db:reset` porta il database di sviluppo sul seed «Demo».
+  `next-best-practices` non è più una skill (le skill di Next stanno ora in `vercel/next.js`): la conoscenza di Next è
+  in `node_modules/next/dist/docs/`. Lo screenshot di ZenFit non è più sul Desktop: il menu mobile segue la descrizione
+  di D12.

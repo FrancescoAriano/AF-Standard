@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* I token del design (D10): bianco e quasi nero, un solo accento caldo. Il tema scuro segue il sistema */
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --accent: #b45309;
+  /* Il colore del velo fra le pagine (D11) */
+  --wash: var(--foreground);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    --accent: #d6a85c;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-wash: var(--wash);
+  --font-sans: var(--font-geist-sans);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}

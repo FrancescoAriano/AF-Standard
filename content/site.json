@@ -1,0 +1,20 @@
+{
+  "name": "Demo",
+  "url": null,
+  "details": {
+    "legalName": "Demo Srl",
+    "email": "info@demo.example",
+    "phone": "+39 02 0000000",
+    "registeredOffice": {
+      "address": "Via Roma 1",
+      "city": "Milano",
+      "zip": "20121",
+      "province": "MI"
+    },
+    "social": {
+      "instagram": "https://instagram.com/demo",
+      "facebook": "https://facebook.com/demo",
+      "whatsapp": "https://wa.me/393330000000"
+    }
+  }
+}
