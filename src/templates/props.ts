@@ -1,6 +1,17 @@
-import type { Card, Image, Link } from "@/app/[locale]/[[...uri]]/query";
+import type {
+  ArchiveNode,
+  Card,
+  Image,
+  Link,
+  PaginaQuery,
+  ParentNode,
+  TermNode,
+} from "@/app/[locale]/[[...uri]]/query";
+import { parentOf } from "@/i18n/routing";
 
 // Dai tipi delle query alle props semplici dei componenti, che non conoscono il CMS
+
+type Node = NonNullable<PaginaQuery["nodeByUri"]>;
 
 export function imageProps(image: Image | null) {
   return image && { src: image.node.sourceUrl, alt: image.node.altText, ...image.node.mediaDetails };
@@ -13,4 +24,30 @@ export function linkProps(link: Link | null) {
 
 export function cardProps({ uri, title, featuredImage, articolo }: Card) {
   return { href: uri, title, text: articolo?.sommario ?? null, image: featuredImage?.node.sourceUrl ?? null };
+}
+
+/** Le schede di un archivio o di un termine, e il cursore della pagina dopo: `null` se è l'ultima */
+export function cardsProps(node: ArchiveNode | TermNode) {
+  const { pageInfo, nodes } = node.__typename === "ContentType" ? node.contentNodes : node.posts;
+  return { items: nodes.map(cardProps), cursor: pageInfo.hasNextPage ? pageInfo.endCursor : null };
+}
+
+/** Il nome di un nodo nel breadcrumb: il titolo, o il nome di archivi e termini; il padre senza nome è la home */
+function nameOf(node: Node | ParentNode): string | null {
+  if (node.__typename === "ContentType") return node.label;
+  if ("name" in node) return node.name;
+  return "title" in node ? node.title : null;
+}
+
+/**
+ * I passi del breadcrumb dopo la home, fino al nodo (D14): una pagina ha i suoi antenati, ogni altro nodo quello
+ * dell'indirizzo padre, se ha un nome (un articolo il blog, una categoria figlia la madre)
+ */
+export function trailProps(uri: string, node: Node, parent: ParentNode | null) {
+  const self = { name: nameOf(node) ?? "", href: uri };
+  if (node.__typename === "Page") {
+    return [...node.ancestors.nodes.toReversed().map(({ uri, title }) => ({ name: title, href: uri })), self];
+  }
+  const parentName = parent && nameOf(parent);
+  return parentName ? [{ name: parentName, href: parentOf(uri) }, self] : [self];
 }

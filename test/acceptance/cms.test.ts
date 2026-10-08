@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { loadPagina } from "@/app/[locale]/[[...uri]]/load";
+import type { PaginaQuery } from "@/app/[locale]/[[...uri]]/query";
 import { loadLayout } from "@/app/[locale]/load";
 import { loadUris } from "@/app/load";
 import { routing } from "@/i18n/routing";
@@ -38,7 +39,22 @@ async function both<T>(load: () => Promise<T>): Promise<[T, T]> {
   return [fromCms, fromContent];
 }
 
-const menuSchema = z.object({ navigation: z.record(z.string(), z.record(z.string(), z.object({ href: z.string() }))) });
+/** La risposta senza i cursori, che ogni fonte scrive a modo suo (D4) */
+function withoutCursors(data: unknown): unknown {
+  return JSON.parse(JSON.stringify(data), (key, value) => (key === "endCursor" ? undefined : value));
+}
+
+/** La pagina di schede di un archivio o di un termine */
+function cardsOf({ nodeByUri: node }: PaginaQuery) {
+  if (node?.__typename === "ContentType") return node.contentNodes;
+  return node && "posts" in node ? node.posts : null;
+}
+
+const linksSchema = z.record(z.string(), z.object({ href: z.string() }));
+const hrefsSchema = z.object({
+  navigation: z.record(z.string(), linksSchema),
+  archive: z.object({ filters: linksSchema }),
+});
 
 describe.skipIf(!process.env.HELLOCMS_URL || !process.env.HELLOCMS_KEY)("HelloCMS", () => {
   it("risponde alla query Layout", async () => {
@@ -66,12 +82,24 @@ describe.skipIf(!process.env.HELLOCMS_URL || !process.env.HELLOCMS_KEY)("HelloCM
   it.each(contentUris())("dà per %s la stessa query di content/", async (uri) => {
     const [fromCms, fromContent] = await both(() => loadPagina(uri));
     expect(fromCms.nodeByUri).not.toBeNull();
-    expect(fromContent).toEqual(fromCms);
+    expect(withoutCursors(fromContent)).toEqual(withoutCursors(fromCms));
   });
 
-  it.each(routing.locales)("ha ogni percorso del menu di %s", async (locale) => {
-    const { navigation } = menuSchema.parse(JSON.parse(readFileSync(`messages/${locale}.json`, "utf8")));
-    const paths = Object.values(navigation).flatMap((menu) => Object.values(menu).map(({ href }) => href));
+  it("dà la stessa pagina dopo i primi 12 articoli del blog, ognuna col suo cursore", async () => {
+    const [fromCms, fromContent] = await both(async () => {
+      const first = cardsOf(await loadPagina("/blog/"));
+      expect(first?.pageInfo.hasNextPage).toBe(true);
+      return loadPagina("/blog/", first?.pageInfo.endCursor);
+    });
+    expect(cardsOf(fromCms)?.nodes.length).toBeGreaterThan(0);
+    expect(withoutCursors(fromContent)).toEqual(withoutCursors(fromCms));
+  });
+
+  it.each(routing.locales)("ha ogni percorso del menu e dei filtri di %s", async (locale) => {
+    const { navigation, archive } = hrefsSchema.parse(JSON.parse(readFileSync(`messages/${locale}.json`, "utf8")));
+    const paths = [...Object.values(navigation), archive.filters].flatMap((links) =>
+      Object.values(links).map(({ href }) => href),
+    );
     for (const href of paths.filter((path) => path.startsWith("/"))) {
       expect((await loadPagina(href)).nodeByUri, href).not.toBeNull();
     }

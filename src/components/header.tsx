@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Languages } from "./languages";
+import { NavLinks } from "./nav-links";
 
 type Props = {
   name: string;
@@ -21,17 +22,7 @@ export function Header({ name, homeHref, menuLabel, items, languages }: Props) {
         {name}
       </Link>
       <div className="flex flex-wrap items-center gap-x-12 gap-y-4">
-        <nav aria-label={menuLabel}>
-          <ul className="flex flex-wrap gap-x-8 gap-y-2 text-sm uppercase tracking-widest">
-            {items.map(({ label, href, current }) => (
-              <li key={href}>
-                <Link href={href} aria-current={current ? "page" : undefined} className="aria-[current=page]:text-accent">
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <NavLinks label={menuLabel} items={items} />
         <Languages label={languages.label} items={languages.items} />
       </div>
     </header>

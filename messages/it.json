@@ -31,6 +31,19 @@
       "whatsapp": "WhatsApp"
     }
   },
+  "breadcrumb": {
+    "label": "Percorso",
+    "home": "Home"
+  },
+  "archive": {
+    "all": "Tutti",
+    "filters": {
+      "post": { "label": "Categorie", "href": "/blog/" }
+    },
+    "more": "Mostra altri",
+    "loaded": "{count, plural, =0 {Nessun articolo in più} one {Un articolo in più} other {# articoli in più}}",
+    "error": "Gli altri articoli non sono arrivati: riprova"
+  },
   "article": {
     "categories": "Categorie",
     "tags": "Tag",

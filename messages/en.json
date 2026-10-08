@@ -31,6 +31,19 @@
       "whatsapp": "WhatsApp"
     }
   },
+  "breadcrumb": {
+    "label": "Breadcrumb",
+    "home": "Home"
+  },
+  "archive": {
+    "all": "All",
+    "filters": {
+      "post": { "label": "Categories", "href": "/en/blog/" }
+    },
+    "more": "Show more",
+    "loaded": "{count, plural, =0 {No more articles} one {One more article} other {# more articles}}",
+    "error": "The other articles didn't load: try again"
+  },
   "article": {
     "categories": "Categories",
     "tags": "Tags",

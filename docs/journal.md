@@ -17,6 +17,22 @@ Modello:
 
 ---
 
+## 2026-10-08 · S3 — Il blog: filtri, «Mostra altri» e breadcrumb
+
+- **Fatto**: `Pagina` con `ancestors`, `genitore`, le categorie dei filtri e `pageInfo`; senza CMS cursore, antenati e
+  termini dei filtri; `Breadcrumb` col JSON-LD, `NavLinks` (menu e filtri), `ItemList` con l'action `loadMore`.
+  Provato sulla build nelle due modalità e in Chromium: focus e annuncio dopo «Mostra altri», errore dell'action,
+  senza JavaScript, 320 e 1280 px in chiaro e in scuro.
+- **Deviazioni dal piano**: l'action ricava la lingua dall'indirizzo; i filtri stanno dove uno dei loro link è la
+  pagina aperta; il blog di «Demo» nel CMS è «Articoli», quindi Home › Articoli › il titolo (D14).
+- **Pattern nuovi**: server action → `[[...uri]]/actions.ts`; componente client con action, focus e annuncio →
+  `src/components/item-list.tsx`.
+- **Debiti**: ogni pagina chiede le prime 100 categorie; senza `generalSettings.url`, come in «Demo», il JSON-LD ha
+  percorsi (S5, col `metadataBase`); la parità della pagina dopo si prova solo sul blog.
+- **Per la prossima sessione**: in `../HelloCMS` può già girare un `next dev` (Neon), e Next non ne avvia un secondo
+  nella stessa cartella: il CMS sulla 3001 col Postgres di Docker parte con `next build` e `next start`. Prima di S4,
+  `playwright-core` in una cartella temporanea usa i browser della cache di Playwright.
+
 ## 2026-10-08 · S2 — Rotte, pagine e contenuti senza CMS
 
 - **Fatto**: query `Pagina` (home compresa) e `Uris` (Q12) coi loro `load.ts` e `content.ts`; indice e calcoli di D4 in

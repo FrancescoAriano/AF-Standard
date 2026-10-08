@@ -1,6 +1,6 @@
 # HelloStandard — piano di ricostruzione
 
-Stato: **v1** (2026-10-08): decisioni chiuse con l'utente; completate S1 e S2. Il CMS che il sito legge sta in
+Stato: **v1** (2026-10-08): decisioni chiuse con l'utente; completate S1, S2 e S3. Il CMS che il sito legge sta in
 `../HelloCMS/docs/plan.md` (decisioni) e in `../HelloCMS/docs/frontend.md` (l'API).
 
 ## 0. Come si usa
@@ -564,7 +564,7 @@ errore. La CI del modello fa `check`, la build senza CMS e i test nel browser.
 S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → S10 → S11
 ```
 
-Stato: completate S1 e S2.
+Stato: completate S1, S2 e S3.
 
 ### S1 — Fondamenta
 
@@ -626,6 +626,11 @@ Stato: completate S1 e S2.
 - **Completa quando**: `/blog/` e `/category/eventi/` filtrano e segnano la pagina aperta; «Mostra altri» porta gli
   articoli dopo i primi 12, col CMS e senza; un articolo ha Home › Blog › il suo titolo, `/category/eventi/workshop/`
   Home › Eventi › Workshop, e la home niente; il JSON-LD ha gli stessi passi.
+- **Completata** (2026-10-08). Deviazioni: l'action `loadMore` riceve l'indirizzo e ne ricava la lingua; le categorie
+  dei filtri sono un campo radice di `Pagina`, chiesto da ogni pagina, e la riga sta dove uno dei suoi link è la pagina
+  aperta, con «Tutti» in `archive.all`; il blog di «Demo» nel CMS si chiama «Articoli», quindi un articolo ha Home ›
+  Articoli › il suo titolo; menu della testata e filtri sono un componente solo, `NavLinks`; senza `generalSettings.url`
+  il JSON-LD ha percorsi; `TermLinks` era già in S2.
 
 ### S4 — Moduli e test nel browser
 

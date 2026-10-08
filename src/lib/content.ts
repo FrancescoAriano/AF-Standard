@@ -3,9 +3,10 @@ import "server-only";
 import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
 
+import type { Locale } from "next-intl";
 import { z } from "zod";
 
-import { homePath, localeOf, routing } from "@/i18n/routing";
+import { homePath, localeOf, parentOf, routing } from "@/i18n/routing";
 
 // Senza CMS (D4): i file di `content/`, ognuno validato con lo schema del `content.ts` che lo legge, e ciò che il CMS
 // calcola. Un file sbagliato ferma la build, che li legge tutti, e non arriva mai a una pagina in produzione
@@ -103,26 +104,46 @@ export function readNode<Schema extends z.ZodType>(uri: string, schema: Schema):
 
 // Ciò che il CMS calcola (§9 di `../HelloCMS/docs/frontend.md`)
 
-/** I primi contenuti dal più recente: un contenuto che sta in un archivio o in un termine ha la sua data */
-function newest(matches: (uri: string, data: Record<string, unknown>) => boolean): string[] {
-  return [...index()]
+/** Una pagina di contenuti, come una connection del CMS: gli indirizzi al posto dei nodi */
+type Page = { pageInfo: { hasNextPage: boolean; endCursor: string | null }; uris: string[] };
+
+/**
+ * Una pagina di contenuti dal più recente, dopo il cursore: un contenuto che sta in un archivio o in un termine ha la
+ * sua data. Il cursore è la posizione del primo della pagina dopo; il test di parità ignora i cursori, che sono del CMS
+ */
+function newest(matches: (uri: string, data: Record<string, unknown>) => boolean, after: string | null): Page {
+  if (after !== null && !/^\d+$/.test(after)) throw new Error(`Cursore non valido: ${after}`);
+  const offset = Number(after ?? 0);
+  const uris = [...index()]
     .flatMap(([uri, { data, date }]) => (date !== null && matches(uri, data) ? [{ uri, date }] : []))
     .sort((a, b) => b.date - a.date)
-    .slice(0, PAGE_SIZE)
     .map(({ uri }) => uri);
+  const page = uris.slice(offset, offset + PAGE_SIZE);
+  const endCursor = page.length ? String(offset + page.length) : null;
+  return { pageInfo: { hasNextPage: uris.length > offset + PAGE_SIZE, endCursor }, uris: page };
 }
 
 /** I contenuti di un archivio: quelli sotto il suo indirizzo, come `/blog/…/` sotto `/blog/` */
-export function archiveContents(uri: string): string[] {
-  return newest((other) => other !== uri && other.startsWith(uri));
+export function archiveContents(uri: string, after: string | null = null): Page {
+  return newest((other) => other !== uri && other.startsWith(uri), after);
 }
 
 /** I contenuti di un termine: quelli che lo citano nella lista `field`, senza quelli dei termini figli */
-export function termContents(field: string, uri: string): string[] {
+export function termContents(field: string, uri: string, after: string | null = null): Page {
   return newest((_, data) => {
     const terms = data[field];
     return Array.isArray(terms) && terms.includes(uri);
-  });
+  }, after);
+}
+
+/** Gli antenati di un indirizzo, dal padre in su e senza la home: i suoi prefissi che hanno un file */
+export function ancestorsOf(uri: string): string[] {
+  const [files, home] = [index(), homePath(localeOf(uri))];
+  const ancestors: string[] = [];
+  for (let parent = parentOf(uri); parent !== home; parent = parentOf(parent)) {
+    if (files.has(parent)) ancestors.push(parent);
+  }
+  return ancestors;
 }
 
 const termSchema = z.looseObject({ name: z.string().min(1) });
@@ -135,4 +156,14 @@ export function termsOf(uris: string[]): { name: string; uri: string }[] {
       return term ? [{ name: term.name, uri }] : [];
     })
     .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+}
+
+/** I termini della lista `field` che i contenuti di una lingua citano, per nome: come `hideEmpty` del CMS */
+export function usedTerms(field: string, locale: Locale): { name: string; uri: string }[] {
+  const cited = [...index()].flatMap(([uri, { data }]) => {
+    const terms = data[field];
+    if (localeOf(uri) !== locale || !Array.isArray(terms)) return [];
+    return terms.filter((term: unknown) => typeof term === "string");
+  });
+  return termsOf([...new Set(cited)]);
 }

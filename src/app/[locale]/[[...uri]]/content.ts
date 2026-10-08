@@ -1,6 +1,8 @@
 import { z } from "zod";
 
+import { localeOf, parentOf } from "@/i18n/routing";
 import {
+  ancestorsOf,
   archiveContents,
   dateGmt,
   image,
@@ -10,11 +12,12 @@ import {
   termsOf,
   text,
   translations,
+  usedTerms,
 } from "@/lib/content";
 
-import type { Card, PaginaQuery } from "./query";
+import type { Card, Cards, PaginaQuery } from "./query";
 
-// I file di ogni indirizzo tranne la home: il tipo e i campi della query Pagina con meno strati. Termini e relazioni
+// I file di ogni indirizzo, home compresa: il tipo e i campi della query Pagina con meno strati. Termini e relazioni
 // sono indirizzi, e ciò che il CMS calcola lo ricava `src/lib/content.ts`
 
 const uris = z.array(z.string()).default([]);
@@ -78,54 +81,83 @@ function cards(uris: string[]): Card[] {
   });
 }
 
-/** La query `Pagina` dai file: lo stesso risultato del CMS (lo prova il test di parità) */
-export function readPagina(uri: string): PaginaQuery {
+/** Una pagina di schede dagli indirizzi che `src/lib/content.ts` ha scelto */
+function cardsPage({ pageInfo, uris }: { pageInfo: Cards["pageInfo"]; uris: string[] }): Cards {
+  return { pageInfo, nodes: cards(uris) };
+}
+
+/** Il nodo dell'indirizzo padre: archivi e termini col loro nome, gli altri solo col tipo */
+function parent(uri: string): PaginaQuery["genitore"] {
+  const file = readNode(parentOf(uri), fileSchema);
+  switch (file?.type) {
+    case undefined:
+      return null;
+    case "ContentType":
+      return { __typename: file.type, label: file.label };
+    case "Category":
+    case "Tag":
+      return { __typename: file.type, name: file.name };
+    case "Page":
+    case "Post":
+      return { __typename: file.type };
+  }
+}
+
+/** Il nodo dell'indirizzo, col ramo del suo tipo */
+function node(uri: string, after: string | null): PaginaQuery["nodeByUri"] {
   const file = readNode(uri, fileSchema);
   switch (file?.type) {
     case undefined:
-      return { nodeByUri: null };
+      return null;
     case "Page":
       return {
-        nodeByUri: {
-          __typename: "Page",
-          title: file.title,
-          template: { templateName: file.template },
-          seo: file.seo,
-          translations: file.translations,
-          hero: file.hero,
-          contenuto: file.contenuto,
+        __typename: "Page",
+        title: file.title,
+        template: { templateName: file.template },
+        seo: file.seo,
+        translations: file.translations,
+        ancestors: {
+          nodes: ancestorsOf(uri).flatMap((ancestor) => {
+            const page = readNode(ancestor, pageFile);
+            return page ? [{ uri: ancestor, title: page.title }] : [];
+          }),
         },
+        hero: file.hero,
+        contenuto: file.contenuto,
       };
     case "Post":
       return {
-        nodeByUri: {
-          __typename: "Post",
-          title: file.title,
-          dateGmt: file.date,
-          seo: file.seo,
-          translations: file.translations,
-          featuredImage: file.featuredImage,
-          categories: { nodes: termsOf(file.categories) },
-          tags: { nodes: termsOf(file.tags) },
-          articolo: {
-            testo: file.articolo.testo,
-            correlati: file.articolo.correlati && { nodes: cards(file.articolo.correlati) },
-          },
+        __typename: "Post",
+        title: file.title,
+        dateGmt: file.date,
+        seo: file.seo,
+        translations: file.translations,
+        featuredImage: file.featuredImage,
+        categories: { nodes: termsOf(file.categories) },
+        tags: { nodes: termsOf(file.tags) },
+        articolo: {
+          testo: file.articolo.testo,
+          correlati: file.articolo.correlati && { nodes: cards(file.articolo.correlati) },
         },
       };
     case "ContentType":
-      return {
-        nodeByUri: { __typename: "ContentType", label: file.label, contentNodes: { nodes: cards(archiveContents(uri)) } },
-      };
+      return { __typename: "ContentType", label: file.label, contentNodes: cardsPage(archiveContents(uri, after)) };
     case "Category":
     case "Tag":
       return {
-        nodeByUri: {
-          __typename: file.type,
-          name: file.name,
-          translations: file.translations,
-          posts: { nodes: cards(termContents(file.type === "Category" ? "categories" : "tags", uri)) },
-        },
+        __typename: file.type,
+        name: file.name,
+        translations: file.translations,
+        posts: cardsPage(termContents(file.type === "Category" ? "categories" : "tags", uri, after)),
       };
   }
+}
+
+/** La query `Pagina` dai file: lo stesso risultato del CMS, cursori a parte (lo prova il test di parità) */
+export function readPagina(uri: string, after: string | null = null): PaginaQuery {
+  return {
+    nodeByUri: node(uri, after),
+    genitore: parent(uri),
+    categories: { nodes: usedTerms("categories", localeOf(uri)) },
+  };
 }

@@ -1,16 +1,45 @@
-import type { ArchiveNode, TermNode } from "@/app/[locale]/[[...uri]]/query";
-import { ItemGrid } from "@/components/item-grid";
+import type { ComponentProps } from "react";
+import { getTranslations } from "next-intl/server";
 
-import { cardProps } from "./props";
+import type { ArchiveNode, Term, TermNode } from "@/app/[locale]/[[...uri]]/query";
+import { ItemList } from "@/components/item-list";
+import { NavLinks } from "@/components/nav-links";
 
-/** Il template di archivi e termini: il titolo e le schede dei contenuti. Filtri e «Mostra altri» arrivano in S3 */
-export function ArchiveTemplate({ node }: { node: ArchiveNode | TermNode }) {
-  const [title, cards] =
-    node.__typename === "ContentType" ? [node.label, node.contentNodes.nodes] : [node.name, node.posts.nodes];
+import { cardsProps } from "./props";
+
+type Props = {
+  uri: string;
+  node: ArchiveNode | TermNode;
+  /** Le categorie con dei contenuti nella lingua, per i filtri */
+  categories: Term[];
+  /** «Mostra altri», legato all'indirizzo dalla rotta */
+  loadAction: ComponentProps<typeof ItemList>["loadAction"];
+};
+
+/**
+ * Il template di archivi e termini: il titolo, i filtri e le schede con «Mostra altri». I filtri sono link a pagine che
+ * esistono già, e stanno dove uno di loro è la pagina aperta: il blog («Tutti») e le sue categorie, non i tag (D14)
+ */
+export async function ArchiveTemplate({ uri, node, categories, loadAction }: Props) {
+  const t = await getTranslations("archive");
+  const filters = [
+    { label: t("all"), href: t("filters.post.href") },
+    ...categories.map(({ name, uri }) => ({ label: name, href: uri })),
+  ].map((filter) => ({ ...filter, current: filter.href === uri }));
+  const { items, cursor } = cardsProps(node);
+
   return (
     <section className="mx-auto grid max-w-5xl gap-12 px-6 py-16">
-      <h1 className="text-4xl text-balance">{title}</h1>
-      <ItemGrid items={cards.map(cardProps)} />
+      <h1 className="text-4xl text-balance">{node.__typename === "ContentType" ? node.label : node.name}</h1>
+      {filters.some(({ current }) => current) && <NavLinks label={t("filters.post.label")} items={filters} />}
+      {/* Un indirizzo nuovo è un elenco nuovo, anche se la navigazione riusa il componente */}
+      <ItemList
+        key={uri}
+        items={items}
+        cursor={cursor}
+        loadAction={loadAction}
+        labels={{ more: t("more"), error: t("error") }}
+      />
     </section>
   );
 }

@@ -19,7 +19,8 @@ con `@tailwindcss/turbopack`: le impostazioni di `create-next-app` 16.4, col cod
 ## Struttura
 
 ```text
-messages/{lingua}.json          i testi dell'interfaccia e il menu (`navigation.header`), per lingua (D2)
+messages/{lingua}.json          i testi dell'interfaccia, il menu (`navigation.header`) e l'indirizzo di «Tutti» dei
+                                filtri (`archive.filters.post`), per lingua (D2)
 content/
   site.json                     senza CMS: nome, indirizzo e anagrafica del sito (D4)
   {lingua}/…                    un file per indirizzo: `it/index.json` è `/`, `en/blog/new-office.json` è
@@ -28,7 +29,7 @@ src/
   global.ts                     i tipi di next-intl: lingue di routing.ts, chiavi di messages/it.json
   instrumentation.ts            all'avvio chiama validateEnv()
   proxy.ts                      la barra finale, poi il proxy di next-intl
-  i18n/routing.ts               lingue, predefinita, prefisso; homePath(), uriOf(), localeOf()
+  i18n/routing.ts               lingue, predefinita, prefisso; homePath(), uriOf(), localeOf(), parentOf()
   i18n/request.ts               la lingua da next/root-params, i suoi messaggi, il fuso di Roma
   app/
     globals.css                 i token del design (D10)
@@ -38,16 +39,19 @@ src/
       query.ts · load.ts · content.ts   la query Layout, dal CMS o da content/site.json
       site-header.tsx           la testata: dati del layout, menu e traduzioni del nodo
       [[...uri]]/               page.tsx, con query.ts · load.ts · content.ts: la query Pagina di ogni indirizzo,
-                                home compresa; la pagina rende testata e <main>
+                                home compresa; la pagina rende testata, breadcrumb e <main>; actions.ts: «Mostra altri»
       not-found.tsx · error.tsx
     api/revalidate/route.ts     il webhook del CMS (D5)
   templates/                    home, page (Pagina), contact (Contatti), article (Articolo), archive (archivi e
-                                termini); props.ts dai tipi delle query alle props dei componenti
-  components/                   header, languages, footer, hero, rich-text, item-grid, term-links
+                                termini, coi filtri); props.ts dai tipi delle query alle props dei componenti, passi
+                                del breadcrumb compresi
+  components/                   header, nav-links, languages, breadcrumb, footer, hero, rich-text, item-grid,
+                                item-list (client: «Mostra altri»), term-links
   lib/
     env.ts                      gli schemi dell'ambiente, usesCms(), cmsEnv(), validateEnv()
     hellocms.ts                 la chiamata all'API, in cache coi tag
     content.ts                  senza CMS: i file, l'indice per indirizzo, i pezzi comuni degli schemi e i calcoli
+                                (pagine di archivi e termini, antenati, termini dei filtri)
 test/
   unit/                         messaggi, query e scelta della fonte, ambiente, webhook, content/ e i suoi calcoli
   acceptance/cms.test.ts        contro il CMS vero: Layout, lingue, Uris, parità di ogni indirizzo, menu
@@ -75,13 +79,17 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
   ha vale `null` se il file non lo scrive. I pezzi comuni (`text`, `image`, `link`, `dateGmt`, `translations`) stanno
   in `src/lib/content.ts` ed escono già nella forma del CMS.
 - **Ciò che il CMS calcola** lo ricava `src/lib/content.ts`: i contenuti di un archivio (i file con la data sotto il
-  suo indirizzo) e di un termine (quelli che lo citano, senza i termini figli), dal più recente e 12 alla volta; i
-  nomi dei termini, per nome; la lingua delle traduzioni, dal prefisso, nell'ordine delle lingue. Le schede di
-  archivi e correlati le legge il `content.ts` della rotta, fuori dagli schemi, così due articoli correlati a vicenda
-  non si leggono all'infinito. Un indirizzo citato senza file manca, come un contenuto eliminato nel CMS.
+  suo indirizzo) e di un termine (quelli che lo citano, senza i termini figli), dal più recente, 12 alla volta e con
+  `pageInfo`, dove il cursore è la posizione del primo della pagina dopo; gli antenati di una pagina, i prefissi del
+  suo indirizzo che hanno un file; i termini dei filtri, quelli che i contenuti della lingua citano (`hideEmpty`); i
+  nomi dei termini, per nome; la lingua delle traduzioni, dal prefisso, nell'ordine delle lingue. Il nodo padre è il
+  file di `parentOf(uri)`. Le schede di archivi e correlati le legge il `content.ts` della rotta, fuori dagli schemi,
+  così due articoli correlati a vicenda non si leggono all'infinito. Un indirizzo citato senza file manca, come un
+  contenuto eliminato nel CMS.
 - **Parità**: `test/acceptance/cms.test.ts` vuole lo stesso risultato dal `load.ts` nelle due modalità, per ogni
-  indirizzo di `content/`; `test/unit/content.test.ts` vuole ogni file valido, ogni link interno (menu compreso) verso
-  un file e le traduzioni reciproche, e prova i calcoli su una cartella di prova.
+  indirizzo di `content/` e per la seconda pagina del blog, senza i cursori, che ogni fonte scrive a modo suo;
+  `test/unit/content.test.ts` vuole ogni file valido, ogni link interno (menu e filtri compresi) verso un file e le
+  traduzioni reciproche, e prova i calcoli su una cartella di prova e il breadcrumb sui file di «Demo».
 
 ## Pattern canonici
 
@@ -92,6 +100,13 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
   per le pagine, su `template.templateName` (Home, Contatti, ogni altro è Pagina); `generateMetadata` e la pagina
   chiamano lo stesso `load.ts`, e una voce di `"use cache"` li serve con una richiesta sola. Senza nodo, `notFound()`.
   La pagina rende `SiteHeader` con le traduzioni del nodo e il suo `<main id="content">`.
+- **Una server action**: `src/app/[locale]/[[...uri]]/actions.ts`. Valida i suoi argomenti con Zod, legge con lo
+  stesso `load.ts` della pagina, in cache, e restituisce solo le props che servono; la lingua la ricava
+  dall'indirizzo, perché `next/root-params` nelle action non vale. La rotta la lega all'indirizzo con `.bind` e la
+  passa al template, che la dà al componente client come prop `…Action`.
+- **Un componente client**: `src/components/item-list.tsx`. Props semplici più l'action; dopo l'aggiornamento
+  (`flushSync`) sposta il focus sul primo elemento nuovo e annuncia il risultato in un `role="status"` che c'è da
+  subito; ciò che senza JavaScript non funziona sparisce con `noscript:hidden`.
 - **Un template**: `src/templates/article.tsx`. Riceve il suo ramo già letto e non fa richieste (i dati del layout, come
   l'anagrafica in Contatti, glieli passa la rotta); i testi fissi da `getTranslations()`; i tipi delle query diventano
   props con `src/templates/props.ts`.
@@ -125,6 +140,19 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
   lingua porta alla traduzione o, senza (un archivio), alla sua home. Il nome del sito viene da `loadLayout()`, già in
   cache. La 404 rende la stessa testata, con le altre lingue verso le loro home; la pagina d'errore, un componente
   client, ne è senza.
+- **Il breadcrumb** (D14) lo rende la pagina, in cima al `<main>`, tranne in home: la home di `breadcrumb.home`, i
+  passi di `trailProps()` (`src/templates/props.ts`) e la pagina aperta, con `aria-current="page"`, e gli stessi passi
+  nel JSON-LD `BreadcrumbList`. Una pagina prende gli antenati da `ancestors`; ogni altro nodo il nodo di
+  `parentOf(uri)`, che la query chiede con l'alias `genitore`, se è un archivio o un termine: la home e `/category/`
+  (che non esiste) restano fuori. I termini hanno un livello sopra di sé, non tutta la catena (§6 del piano). Gli
+  indirizzi del JSON-LD sono interi col `generalSettings.url` del sito; senza, come in «Demo», sono percorsi.
+- **I filtri** (D14) sono link alle pagine delle categorie, che esistono già, più «Tutti» verso l'indirizzo di
+  `archive.filters.post.href`, perché l'API non dà l'archivio a partire da un termine. Le categorie sono il campo
+  radice `categories` di `Pagina` (`hideEmpty`, nella lingua di `$language`), chiesto da ogni pagina perché la query
+  è una sola; la riga sta dove uno dei suoi link è la pagina aperta, cioè sul blog e sulle sue categorie, e il menu
+  della testata e i filtri sono lo stesso componente, `NavLinks`.
+- **«Mostra altri»** (D6) è l'action `loadMore` di `[[...uri]]/actions.ts`, che richiama `Pagina` con `$after`: la
+  pagina resta statica e la sua prima pagina di schede è nell'HTML. Senza JavaScript restano le prime 12.
 - **`<main id="content">` sta in ogni pagina**: le pagine che Next tiene nascoste dopo una visita (Activity) hanno il
   loro, ma la pagina aperta viene per prima nel DOM, e «Salta al contenuto», nel layout, arriva alla sua.
 - **La 404**: `notFound()` dà lo stato 404 e `noindex`, ma l'HTML è una pagina d'errore vuota

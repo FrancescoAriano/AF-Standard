@@ -29,3 +29,9 @@ export function localeOf(uri: string): Locale {
     routing.defaultLocale
   );
 }
+
+/** L'indirizzo padre, senza l'ultimo segmento e mai sopra la home: `/en/blog/` per `/en/blog/new-office/` */
+export function parentOf(uri: string): string {
+  const home = homePath(localeOf(uri));
+  return uri === home ? home : uri.slice(0, uri.slice(0, -1).lastIndexOf("/") + 1);
+}

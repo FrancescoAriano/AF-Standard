@@ -19,8 +19,10 @@ function keys(value: unknown, prefix = ""): string[] {
   return Object.entries(value).flatMap(([key, child]) => keys(child, prefix ? `${prefix}.${key}` : key));
 }
 
-const navigationSchema = z.object({
-  navigation: z.record(z.string(), z.record(z.string(), z.object({ label: z.string().min(1), href: z.string() }))),
+const linksSchema = z.record(z.string(), z.object({ label: z.string().min(1), href: z.string() }));
+const hrefsSchema = z.object({
+  navigation: z.record(z.string(), linksSchema),
+  archive: z.object({ filters: linksSchema }),
 });
 
 /** Un percorso col prefisso della sua lingua e la barra finale, o un indirizzo `https://` intero (D2) */
@@ -38,9 +40,11 @@ describe("messages/", () => {
     expect(keys(messages.get(locale)).sort()).toEqual(defaults);
   });
 
-  it.each(routing.locales)("gli href del menu di %s sono della sua lingua", (locale) => {
-    const { navigation } = navigationSchema.parse(messages.get(locale));
-    const hrefs = Object.values(navigation).flatMap((menu) => Object.values(menu).map(({ href }) => href));
+  it.each(routing.locales)("gli href del menu e dei filtri di %s sono della sua lingua", (locale) => {
+    const { navigation, archive } = hrefsSchema.parse(messages.get(locale));
+    const hrefs = [...Object.values(navigation), archive.filters].flatMap((links) =>
+      Object.values(links).map(({ href }) => href),
+    );
     expect(hrefs.filter((href) => !isHref(href, locale))).toEqual([]);
   });
 

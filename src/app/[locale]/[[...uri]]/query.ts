@@ -1,9 +1,11 @@
-// La query di ogni indirizzo tranne la home (D6): il nodo, con un ramo per tipo e in ogni ramo tutto ciò che la pagina
-// mostra. Un gruppo che il template della traduzione non ha vale `null`. Archivi e termini danno i loro primi 12
-// contenuti, dal più recente. Aree: posts, taxonomies, media
+// La query di ogni indirizzo, home compresa (D6): il nodo, con un ramo per tipo e in ogni ramo tutto ciò che la pagina
+// mostra. Un gruppo che il template della traduzione non ha vale `null`. Archivi e termini danno 12 contenuti dal più
+// recente, dopo `$after` («Mostra altri»). Per il breadcrumb (D14) una pagina ha i suoi antenati, ogni altro nodo il
+// nodo dell'indirizzo padre (`$parent`); per i filtri, le categorie con dei contenuti nella lingua (`$language`).
+// Aree: posts, taxonomies, media
 
 export const PAGINA = /* GraphQL */ `
-  query Pagina($uri: String!) {
+  query Pagina($uri: String!, $parent: String!, $language: LanguageCodeFilterEnum!, $after: String) {
     nodeByUri(uri: $uri) {
       __typename
       ... on Page {
@@ -18,6 +20,14 @@ export const PAGINA = /* GraphQL */ `
           uri
           language {
             code
+          }
+        }
+        ancestors {
+          nodes {
+            uri
+            ... on Page {
+              title
+            }
           }
         }
         hero {
@@ -104,7 +114,11 @@ export const PAGINA = /* GraphQL */ `
       }
       ... on ContentType {
         label
-        contentNodes(first: 12) {
+        contentNodes(first: 12, after: $after) {
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
           nodes {
             uri
             ... on Post {
@@ -134,7 +148,11 @@ export const PAGINA = /* GraphQL */ `
             code
           }
         }
-        posts(first: 12) {
+        posts(first: 12, after: $after) {
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
           nodes {
             uri
             title
@@ -162,7 +180,11 @@ export const PAGINA = /* GraphQL */ `
             code
           }
         }
-        posts(first: 12) {
+        posts(first: 12, after: $after) {
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
           nodes {
             uri
             title
@@ -181,6 +203,24 @@ export const PAGINA = /* GraphQL */ `
             }
           }
         }
+      }
+    }
+    genitore: nodeByUri(uri: $parent) {
+      __typename
+      ... on ContentType {
+        label
+      }
+      ... on Category {
+        name
+      }
+      ... on Tag {
+        name
+      }
+    }
+    categories(first: 100, where: { language: $language, hideEmpty: true }) {
+      nodes {
+        name
+        uri
       }
     }
   }
@@ -208,6 +248,12 @@ export type Card = {
   articolo: { sommario: string | null } | null;
 };
 
+/** Una pagina di schede: `endCursor` porta a quella dopo, se `hasNextPage` */
+export type Cards = {
+  pageInfo: { hasNextPage: boolean; endCursor: string | null };
+  nodes: Card[];
+};
+
 export type Term = { name: string; uri: string };
 
 export type PageNode = {
@@ -216,6 +262,8 @@ export type PageNode = {
   template: { templateName: string };
   seo: { title: string | null };
   translations: Translation[];
+  /** Dal padre in su */
+  ancestors: { nodes: { uri: string; title: string }[] };
   hero: {
     titolo: string;
     sottotitolo: string | null;
@@ -243,14 +291,24 @@ export type PostNode = {
 export type ArchiveNode = {
   __typename: "ContentType";
   label: string;
-  contentNodes: { nodes: Card[] };
+  contentNodes: Cards;
 };
 
 export type TermNode = {
   __typename: "Category" | "Tag";
   name: string;
   translations: Translation[];
-  posts: { nodes: Card[] };
+  posts: Cards;
 };
 
-export type PaginaQuery = { nodeByUri: PageNode | PostNode | ArchiveNode | TermNode | null };
+/** Il nodo dell'indirizzo padre: archivi e termini col loro nome, gli altri (la home) solo col tipo */
+export type ParentNode =
+  | { __typename: "ContentType"; label: string }
+  | { __typename: "Category" | "Tag"; name: string }
+  | { __typename: "Page" | "Post" };
+
+export type PaginaQuery = {
+  nodeByUri: PageNode | PostNode | ArchiveNode | TermNode | null;
+  genitore: ParentNode | null;
+  categories: { nodes: Term[] };
+};
