@@ -4,8 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
 import { Footer } from "@/components/footer";
-import { Header } from "@/components/header";
-import { homePath, routing } from "@/i18n/routing";
+import { routing } from "@/i18n/routing";
 
 import { loadLayout } from "./load";
 import type { LayoutQuery } from "./query";
@@ -61,16 +60,11 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         >
           {t("site.skipToContent")}
         </a>
-        <Header
-          name={name}
-          homeHref={homePath(locale)}
-          menuLabel={t("site.menu")}
-          items={Object.values(messages.navigation.header)}
-        />
-        <main id="content" tabIndex={-1} className="flex-1 outline-none">
-          {/* Al browser vanno solo i testi dei componenti client: qui quelli della pagina d'errore (D7) */}
-          <NextIntlClientProvider messages={{ site: { error: messages.site.error } }}>{children}</NextIntlClientProvider>
-        </main>
+        {/*
+          Testata e <main id="content"> li rende la pagina, che ha le traduzioni del nodo (D6). Al browser vanno solo i
+          testi dei componenti client: qui quelli della pagina d'errore (D7)
+        */}
+        <NextIntlClientProvider messages={{ site: { error: messages.site.error } }}>{children}</NextIntlClientProvider>
         <Footer
           name={details.legalName ?? name}
           vatNumber={details.vatNumber && t("footer.vatNumber", { vatNumber: details.vatNumber })}

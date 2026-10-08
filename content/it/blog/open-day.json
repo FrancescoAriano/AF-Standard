@@ -1,0 +1,24 @@
+{
+  "type": "Post",
+  "title": "Open day d'autunno",
+  "date": "2025-10-10T11:00:00+02:00",
+  "seo": {
+    "title": "Open day d'autunno · Demo"
+  },
+  "translations": [
+    "/en/blog/autumn-open-day/"
+  ],
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-evento/1600/1067",
+    "alt": "Il pubblico di un incontro",
+    "width": 1600,
+    "height": 1067
+  },
+  "categories": [
+    "/category/eventi/"
+  ],
+  "articolo": {
+    "sommario": "Un pomeriggio in sede per conoscere il gruppo e vedere come lavoriamo",
+    "testo": "<p>Vi aspettiamo dalle 15 alle 19, senza bisogno di prenotare.</p>"
+  }
+}

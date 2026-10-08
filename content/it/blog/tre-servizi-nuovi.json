@@ -1,0 +1,21 @@
+{
+  "type": "Post",
+  "title": "Tre servizi nuovi",
+  "date": "2025-10-07T11:00:00+02:00",
+  "seo": {
+    "title": "Tre servizi nuovi · Demo"
+  },
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-consulenza/1200/900",
+    "alt": "Due persone davanti a un grafico",
+    "width": 1200,
+    "height": 900
+  },
+  "categories": [
+    "/category/notizie/"
+  ],
+  "articolo": {
+    "sommario": "Analisi dei processi, formazione su misura e assistenza nel fine settimana",
+    "testo": "<p>I tre servizi nascono dalle richieste che i clienti ci hanno fatto più spesso.</p>"
+  }
+}

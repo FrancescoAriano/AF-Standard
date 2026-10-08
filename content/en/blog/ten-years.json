@@ -1,0 +1,21 @@
+{
+  "type": "Post",
+  "title": "Ten years of Demo",
+  "date": "2025-10-11T11:00:00+02:00",
+  "translations": [
+    "/blog/dieci-anni/"
+  ],
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-gruppo/1600/900",
+    "alt": "The team at work",
+    "width": 1600,
+    "height": 900
+  },
+  "categories": [
+    "/en/category/news/"
+  ],
+  "articolo": {
+    "sommario": "From the first client to a team of fourteen",
+    "testo": "<p>We started as two people in a single room, with a client who is still with us.</p>"
+  }
+}

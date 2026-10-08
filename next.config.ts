@@ -11,6 +11,14 @@ const nextConfig: NextConfig = {
   // arriverebbe anche su /api/revalidate, e il CMS non segue i redirect
   trailingSlash: true,
   skipTrailingSlashRedirect: true,
+  images: {
+    remotePatterns: [
+      // I file del CMS, negli store Vercel Blob dei progetti
+      { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
+      // Le immagini segnaposto di «Demo», nel CMS e in content/: un sito vero le toglie
+      new URL("https://picsum.photos/seed/**"),
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {

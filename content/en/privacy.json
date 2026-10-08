@@ -1,0 +1,14 @@
+{
+  "type": "Page",
+  "title": "Privacy",
+  "template": "Pagina",
+  "translations": [
+    "/privacy/"
+  ],
+  "hero": {
+    "titolo": "Privacy policy"
+  },
+  "contenuto": {
+    "testo": "<h2>Who processes the data</h2><p>Demo Srl, Via Roma 1, Milan, processes the data of the website forms <strong>only to reply to you</strong></p><h2>Your rights</h2><ul><li>Knowing which data we hold</li><li>Correcting or deleting them</li></ul><p>To exercise them write to <a href=\"mailto:info@demo.example\">info@demo.example</a></p>"
+  }
+}

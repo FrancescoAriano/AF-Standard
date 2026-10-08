@@ -1,0 +1,19 @@
+{
+  "type": "Page",
+  "title": "Home",
+  "template": "Home",
+  "seo": {
+    "title": "Demo · Consulting, design and support"
+  },
+  "translations": [
+    "/"
+  ],
+  "hero": {
+    "titolo": "Consulting, design and support",
+    "sottotitolo": "One team follows your work from the idea to delivery, and beyond",
+    "cta": {
+      "title": "Let's talk",
+      "url": "/en/contact/"
+    }
+  }
+}

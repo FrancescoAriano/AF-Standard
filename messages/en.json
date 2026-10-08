@@ -8,7 +8,9 @@
     "error": {
       "title": "Something went wrong",
       "retry": "Try again"
-    }
+    },
+    "language": "English",
+    "languages": "Other languages"
   },
   "navigation": {
     "header": {
@@ -28,5 +30,15 @@
       "tiktok": "TikTok",
       "whatsapp": "WhatsApp"
     }
+  },
+  "article": {
+    "categories": "Categories",
+    "tags": "Tags",
+    "related": "Read also"
+  },
+  "contact": {
+    "title": "Get in touch",
+    "email": "Email",
+    "phone": "Phone"
   }
 }

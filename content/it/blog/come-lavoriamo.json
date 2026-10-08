@@ -1,0 +1,27 @@
+{
+  "type": "Post",
+  "title": "Come lavoriamo",
+  "date": "2025-10-14T11:00:00+02:00",
+  "seo": {
+    "title": "Come lavoriamo · Demo"
+  },
+  "translations": [
+    "/en/blog/how-we-work/"
+  ],
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-riunione/1600/1067",
+    "alt": "Una riunione con un cliente",
+    "width": 1600,
+    "height": 1067
+  },
+  "categories": [
+    "/category/notizie/"
+  ],
+  "tags": [
+    "/tag/metodo/"
+  ],
+  "articolo": {
+    "sommario": "Un referente solo, obiettivi scritti e un incontro ogni due settimane",
+    "testo": "<p>Ogni cliente ha una persona di riferimento, che conosce il lavoro dall&#39;inizio e risponde in giornata.</p>"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "Post",
+  "title": "Our new website",
+  "date": "2025-10-03T11:00:00+02:00",
+  "translations": [
+    "/blog/il-nuovo-sito/"
+  ],
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-dettaglio/1200/1600",
+    "alt": "A drawing up close",
+    "width": 1200,
+    "height": 1600
+  },
+  "categories": [
+    "/en/category/news/"
+  ],
+  "articolo": {
+    "sommario": "Easier to read, in Italian and in English",
+    "testo": "<p>The website has been rewritten so you get faster to what you are looking for.</p>"
+  }
+}

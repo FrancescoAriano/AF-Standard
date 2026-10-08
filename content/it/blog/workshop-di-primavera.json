@@ -1,0 +1,24 @@
+{
+  "type": "Post",
+  "title": "Workshop di primavera",
+  "date": "2025-10-13T11:00:00+02:00",
+  "seo": {
+    "title": "Workshop di primavera · Demo"
+  },
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-laboratorio/1600/1067",
+    "alt": "Un workshop in aula",
+    "width": 1600,
+    "height": 1067
+  },
+  "categories": [
+    "/category/eventi/workshop/"
+  ],
+  "tags": [
+    "/tag/sostenibilita/"
+  ],
+  "articolo": {
+    "sommario": "Tre mattine per imparare a pianificare il lavoro, dal budget alla consegna",
+    "testo": "<p>Il workshop è gratuito per i clienti, e i posti sono venti.</p>"
+  }
+}

@@ -8,7 +8,9 @@
     "error": {
       "title": "Qualcosa non ha funzionato",
       "retry": "Riprova"
-    }
+    },
+    "language": "Italiano",
+    "languages": "Altre lingue"
   },
   "navigation": {
     "header": {
@@ -28,5 +30,15 @@
       "tiktok": "TikTok",
       "whatsapp": "WhatsApp"
     }
+  },
+  "article": {
+    "categories": "Categorie",
+    "tags": "Tag",
+    "related": "Leggi anche"
+  },
+  "contact": {
+    "title": "Recapiti",
+    "email": "Email",
+    "phone": "Telefono"
   }
 }

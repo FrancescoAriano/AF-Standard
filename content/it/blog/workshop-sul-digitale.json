@@ -1,0 +1,24 @@
+{
+  "type": "Post",
+  "title": "Workshop sul digitale",
+  "date": "2025-10-04T11:00:00+02:00",
+  "seo": {
+    "title": "Workshop sul digitale · Demo"
+  },
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-materiali/1200/1200",
+    "alt": "Campioni di materiali",
+    "width": 1200,
+    "height": 1200
+  },
+  "categories": [
+    "/category/eventi/workshop/"
+  ],
+  "tags": [
+    "/tag/digitale/"
+  ],
+  "articolo": {
+    "sommario": "Due ore per provare insieme gli strumenti dell'area riservata",
+    "testo": "<p>Portate un portatile: lavoriamo su un caso d&#39;esempio.</p>"
+  }
+}

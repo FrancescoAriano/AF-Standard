@@ -19,6 +19,9 @@ export default getRequestConfig(async ({ locale }) => {
 
   return {
     locale,
+    // Il fuso delle date del CMS (§7 di `../HelloCMS/docs/frontend.md`): un giorno si scrive uguale sul server e nel
+    // browser
+    timeZone: "Europe/Rome",
     messages: (await import(`../../messages/${locale}.json`)).default,
   };
 });

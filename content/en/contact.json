@@ -1,0 +1,18 @@
+{
+  "type": "Page",
+  "title": "Contact",
+  "template": "Contatti",
+  "translations": [
+    "/contatti/"
+  ],
+  "hero": {
+    "titolo": "Let's talk about your work",
+    "sottotitolo": "Write to us or request a quote: we reply within one working day",
+    "immagine": {
+      "src": "https://picsum.photos/seed/demo-riunione/1600/1067",
+      "alt": "A meeting with a client",
+      "width": 1600,
+      "height": 1067
+    }
+  }
+}

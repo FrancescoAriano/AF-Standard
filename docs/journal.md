@@ -17,6 +17,23 @@ Modello:
 
 ---
 
+## 2026-10-08 · S2 — Rotte, pagine e contenuti senza CMS
+
+- **Fatto**: query `Pagina` (home compresa) e `Uris` (Q12) coi loro `load.ts` e `content.ts`; indice e calcoli di D4 in
+  `src/lib/content.ts`; i 39 file di «Demo», generati dal CMS; template, testata resa dalla pagina, `RichText`,
+  `ItemGrid`. Provato: build statica nelle due modalità, parità contro `../HelloCMS`, una richiesta oltre `Layout`,
+  webhook dopo un titolo cambiato nel database, 320–1280 px.
+- **Deviazioni dal piano**: scelte dell'utente, come nel prototipo (D6 riscritta): niente rotta `(home)` né
+  `@languages`, la home sta nel catch-all facoltativo e la testata la rende la pagina. `TermLinks` arriva ora; `Uris`
+  chiede tutti i contenuti e termini e salta gli `uri` nulli; `timeZone` di Roma in `request.ts`.
+- **Pattern nuovi**: rotta che sceglie il template → `[[...uri]]/page.tsx`; template → `src/templates/article.tsx`;
+  componente con immagine → `src/components/item-grid.tsx`.
+- **Debiti**: `notFound()` manda un HTML d'errore vuoto per un bug di Next (#99287, #99793), con Cache Components e
+  senza: la 404 la disegna il browser, e senza JavaScript è bianca. Col CMS gli archivi non sono in Q12. `ponytail:`
+  sui primi 100 termini di `Uris`.
+- **Per la prossima sessione**: un campo nuovo in `Pagina` va anche nei file di `content/`, presi dal CMS (lo script
+  era usa e getta). Headless Chrome non scende sotto 500 px: per i 320 px serve un iframe.
+
 ## 2026-10-08 · S1 — Fondamenta
 
 - **Fatto**: codice in `src/`; next-intl con `next/root-params`, proxy con la barra finale; `env.ts` e

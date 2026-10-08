@@ -1,0 +1,19 @@
+{
+  "type": "Page",
+  "title": "Home",
+  "template": "Home",
+  "seo": {
+    "title": "Demo · Consulenza, progettazione e assistenza"
+  },
+  "translations": [
+    "/en/"
+  ],
+  "hero": {
+    "titolo": "Consulenza, progettazione e assistenza",
+    "sottotitolo": "Un gruppo solo segue il vostro lavoro dall'idea alla consegna, e anche dopo",
+    "cta": {
+      "title": "Parliamone",
+      "url": "/contatti/"
+    }
+  }
+}

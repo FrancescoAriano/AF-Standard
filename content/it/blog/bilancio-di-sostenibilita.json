@@ -1,0 +1,24 @@
+{
+  "type": "Post",
+  "title": "Il bilancio di sostenibilità",
+  "date": "2025-10-08T11:00:00+02:00",
+  "seo": {
+    "title": "Il bilancio di sostenibilità · Demo"
+  },
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-paesaggio/1600/900",
+    "alt": "Un paesaggio all'alba",
+    "width": 1600,
+    "height": 900
+  },
+  "categories": [
+    "/category/notizie/"
+  ],
+  "tags": [
+    "/tag/sostenibilita/"
+  ],
+  "articolo": {
+    "sommario": "Meno viaggi, meno carta e un ufficio alimentato dal sole",
+    "testo": "<p>Il bilancio racconta cosa abbiamo cambiato quest&#39;anno e cosa cambieremo il prossimo.</p>"
+  }
+}

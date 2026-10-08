@@ -1,0 +1,24 @@
+{
+  "type": "Post",
+  "title": "How we work",
+  "date": "2025-10-14T11:00:00+02:00",
+  "translations": [
+    "/blog/come-lavoriamo/"
+  ],
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-riunione/1600/1067",
+    "alt": "A meeting with a client",
+    "width": 1600,
+    "height": 1067
+  },
+  "categories": [
+    "/en/category/news/"
+  ],
+  "tags": [
+    "/en/tag/method/"
+  ],
+  "articolo": {
+    "sommario": "One contact person, written goals and a meeting every two weeks",
+    "testo": "<p>Every client has one contact person, who knows the work from the start and answers the same day.</p>"
+  }
+}

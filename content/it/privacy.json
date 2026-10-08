@@ -1,0 +1,17 @@
+{
+  "type": "Page",
+  "title": "Privacy",
+  "template": "Pagina",
+  "seo": {
+    "title": "Privacy · Demo"
+  },
+  "translations": [
+    "/en/privacy/"
+  ],
+  "hero": {
+    "titolo": "Informativa sulla privacy"
+  },
+  "contenuto": {
+    "testo": "<h2>Chi tratta i dati</h2><p>Demo Srl, Via Roma 1, Milano, tratta i dati dei moduli del sito <strong>solo per rispondervi</strong></p><h2>I vostri diritti</h2><ul><li>Sapere quali dati abbiamo</li><li>Correggerli o cancellarli</li></ul><p>Per esercitarli scrivete a <a href=\"mailto:info@demo.example\">info@demo.example</a></p>"
+  }
+}

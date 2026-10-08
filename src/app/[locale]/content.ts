@@ -1,11 +1,10 @@
 import { z } from "zod";
 
-import { readContent } from "@/lib/content";
+import { readContent, text } from "@/lib/content";
 
 import type { LayoutQuery } from "./query";
 
 // `content/site.json`: nome, indirizzo e anagrafica del sito. Ciò che manca vale `null`, come nel CMS
-const text = z.string().min(1).nullable().default(null);
 const link = z.url().nullable().default(null);
 const office = z.strictObject({ address: text, zip: text, city: text, province: text }).nullable().default(null);
 

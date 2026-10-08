@@ -1,0 +1,21 @@
+{
+  "type": "Post",
+  "title": "Un incontro con i clienti",
+  "date": "2025-10-06T11:00:00+02:00",
+  "seo": {
+    "title": "Un incontro con i clienti · Demo"
+  },
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-citta/1600/900",
+    "alt": "La città vista dall'alto",
+    "width": 1600,
+    "height": 900
+  },
+  "categories": [
+    "/category/eventi/"
+  ],
+  "articolo": {
+    "sommario": "Una sera per raccontarci com'è andato l'anno",
+    "testo": "<p>Abbiamo ascoltato cosa funziona e cosa no, e ne abbiamo fatto un elenco di impegni.</p>"
+  }
+}

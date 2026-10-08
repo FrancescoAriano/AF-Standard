@@ -1,0 +1,24 @@
+{
+  "type": "Post",
+  "title": "Dieci anni di Demo",
+  "date": "2025-10-11T11:00:00+02:00",
+  "seo": {
+    "title": "Dieci anni di Demo · Demo"
+  },
+  "translations": [
+    "/en/blog/ten-years/"
+  ],
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-gruppo/1600/900",
+    "alt": "Il gruppo al lavoro",
+    "width": 1600,
+    "height": 900
+  },
+  "categories": [
+    "/category/notizie/"
+  ],
+  "articolo": {
+    "sommario": "Dal primo cliente a un gruppo di quattordici persone",
+    "testo": "<p>Abbiamo cominciato in due, in una stanza sola, con un cliente che è ancora con noi.</p>"
+  }
+}

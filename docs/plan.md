@@ -1,6 +1,6 @@
 # HelloStandard — piano di ricostruzione
 
-Stato: **v1** (2026-10-08): decisioni chiuse con l'utente; completata S1. Il CMS che il sito legge sta in
+Stato: **v1** (2026-10-08): decisioni chiuse con l'utente; completate S1 e S2. Il CMS che il sito legge sta in
 `../HelloCMS/docs/plan.md` (decisioni) e in `../HelloCMS/docs/frontend.md` (l'API).
 
 ## 0. Come si usa
@@ -157,7 +157,8 @@ L'equivalente di «solo SQL scritto a mano» del CMS:
   serve già `generateMetadata` e la pagina con una richiesta sola.
 - **Ogni pagina è statica per intero**: `export const ensureStatic = "navigation"` nel layout di `[locale]`, che vale
   per tutte le rotte sotto. Un dato fuori cache, un cookie o un header fermano la build, invece di rallentare il sito
-  in silenzio. `notFound()` durante il prerender dà un 404 vero.
+  in silenzio. `notFound()` durante il prerender dà lo stato 404 e `noindex`; l'HTML però è una pagina d'errore vuota,
+  per un bug di Next (S2), e la 404 la disegna il browser.
 - **Scelta dell'utente** (S1 della prima ricostruzione, 2026-10-07): la build legge il CMS. Con Cache Components
   `generateStaticParams` vuole almeno un valore: quello del layout dà le lingue di `routing.ts`, quello del catch-all
   tutti gli indirizzi della sitemap, nelle due modalità e con la stessa funzione. Un contenuto nuovo si genera alla
@@ -170,8 +171,9 @@ L'equivalente di «solo SQL scritto a mano» del CMS:
   alla prima visita dopo una modifica, quella visita dà errore.
 - Un `new Date()` fuori da una funzione in cache ferma il prerender: il giorno di popup e marquee si calcola dentro una
   funzione in cache (D13).
-- **Activity**: Next tiene nel DOM, nascoste, fino a tre pagine già visitate. Quindi gli `id` unici stanno nel layout
-  (`<main id="content">` è uno solo); l'interfaccia di passaggio (menu, popup, conferma di un modulo) si richiude in un
+- **Activity**: Next tiene nel DOM, nascoste, fino a tre pagine già visitate. Quindi gli `id` unici stanno nel layout,
+  tranne `<main id="content">`, che ogni pagina rende con la sua testata (D6): Next mette per prima la pagina aperta, e
+  «Salta al contenuto» arriva alla sua; l'interfaccia di passaggio (menu, popup, conferma di un modulo) si richiude in un
   `useLayoutEffect` di pulizia; ogni effetto toglie i suoi ascoltatori; i test nel browser cercano solo gli elementi
   visibili (`getByRole`).
 - **Header senza nonce**: una CSP col nonce vuole pagine dinamiche. `next.config.ts` mette `nosniff` e
@@ -179,16 +181,19 @@ L'equivalente di «solo SQL scritto a mano» del CMS:
 - Il CMS deve rispondere anche dopo la build: le pagine nuove, il webhook e i bot che non leggono lo streaming passano
   da lui.
 
-### D6 · Tre rotte, una richiesta per pagina
+### D6 · Due rotte, una richiesta per pagina
 
 - `src/app/[locale]/layout.tsx` ha la query `Layout`: nome e indirizzo del sito, anagrafica, popup e marquee della
   lingua. È uguale per ogni indirizzo di una lingua, quindi sta in cache una volta per lingua.
-- `src/app/[locale]/(home)/page.tsx` ha la query `Home`: `nodeByUri` di `/` o `/{lingua}/`, con tutte le sezioni della
-  Home (§3). Sono molte e solo sue: in una rotta a parte non appesantiscono la query delle altre pagine.
-- `src/app/[locale]/[...uri]/page.tsx` ha la query `Pagina`: `nodeByUri` con un ramo per tipo (`... on Page`,
-  `... on Post`, `... on ContentType`, `... on Category`, `... on Tag`), e in ogni ramo tutto ciò che la pagina mostra,
-  compresi i gruppi di ogni template di quel tipo: un gruppo che il template della traduzione non ha vale `null`. Il
-  nodo padre arriva nella stessa richiesta con un alias (`genitore: nodeByUri(uri: $parent)`), per il breadcrumb.
+- `src/app/[locale]/[[...uri]]/page.tsx` ha la query `Pagina`, home compresa: `nodeByUri` con un ramo per tipo
+  (`... on Page`, `... on Post`, `... on ContentType`, `... on Category`, `... on Tag`), e in ogni ramo tutto ciò che
+  la pagina mostra, compresi i gruppi di ogni template di quel tipo: un gruppo che il template della traduzione non ha
+  vale `null`. Il nodo padre arriva nella stessa richiesta con un alias (`genitore: nodeByUri(uri: $parent)`), per il
+  breadcrumb.
+- **Scelta dell'utente** (2026-10-08, come nel prototipo): la home è un indirizzo come gli altri, nel catch-all
+  facoltativo, e le sezioni della Home stanno nel ramo `Page` di `Pagina`. Il prezzo: ogni pagina chiede anche i
+  gruppi della Home, che per lei valgono `null`, e il costo della query cresce con loro (§11 di
+  `../HelloCMS/docs/frontend.md`). **Scartata**: una rotta `(home)` con una query `Home` sua.
 - La rotta sceglie il template con uno `switch` su `__typename` e, per le pagine, su `template.templateName`; un
   componente per ramo o template in `src/templates/`, che riceve il suo ramo già letto e non fa richieste.
 - **Scartate** (dal prototipo): una prima query che sceglie il template e poi quella del template; una query per post
@@ -197,10 +202,10 @@ L'equivalente di «solo SQL scritto a mano» del CMS:
   12 alla volta. «Mostra altri» è una server action col cursore, che richiama la stessa `Pagina` con `$after` e riceve
   la lingua come argomento (`next/root-params` non vale nelle action): la pagina resta statica. Il tetto: senza
   JavaScript si vedono i primi 12, e la sitemap porta i motori a tutti.
-- **La testata sta nel layout**, così la 404 e la pagina d'errore l'hanno, e `<main>` è uno solo. I link alle altre
-  lingue cambiano con la pagina: li rende un segmento parallelo, `src/app/[locale]/@languages/`, che legge con lo
-  stesso `load.ts` in cache le traduzioni del nodo, e senza traduzione la home dell'altra lingua (il suo
-  `default.tsx`). Nel prototipo la testata stava in ogni pagina, e la 404 e la pagina d'errore ne erano senza.
+- **Scelta dell'utente** (2026-10-08, come nel prototipo): **la testata la rende la pagina**, che ha l'indirizzo e le
+  traduzioni del nodo: il menu segna la pagina aperta, e ogni altra lingua porta alla traduzione pubblicata o, senza,
+  alla sua home. La 404 la rende anche lei, con le altre lingue verso le loro home; la pagina d'errore, un componente
+  client, ne è senza. **Scartata**: la testata nel layout, con le lingue in un segmento parallelo `@languages`.
 - Il testo formattato arriva in HTML sicuro per costruzione (D6 del piano del CMS) e si inserisce in un componente
   solo, `RichText`; le immagini passano da `next/image`, con gli store Blob fra i `remotePatterns`.
 
@@ -416,7 +421,7 @@ campi in ogni template: `titolo` (testo, obbligatorio), `sottotitolo`, `immagine
 | Parte             | Componenti                                                                                    | Dati                         |
 | ----------------- | --------------------------------------------------------------------------------------------- | ---------------------------- |
 | Marquee           | `Marquee`                                                                                     | `marquees`                   |
-| Testata           | nome del sito, menu, `Languages` (da `@languages`), `MobileMenu`, l'hamburger in `FillButton` | `navigation`, anagrafica     |
+| Testata (la rende la pagina) | nome del sito, menu, `Languages`, `MobileMenu`, l'hamburger in `FillButton`        | `navigation`, anagrafica, traduzioni del nodo |
 | Movimento         | `Lenis`, `PageTransition`, `Cursor`                                                           | —                            |
 | Breadcrumb        | `Breadcrumb` e il suo JSON-LD, tranne in home                                                 | `ancestors`, `genitore`      |
 | Piede             | `StickyFooter`; `TextPath` con l'invito a scrivere, verso Contatti; `ElasticLine` fra le parti; email e telefono in `DisperseLink`; social tondi con `data-cursor="stick"`; `FitText` col nome del sito a tutta larghezza | anagrafica, `footer` dei messaggi |
@@ -490,12 +495,11 @@ src/
   instrumentation.ts               valida l'ambiente all'avvio
   app/
     [locale]/
-      layout.tsx                   <html lang>, testata, <main>, piede, marquee, popup, velo, cursore, JSON-LD
+      layout.tsx                   <html lang>, piede, marquee, popup, velo, cursore, JSON-LD
       query.ts · load.ts · content.ts             la query Layout, dal CMS o da content/ (D4)
-      (home)/                      page.tsx, con query.ts · load.ts · content.ts: la query Home
-      [...uri]/                    page.tsx, con query.ts · load.ts · content.ts · actions.ts: la query Pagina e
-                                   «Mostra altri»
-      @languages/                  i link alle altre lingue nella testata (D6)
+      site-header.tsx              la testata coi dati del layout e le traduzioni del nodo (D6)
+      [[...uri]]/                  page.tsx, con query.ts · load.ts · content.ts · actions.ts: la query Pagina di ogni
+                                   indirizzo, home compresa, e «Mostra altri»
       not-found.tsx · error.tsx
     api/revalidate/route.ts        il webhook del CMS (D5)
     sitemap.ts · robots.ts         con la loro query.ts e load.ts
@@ -521,7 +525,7 @@ test/
 ```
 
 **Comune e del sito.** È comune, e si corregge solo nel modello (D1): `src/lib/`, `src/proxy.ts`,
-`src/instrumentation.ts`, `src/i18n/request.ts`, `src/app/api/`, `@languages`, `sitemap.ts` e `robots.ts`, i
+`src/instrumentation.ts`, `src/i18n/request.ts`, `src/app/api/`, `site-header.tsx`, `sitemap.ts` e `robots.ts`, i
 componenti e gli effetti, il comportamento di `components/form/`. Il resto lo scrive ogni sito: testi, configurazione,
 lingue, le query coi loro `content.ts`, i template, il layout, `globals.css`, il marchio, `content/`.
 
@@ -560,7 +564,7 @@ errore. La CI del modello fa `check`, la build senza CMS e i test nel browser.
 S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → S10 → S11
 ```
 
-Stato: completata S1.
+Stato: completate S1 e S2.
 
 ### S1 — Fondamenta
 
@@ -606,6 +610,12 @@ Stato: completata S1.
 - **Completa quando**: ogni indirizzo di «Demo» risponde nelle due modalità, con una richiesta sola al CMS oltre a
   `Layout`; `/non-esiste/` dà un 404 con la testata; la parità passa contro `../HelloCMS`; un contenuto salvato nel CMS
   cambia la pagina senza deploy; la build dà statica ogni pagina.
+- **Completata** (2026-10-08). Deviazioni: per scelta dell'utente niente query `Home` né `@languages` (D6): la home
+  passa da `Pagina` nel catch-all facoltativo `[[...uri]]`, e la testata la rende la pagina; `TermLinks` arriva qui,
+  perché l'articolo mostra i termini; la query `Uris` chiede tutti i contenuti e i termini e salta gli `uri` nulli, e
+  col CMS gli archivi ne restano fuori (si generano alla prima visita); la 404 ha la testata ma la disegna il browser,
+  perché Next manda per `notFound()` un HTML d'errore vuoto, con Cache Components e senza (vercel/next.js#99287 e
+  #99793, aperti): senza JavaScript è bianca.
 
 ### S3 — Il blog: filtri, «Mostra altri» e breadcrumb
 
@@ -665,12 +675,12 @@ Stato: completata S1.
 ### S8 — La Home, prima parte
 
 - **Obiettivo**: la Home fino alla sezione 7 del §3, con le scene di scroll.
-- **Implementare**: le sezioni `hero`, `collage`, `manifesto`, `numeri`, `servizi`, `metodo` e `visione` nella query
-  `Home`, nei tipi, in `content.ts` e nei file; `ZoomParallax`, `ScrollText`, `CountUp`, `HoverGallery`,
+- **Implementare**: le sezioni `hero`, `collage`, `manifesto`, `numeri`, `servizi`, `metodo` e `visione` nel ramo
+  `Page` della query `Pagina`, nei tipi, in `content.ts` e nei file; `ZoomParallax`, `ScrollText`, `CountUp`, `HoverGallery`,
   `StackedCards`, `ScrollPath` e `PerspectiveSections`; il template della Home, una sezione per file; i casi del test
   nel browser.
 - **Completa quando**: ogni sezione risponde allo scroll o al mouse, è ferma con «riduci movimento» e si legge senza
-  JavaScript; la parità di `Home` passa; niente allarga la pagina da 320 a 1920 px; lo scroll resta fluido.
+  JavaScript; la parità della home passa; niente allarga la pagina da 320 a 1920 px; lo scroll resta fluido.
 
 ### S9 — La Home, seconda parte
 

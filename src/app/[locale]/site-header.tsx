@@ -1,0 +1,47 @@
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
+
+import { Header } from "@/components/header";
+import { homePath, routing } from "@/i18n/routing";
+
+import type { Translation } from "./[[...uri]]/query";
+import { loadLayout } from "./load";
+
+type Props = {
+  /** L'indirizzo aperto, per segnare la sua voce del menu; `null` in una 404 */
+  uri: string | null;
+  translations: Translation[];
+};
+
+/**
+ * La testata, che rende la pagina perché ha l'indirizzo e le traduzioni del nodo (D6): il menu di `navigation.header`
+ * con la pagina aperta, e ogni altra lingua verso la traduzione pubblicata o, se non c'è, verso la sua home. Il nome
+ * del sito viene dalla query `Layout`, già in cache
+ */
+export async function SiteHeader({ uri, translations }: Props) {
+  const [locale, messages, t, { generalSettings }] = await Promise.all([
+    getLocale(),
+    getMessages(),
+    getTranslations("site"),
+    loadLayout(),
+  ]);
+  const languages = await Promise.all(
+    routing.locales
+      .filter((other) => other !== locale)
+      .map(async (other) => ({
+        locale: other,
+        // Ogni lingua si chiama col nome che ha in sé: «English» anche da una pagina in italiano
+        name: (await getTranslations({ locale: other, namespace: "site" }))("language"),
+        href: translations.find(({ language }) => language.code.toLowerCase() === other)?.uri ?? homePath(other),
+      })),
+  );
+
+  return (
+    <Header
+      name={generalSettings.title ?? ""}
+      homeHref={homePath(locale)}
+      menuLabel={t("menu")}
+      items={Object.values(messages.navigation.header).map(({ label, href }) => ({ label, href, current: href === uri }))}
+      languages={{ label: t("languages"), items: languages }}
+    />
+  );
+}

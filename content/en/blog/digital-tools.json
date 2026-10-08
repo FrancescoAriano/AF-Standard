@@ -1,0 +1,24 @@
+{
+  "type": "Post",
+  "title": "Digital tools for clients",
+  "date": "2025-10-05T11:00:00+02:00",
+  "translations": [
+    "/blog/strumenti-digitali/"
+  ],
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-scrivania/1200/1200",
+    "alt": "A desk with notes and a laptop",
+    "width": 1200,
+    "height": 1200
+  },
+  "categories": [
+    "/en/category/news/"
+  ],
+  "tags": [
+    "/en/tag/digital/"
+  ],
+  "articolo": {
+    "sommario": "A private area for documents, deadlines and requests",
+    "testo": "<p>From the private area you can download documents and open a support request.</p>"
+  }
+}

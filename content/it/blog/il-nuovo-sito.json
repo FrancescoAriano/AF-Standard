@@ -1,0 +1,24 @@
+{
+  "type": "Post",
+  "title": "Il nuovo sito",
+  "date": "2025-10-03T11:00:00+02:00",
+  "seo": {
+    "title": "Il nuovo sito · Demo"
+  },
+  "translations": [
+    "/en/blog/new-website/"
+  ],
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-dettaglio/1200/1600",
+    "alt": "Il dettaglio di un disegno",
+    "width": 1200,
+    "height": 1600
+  },
+  "categories": [
+    "/category/notizie/"
+  ],
+  "articolo": {
+    "sommario": "Più semplice da leggere, in italiano e in inglese",
+    "testo": "<p>Il sito è stato riscritto per arrivare prima alle informazioni che cercate.</p>"
+  }
+}

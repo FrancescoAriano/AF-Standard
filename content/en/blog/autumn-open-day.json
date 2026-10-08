@@ -1,0 +1,21 @@
+{
+  "type": "Post",
+  "title": "Autumn open day",
+  "date": "2025-10-10T11:00:00+02:00",
+  "translations": [
+    "/blog/open-day/"
+  ],
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-evento/1600/1067",
+    "alt": "The audience at a talk",
+    "width": 1600,
+    "height": 1067
+  },
+  "categories": [
+    "/en/category/events/"
+  ],
+  "articolo": {
+    "sommario": "An afternoon at our office to meet the team and see how we work",
+    "testo": "<p>We expect you from 3 to 7 pm, no booking needed.</p>"
+  }
+}

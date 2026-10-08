@@ -1,0 +1,24 @@
+{
+  "type": "Post",
+  "title": "L'assistenza dopo la consegna",
+  "date": "2025-10-12T11:00:00+02:00",
+  "seo": {
+    "title": "L'assistenza dopo la consegna · Demo"
+  },
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-assistenza/1200/900",
+    "alt": "Una telefonata con un cliente",
+    "width": 1200,
+    "height": 900
+  },
+  "categories": [
+    "/category/notizie/"
+  ],
+  "tags": [
+    "/tag/metodo/"
+  ],
+  "articolo": {
+    "sommario": "Restiamo al vostro fianco anche quando il lavoro è finito",
+    "testo": "<p>Per un anno dopo la consegna un tecnico risponde alle domande e segue le piccole modifiche.</p>"
+  }
+}

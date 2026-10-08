@@ -16,3 +16,16 @@ export const routing = defineRouting({
 export function homePath(locale: Locale): string {
   return locale === routing.defaultLocale ? "/" : `/${locale}/`;
 }
+
+/** L'indirizzo del CMS dai segmenti della rotta: `uriOf("en", ["blog", "new-office"])` è `/en/blog/new-office/` */
+export function uriOf(locale: Locale, segments: string[] = []): string {
+  return homePath(locale) + segments.map((segment) => `${segment}/`).join("");
+}
+
+/** La lingua di un indirizzo del CMS: quella del prefisso, o la predefinita */
+export function localeOf(uri: string): Locale {
+  return (
+    routing.locales.find((locale) => locale !== routing.defaultLocale && uri.startsWith(`/${locale}/`)) ??
+    routing.defaultLocale
+  );
+}

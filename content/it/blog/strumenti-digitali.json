@@ -1,0 +1,27 @@
+{
+  "type": "Post",
+  "title": "Strumenti digitali per i clienti",
+  "date": "2025-10-05T11:00:00+02:00",
+  "seo": {
+    "title": "Strumenti digitali per i clienti · Demo"
+  },
+  "translations": [
+    "/en/blog/digital-tools/"
+  ],
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-scrivania/1200/1200",
+    "alt": "Una scrivania con appunti e un portatile",
+    "width": 1200,
+    "height": 1200
+  },
+  "categories": [
+    "/category/notizie/"
+  ],
+  "tags": [
+    "/tag/digitale/"
+  ],
+  "articolo": {
+    "sommario": "Un'area riservata per documenti, scadenze e richieste",
+    "testo": "<p>Dall&#39;area riservata si scaricano i documenti e si apre una richiesta di assistenza.</p>"
+  }
+}

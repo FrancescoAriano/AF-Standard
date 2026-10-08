@@ -1,0 +1,33 @@
+{
+  "type": "Post",
+  "title": "Una nuova sede a Milano",
+  "date": "2025-10-15T11:00:00+02:00",
+  "seo": {
+    "title": "Una nuova sede a Milano · Demo"
+  },
+  "translations": [
+    "/en/blog/new-office/"
+  ],
+  "featuredImage": {
+    "src": "https://picsum.photos/seed/demo-ufficio/1600/1067",
+    "alt": "L'ufficio di Demo a Milano",
+    "width": 1600,
+    "height": 1067
+  },
+  "categories": [
+    "/category/notizie/"
+  ],
+  "tags": [
+    "/tag/metodo/",
+    "/tag/sostenibilita/"
+  ],
+  "articolo": {
+    "sommario": "Da ottobre lavoriamo in uno spazio più grande, vicino alla stazione",
+    "testo": "<h2>Più spazio per lavorare insieme</h2><p>Abbiamo scelto un open space luminoso, con due sale per i clienti <strong>e un&#39;aula per i workshop</strong></p><ul><li>Due sale riunioni</li><li>Un&#39;aula per venti persone</li><li>Una cucina per tutto il gruppo</li></ul><p>Leggi anche <a href=\"/blog/come-lavoriamo/\">come lavoriamo</a></p>",
+    "correlati": [
+      "/blog/come-lavoriamo/",
+      "/blog/workshop-di-primavera/",
+      "/blog/assistenza-dopo-la-consegna/"
+    ]
+  }
+}
