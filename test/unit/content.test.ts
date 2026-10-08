@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { readPagina } from "@/app/[locale]/[[...uri]]/content";
 import { homePath, localeOf, parentOf, routing } from "@/i18n/routing";
+import { redirects } from "@/lib/config";
 import {
   ancestorsOf,
   archiveContents,
@@ -55,12 +56,14 @@ describe("content/ (D4)", () => {
     expect(readPagina(uri).nodeByUri).not.toBeNull();
   });
 
-  it("ogni link interno, di menu e filtri compresi, porta a un file", () => {
+  it("ogni link interno, di menu, filtri e redirect compresi, porta a un file", () => {
     const menus = routing.locales.map((locale) => {
       const { navigation, archive } = JSON.parse(readFileSync(`messages/${locale}.json`, "utf8"));
       return { navigation, archive };
     });
-    const internal = [...uris.map((uri) => readNode(uri, z.unknown())), ...menus].flatMap(links);
+    // Una destinazione coi parametri, come `/blog/:slug/`, non è un indirizzo solo
+    const destinations = redirects.map(({ destination }) => destination).filter((href) => !href.includes(":"));
+    const internal = [...uris.map((uri) => readNode(uri, z.unknown())), ...menus, destinations].flatMap(links);
     expect(internal.filter((href) => !uris.includes(href))).toEqual([]);
   });
 

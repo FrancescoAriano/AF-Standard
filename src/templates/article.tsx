@@ -3,12 +3,16 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import type { PostNode } from "@/app/[locale]/[[...uri]]/query";
 import { ItemGrid } from "@/components/item-grid";
+import { JsonLd } from "@/components/json-ld";
 import { RichText } from "@/components/rich-text";
 import { TermLinks } from "@/components/term-links";
 
 import { cardProps, imageProps } from "./props";
 
-/** Il template Articolo: titolo e data, l'immagine in evidenza, il testo, categorie e tag, e i correlati */
+/**
+ * Il template Articolo: titolo e data, l'immagine in evidenza, il testo, categorie e tag, i correlati, e gli stessi
+ * titolo, data e immagine in `Article` per i motori di ricerca
+ */
 export async function ArticleTemplate({ post }: { post: PostNode }) {
   const [t, format] = await Promise.all([getTranslations("article"), getFormatter()]);
   // `dateGmt` è in UTC senza fuso; il giorno si scrive nell'ora di Roma, il fuso di next-intl
@@ -43,6 +47,9 @@ export async function ArticleTemplate({ post }: { post: PostNode }) {
           <ItemGrid items={related.map(cardProps)} heading="h3" />
         </section>
       )}
+      <JsonLd
+        data={{ "@type": "Article", headline: post.title, datePublished: date.toISOString(), image: image?.src }}
+      />
     </article>
   );
 }

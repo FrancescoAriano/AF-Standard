@@ -3,7 +3,8 @@
   "title": "Dieci anni di Demo",
   "date": "2025-10-11T11:00:00+02:00",
   "seo": {
-    "title": "Dieci anni di Demo · Demo"
+    "title": "Dieci anni di Demo · Demo",
+    "metaDesc": "Dal primo cliente a un gruppo di quattordici persone"
   },
   "translations": [
     "/en/blog/ten-years/"

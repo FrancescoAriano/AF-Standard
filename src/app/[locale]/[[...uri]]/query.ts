@@ -15,6 +15,7 @@ export const PAGINA = /* GraphQL */ `
         }
         seo {
           title
+          metaDesc
         }
         translations {
           uri
@@ -58,6 +59,7 @@ export const PAGINA = /* GraphQL */ `
         dateGmt
         seo {
           title
+          metaDesc
         }
         translations {
           uri
@@ -88,6 +90,7 @@ export const PAGINA = /* GraphQL */ `
           }
         }
         articolo {
+          sommario
           testo
           correlati {
             nodes {
@@ -260,7 +263,7 @@ export type PageNode = {
   __typename: "Page";
   title: string;
   template: { templateName: string };
-  seo: { title: string | null };
+  seo: { title: string | null; metaDesc: string | null };
   translations: Translation[];
   /** Dal padre in su */
   ancestors: { nodes: { uri: string; title: string }[] };
@@ -277,12 +280,13 @@ export type PostNode = {
   __typename: "Post";
   title: string;
   dateGmt: string;
-  seo: { title: string | null };
+  seo: { title: string | null; metaDesc: string | null };
   translations: Translation[];
   featuredImage: Image | null;
   categories: { nodes: Term[] };
   tags: { nodes: Term[] };
   articolo: {
+    sommario: string | null;
     testo: string | null;
     correlati: { nodes: Card[] } | null;
   };

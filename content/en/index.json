@@ -3,7 +3,8 @@
   "title": "Home",
   "template": "Home",
   "seo": {
-    "title": "Demo · Consulting, design and support"
+    "title": "Demo · Consulting, design and support",
+    "metaDesc": "One team from the idea to delivery, and beyond"
   },
   "translations": [
     "/"

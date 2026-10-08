@@ -3,7 +3,8 @@
   "title": "Home",
   "template": "Home",
   "seo": {
-    "title": "Demo · Consulenza, progettazione e assistenza"
+    "title": "Demo · Consulenza, progettazione e assistenza",
+    "metaDesc": "Un gruppo solo dall'idea alla consegna, e anche dopo"
   },
   "translations": [
     "/en/"

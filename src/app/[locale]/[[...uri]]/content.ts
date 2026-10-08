@@ -21,7 +21,7 @@ import type { Card, Cards, PaginaQuery } from "./query";
 // sono indirizzi, e ciò che il CMS calcola lo ricava `src/lib/content.ts`
 
 const uris = z.array(z.string()).default([]);
-const seo = z.strictObject({ title: text }).prefault({});
+const seo = z.strictObject({ title: text, metaDesc: text }).prefault({});
 
 const pageFile = z.strictObject({
   type: z.literal("Page"),
@@ -136,6 +136,7 @@ function node(uri: string, after: string | null): PaginaQuery["nodeByUri"] {
         categories: { nodes: termsOf(file.categories) },
         tags: { nodes: termsOf(file.tags) },
         articolo: {
+          sommario: file.articolo.sommario,
           testo: file.articolo.testo,
           correlati: file.articolo.correlati && { nodes: cards(file.articolo.correlati) },
         },

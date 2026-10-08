@@ -16,6 +16,11 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NEXT_TELEMETRY_DISABLED: 1
+      # Un sito col CMS le mette fra le variabili e i segreti del repository; nel modello sono vuote, e il sito legge
+      # content/
+      HELLOCMS_URL: ${{ vars.HELLOCMS_URL }}
+      HELLOCMS_KEY: ${{ secrets.HELLOCMS_KEY }}
+      HELLOCMS_WEBHOOK_SECRET: ${{ secrets.HELLOCMS_WEBHOOK_SECRET }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -23,7 +28,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Senza HELLOCMS_URL il test col CMS si salta, e la build legge content/
+      # Senza HELLOCMS_URL il test col CMS si salta
       - run: npm run check
       - run: npx playwright install --with-deps chromium firefox webkit
       # La build senza CMS, provata in Chromium, Firefox e WebKit (playwright.config.ts)

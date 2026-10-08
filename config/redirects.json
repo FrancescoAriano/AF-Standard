@@ -1,0 +1,6 @@
+[
+  { "source": "/chi-siamo/", "destination": "/", "permanent": true },
+  { "source": "/en/about-us/", "destination": "/en/", "permanent": true },
+  { "source": "/lavora-con-noi/", "destination": "/contatti/", "permanent": false },
+  { "source": "/:anno(\\d{4})/:mese(\\d{2})/:slug/", "destination": "/blog/:slug/", "permanent": true }
+]

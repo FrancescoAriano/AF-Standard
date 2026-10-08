@@ -1,5 +1,6 @@
 {
   "site": {
+    "titleTemplate": "%s · {name}",
     "description": "Demo offre consulenza, progettazione e assistenza alle imprese",
     "skipToContent": "Salta al contenuto",
     "menu": "Menu principale",

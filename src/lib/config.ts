@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import formsJson from "../../config/forms.json";
+import redirectsJson from "../../config/redirects.json";
 
 // I JSON di `config/`: la struttura del sito, senza testi (D2). Ognuno ha il suo schema ed è letto all'import, quindi un
 // file sbagliato ferma build e test, mai una pagina in produzione
@@ -76,6 +77,45 @@ const form = z
 /** `config/forms.json`: i moduli per slug, quello di Moduli → Gestione del CMS (D2) */
 export const formsSchema = z.record(z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), form);
 
+/** Un indirizzo del sito: inizia con una sola barra, perché `//host` per il browser è un altro sito */
+const sitePath = z.string().regex(/^\/(?!\/)/, "un percorso che inizia con una sola /");
+
+/**
+ * `config/redirects.json`: il formato di `redirects()` di Next, 308 se `permanent` e 307 se no (D2). Le partenze
+ * finiscono con la barra, come ogni indirizzo del sito: Next le confronta per intero, e quella senza barra il proxy la
+ * aggiunge. Una partenza vale una volta sola, maiuscole comprese, e seguire le destinazioni non riporta mai a una
+ * partenza già vista
+ */
+export const redirectsSchema = z
+  .array(
+    z.strictObject({
+      source: sitePath.endsWith("/"),
+      destination: z.union([sitePath, z.url({ protocol: /^https$/ })]),
+      permanent: z.boolean(),
+    }),
+  )
+  .max(1024)
+  .check(({ value, issues }) => {
+    // ponytail: i giri si cercano solo fra indirizzi scritti uguali, senza espandere i parametri come `:slug`
+    const next = new Map(value.map(({ source, destination }) => [source.toLowerCase(), destination.toLowerCase()]));
+    value.forEach(({ source }, index) => {
+      const key = source.toLowerCase();
+      if (value.findIndex((other) => other.source.toLowerCase() === key) !== index) {
+        issues.push({ code: "custom", message: `la partenza «${source}» si ripete`, input: source, path: [index] });
+        return;
+      }
+      const seen = new Set([key]);
+      for (let to = next.get(key); to !== undefined && next.has(to); to = next.get(to)) {
+        if (seen.has(to)) {
+          const message = `da «${source}» i redirect girano in tondo`;
+          issues.push({ code: "custom", message, input: source, path: [index] });
+          break;
+        }
+        seen.add(to);
+      }
+    });
+  });
+
 function parse<Schema extends z.ZodType>(file: string, schema: Schema, data: unknown): z.output<Schema> {
   const result = schema.safeParse(data);
   if (!result.success) throw new Error(`config/${file} non è valido:\n${z.prettifyError(result.error)}`);
@@ -83,6 +123,9 @@ function parse<Schema extends z.ZodType>(file: string, schema: Schema, data: unk
 }
 
 export const forms = parse("forms.json", formsSchema, formsJson);
+
+/** Letti da `redirects()` in `next.config.ts`: un file sbagliato ferma anche la build */
+export const redirects = parse("redirects.json", redirectsSchema, redirectsJson);
 
 /** Lo slug di un modulo: `<SiteForm form="contatti" />` non compila con un modulo che `forms.json` non ha */
 export type FormSlug = keyof typeof formsJson;

@@ -1,7 +1,7 @@
 # HelloStandard — piano di ricostruzione
 
-Stato: **v1** (2026-10-08): decisioni chiuse con l'utente; completate S1, S2, S3 e S4. Il CMS che il sito legge sta in
-`../HelloCMS/docs/plan.md` (decisioni) e in `../HelloCMS/docs/frontend.md` (l'API).
+Stato: **v1** (2026-10-08): decisioni chiuse con l'utente; completate S1, S2, S3, S4 e S5. Il CMS che il sito legge
+sta in `../HelloCMS/docs/plan.md` (decisioni) e in `../HelloCMS/docs/frontend.md` (l'API).
 
 ## 0. Come si usa
 
@@ -498,12 +498,13 @@ src/
       layout.tsx                   <html lang>, piede, marquee, popup, velo, cursore, JSON-LD
       query.ts · load.ts · content.ts             la query Layout, dal CMS o da content/ (D4)
       site-header.tsx              la testata coi dati del layout e le traduzioni del nodo (D6)
+      opengraph-image.png          l'immagine di condivisione, sotto il metadataBase del layout (S5)
       [[...uri]]/                  page.tsx, con query.ts · load.ts · content.ts · actions.ts: la query Pagina di ogni
                                    indirizzo, home compresa, e «Mostra altri»
       not-found.tsx · error.tsx
     api/revalidate/route.ts        il webhook del CMS (D5)
     sitemap.ts · robots.ts         con la loro query.ts e load.ts
-    globals.css · icon.png · apple-icon.png · opengraph-image.png
+    globals.css · icon.png · apple-icon.png
   templates/                       un componente per ramo o template; home/ con una sezione per file
   components/                      testata, piede, menu mobile, lingue, cursore, velo, bottoni, entrate, immagini,
                                    galleria, schede, breadcrumb, testo formattato, popup, marquee
@@ -554,7 +555,7 @@ errore. La CI del modello fa `check`, la build senza CMS e i test nel browser.
 | `test/unit/schedule.test.ts`   | il giorno di Roma, inizio e fine compresi, il più recente, la scadenza a mezzanotte                     |
 | `test/unit/revalidate.test.ts` | il webhook: segreto, tag conosciuti, 404 senza CMS                                                       |
 | `test/acceptance/cms.test.ts`  | ogni query risponde senza errori; le lingue di `routing.ts`; i percorsi del menu e le destinazioni dei redirect; la parità di ogni indirizzo di `content/` |
-| `test/e2e/*.spec.ts`           | navigazione e velo, 404, menu mobile, moduli con e senza JavaScript, popup e marquee, «riduci movimento», le sezioni del §3, axe-core in chiaro e in scuro |
+| `test/e2e/*.spec.ts`           | navigazione e velo, 404, menu mobile, moduli con e senza JavaScript, popup e marquee, «riduci movimento», le sezioni del §3, axe-core in chiaro e in scuro, metadati, sitemap, redirect e header |
 
 ---
 
@@ -564,7 +565,7 @@ errore. La CI del modello fa `check`, la build senza CMS e i test nel browser.
 S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → S10 → S11
 ```
 
-Stato: completate S1, S2, S3 e S4.
+Stato: completate S1, S2, S3, S4 e S5.
 
 ### S1 — Fondamenta
 
@@ -661,6 +662,12 @@ Stato: completate S1, S2, S3 e S4.
 - **Completa quando**: ogni pagina ha titolo, descrizione, canonico e hreflang con `x-default`; la sitemap elenca gli
   indirizzi di Q12, e senza CMS tutti i file; i redirect di «Demo» rispondono 308 e 307, e una partenza doppia o un
   giro fermano `check`; una build di produzione in locale legge da `../HelloCMS`, e un'altra senza CMS da `content/`.
+- **Completata** (2026-10-08). Deviazioni: `opengraph-image.png` sta in `src/app/[locale]/`, perché in `src/app/` non
+  avrebbe il `metadataBase` del layout; il modello del titolo è un testo, `site.titleTemplate`; la 404 ha il suo titolo,
+  con `notFound()` anche in `generateMetadata`; le partenze dei redirect finiscono con la barra, perché Next le
+  confronta per intero; i JSON-LD passano da un componente, `JsonLd`; la CI passa le variabili del CMS dal repository;
+  il test nel browser prova anche metadati, sitemap, redirect e header. `content/` arriva alle funzioni di Vercel col
+  tracing di Next, senza configurazione.
 
 ### S6 — Movimento di base
 

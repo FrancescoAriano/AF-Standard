@@ -1,9 +1,11 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
 import { Footer } from "@/components/footer";
+import { JsonLd } from "@/components/json-ld";
 import { routing } from "@/i18n/routing";
 
 import { loadLayout } from "./load";
@@ -23,9 +25,19 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+/**
+ * Ciò che vale per ogni pagina (D9): l'indirizzo del sito, che fa interi canonici e hreflang, il nome come titolo
+ * della pagina senza titolo e nel modello degli altri, e la descrizione delle pagine che non ne hanno una. Senza
+ * indirizzo, come in «Demo», canonici e hreflang restano percorsi
+ */
 export async function generateMetadata(): Promise<Metadata> {
   const [{ generalSettings }, t] = await Promise.all([loadLayout(), getTranslations("site")]);
-  return { title: generalSettings.title, description: t("description") };
+  const name = generalSettings.title ?? "";
+  return {
+    metadataBase: generalSettings.url,
+    title: { default: name, template: t("titleTemplate", { name }) },
+    description: t("description"),
+  };
 }
 
 const SOCIAL = [
@@ -50,6 +62,10 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   // La sede da mostrare: l'operativa, se c'è (§10 di `../HelloCMS/docs/frontend.md`)
   const office = details.operatingOffice ?? details.registeredOffice;
   const city = office && [office.zip, office.city, office.province && `(${office.province})`].filter(Boolean).join(" ");
+  const social = SOCIAL.flatMap((network) => {
+    const href = details.social[network];
+    return href ? [{ label: t(`footer.social.${network}`), href }] : [];
+  });
 
   return (
     <html lang={locale} className={`${geist.variable} antialiased`}>
@@ -71,12 +87,30 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
           address={office && ([office.address, city].filter(Boolean).join(", ") || null)}
           email={details.email}
           phone={details.phone}
-          social={SOCIAL.flatMap((network) => {
-            const href = details.social[network];
-            return href ? [{ label: t(`footer.social.${network}`), href }] : [];
-          })}
+          social={social}
           links={Object.values(messages.navigation.footer)}
         />
+        <JsonLd
+          data={{
+            "@type": "Organization",
+            name,
+            legalName: details.legalName,
+            url: generalSettings.url,
+            email: details.email,
+            telephone: details.phone,
+            vatID: details.vatNumber,
+            address: office && {
+              "@type": "PostalAddress",
+              streetAddress: office.address,
+              postalCode: office.zip,
+              addressLocality: office.city,
+              addressRegion: office.province,
+            },
+            sameAs: social.map(({ href }) => href),
+          }}
+        />
+        {/* Le visite della dashboard del CMS, senza cookie: lo script c'è solo sulle deployment di Vercel */}
+        <Analytics />
       </body>
     </html>
   );

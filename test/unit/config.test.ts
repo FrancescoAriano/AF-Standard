@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { formsSchema } from "@/lib/config";
+import { formsSchema, redirectsSchema } from "@/lib/config";
 
 type Form = { fields: Record<string, unknown>[]; emails: Record<string, Record<string, unknown>> };
 
@@ -49,5 +49,52 @@ describe("config/forms.json (D2)", () => {
     const form = valid();
     breakRule(form);
     expect(formsSchema.safeParse({ contatti: form }).success).toBe(false);
+  });
+});
+
+type Redirect = Record<string, unknown>;
+
+/** Due redirect validi, uno interno e uno verso un altro sito, da rompere una regola alla volta */
+function redirects(): Redirect[] {
+  return [
+    { source: "/vecchia/", destination: "/nuova/", permanent: true },
+    { source: "/promo/", destination: "https://shop.example/", permanent: false },
+  ];
+}
+
+describe("config/redirects.json (D2)", () => {
+  it("rispetta il suo schema", () => {
+    expect(redirectsSchema.safeParse(JSON.parse(readFileSync("config/redirects.json", "utf8"))).success).toBe(true);
+    expect(redirectsSchema.safeParse(redirects()).success).toBe(true);
+  });
+
+  it("accetta una catena che finisce", () => {
+    const chain = [...redirects(), { source: "/nuova/", destination: "/ultima/", permanent: true }];
+    expect(redirectsSchema.safeParse(chain).success).toBe(true);
+  });
+
+  it.each<[string, (list: Redirect[]) => void]>([
+    ["una partenza senza la barra finale", (list) => (list[0].source = "/vecchia")],
+    ["una partenza ripetuta", (list) => list.push({ ...list[0], destination: "/altra/" })],
+    ["una partenza ripetuta con altre maiuscole", (list) => list.push({ ...list[0], source: "/Vecchia/" })],
+    ["un redirect verso sé stesso", (list) => (list[0].destination = "/vecchia/")],
+    ["un giro", (list) => list.push({ source: "/nuova/", destination: "/vecchia/", permanent: true })],
+    ["un giro di tre", (list) => {
+      list.push({ source: "/nuova/", destination: "/terza/", permanent: true });
+      list.push({ source: "/terza/", destination: "/VECCHIA/", permanent: true });
+    }],
+    ["una destinazione //host, che è un altro sito", (list) => (list[0].destination = "//altro.example/")],
+    ["una destinazione in http", (list) => (list[1].destination = "http://shop.example/")],
+    ["una destinazione senza / iniziale", (list) => (list[0].destination = "nuova/")],
+    ["un redirect senza permanent", (list) => delete list[0].permanent],
+    ["una chiave che il formato non ha", (list) => (list[0].statusCode = 301)],
+    ["più di 1024 redirect", (list) => {
+      const more = Array.from({ length: 1023 }, (_, index) => `/r${index}/`);
+      list.push(...more.map((source) => ({ source, destination: "/", permanent: true })));
+    }],
+  ])("rifiuta %s", (_, breakRule) => {
+    const list = redirects();
+    breakRule(list);
+    expect(redirectsSchema.safeParse(list).success).toBe(false);
   });
 });

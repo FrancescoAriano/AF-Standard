@@ -14,6 +14,7 @@ con `@tailwindcss/turbopack`: le impostazioni di `create-next-app` 16.4, col cod
 | `zod`                   | la validazione ai confini: ambiente, `config/`, `content/`, webhook, moduli (Zod mini nel browser) |
 | `server-only`           | fa fallire la build se `hellocms.ts`, `content.ts` o `forms.ts` finiscono in un componente client |
 | `nodemailer`            | le email dei moduli dall'SMTP del sito (D8), coi tipi di `@types/nodemailer`                   |
+| `@vercel/analytics`     | `<Analytics />` nel layout: le visite di Vercel Web Analytics, senza cookie (D9)               |
 | `vitest`                | i test di `test/unit/` e `test/acceptance/`                                                   |
 | `@playwright/test`      | il test nel browser di `test/e2e/`, in Chromium, Firefox e WebKit                             |
 | `@axe-core/playwright`  | le violazioni di accessibilità nel test nel browser, in chiaro e in scuro                     |
@@ -24,8 +25,10 @@ con `@tailwindcss/turbopack`: le impostazioni di `create-next-app` 16.4, col cod
 
 ```text
 messages/{lingua}.json          i testi dell'interfaccia, i menu (`navigation.header` e `.footer`), l'indirizzo di
-                                «Tutti» dei filtri (`archive.filters.post`) e i testi dei moduli (`form`, `forms`) (D2)
+                                «Tutti» dei filtri (`archive.filters.post`), i testi dei moduli (`form`, `forms`), la
+                                descrizione del sito e il modello del titolo (`site.titleTemplate`) (D2)
 config/forms.json               i moduli per slug: campi ed email, senza testi (D2, D8)
+config/redirects.json           i redirect, nel formato di `redirects()` di Next (D2)
 content/
   site.json                     senza CMS: nome, indirizzo e anagrafica del sito (D4)
   {lingua}/…                    un file per indirizzo: `it/index.json` è `/`, `en/blog/new-office.json` è
@@ -38,9 +41,13 @@ src/
   i18n/request.ts               la lingua da next/root-params, i suoi messaggi, il fuso di Roma
   app/
     globals.css                 i token del design (D10)
+    icon.png · apple-icon.png   le icone del sito, file di Next
     query.ts · load.ts          la query Uris (Q12): gli indirizzi del sito, per generateStaticParams e la sitemap
+    sitemap.ts · robots.ts      la sitemap dagli indirizzi di Uris, e robots.txt che la indica (D9)
     [locale]/
-      layout.tsx                il layout radice: <html lang>, «Salta al contenuto», piede coi link di servizio
+      layout.tsx                il layout radice: <html lang>, «Salta al contenuto», piede coi link di servizio,
+                                metadati comuni, JSON-LD `Organization`, `<Analytics />`
+      opengraph-image.png       l'immagine di condivisione del sito (qui e non in app/: vedi SEO)
       query.ts · load.ts · content.ts   la query Layout, dal CMS o da content/site.json
       site-header.tsx           la testata: dati del layout, menu e traduzioni del nodo
       [[...uri]]/               page.tsx, con query.ts · load.ts · content.ts: la query Pagina di ogni indirizzo,
@@ -51,7 +58,7 @@ src/
                                 termini, coi filtri); props.ts dai tipi delle query alle props dei componenti, passi
                                 del breadcrumb compresi
   components/                   header, nav-links, languages, breadcrumb, footer, hero, rich-text, item-grid,
-                                item-list (client: «Mostra altri»), term-links
+                                item-list (client: «Mostra altri»), term-links, json-ld
     form/                       site-form (sul server: campi e testi del modulo), form-fields (il form nel browser)
   lib/
     env.ts                      gli schemi dell'ambiente, usesCms(), cmsEnv(), mailEnv(), validateEnv()
@@ -63,11 +70,14 @@ src/
     form-action.ts              sendForm, la server action di ogni modulo
     content.ts                  senza CMS: i file, l'indice per indirizzo, i pezzi comuni degli schemi e i calcoli
                                 (pagine di archivi e termini, antenati, termini dei filtri)
+    metadata.ts                 pageMetadata(): dalle props della pagina al Metadata di Next (D9)
 test/
   unit/                         messaggi, query e scelta della fonte, ambiente, webhook, content/ e i suoi calcoli,
-                                config/, moduli
-  acceptance/cms.test.ts        contro il CMS vero: Layout, lingue, Uris, parità di ogni indirizzo, menu, SubmitForm
-  e2e/                          nel browser, sulla build senza CMS: navigazione, 404, moduli, axe-core; smtp.mts
+                                config/ (moduli e redirect), moduli
+  acceptance/cms.test.ts        contro il CMS vero: Layout, lingue, Uris, parità di ogni indirizzo, menu e
+                                destinazioni dei redirect, SubmitForm
+  e2e/                          nel browser, sulla build senza CMS: navigazione, 404, moduli, axe-core, SEO, redirect
+                                e header; smtp.mts
 playwright.config.ts            i tre browser, la build sulla porta 3100 e l'SMTP finto sulla 2525
 ```
 
@@ -121,6 +131,11 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
 - **Un componente client**: `src/components/item-list.tsx`. Props semplici più l'action; dopo l'aggiornamento
   (`flushSync`) sposta il focus sul primo elemento nuovo e annuncia il risultato in un `role="status"` che c'è da
   subito; ciò che senza JavaScript non funziona sparisce con `noscript:hidden`.
+- **I metadati di una pagina**: `generateMetadata` di `[[...uri]]/page.tsx`. `metadataProps()` di
+  `src/templates/props.ts` porta il nodo nelle props di `pageMetadata()` (`src/lib/metadata.ts`), che non conosce le
+  query; senza nodo, `notFound()` anche lì, così vale il titolo della 404.
+- **Dati strutturati**: `<JsonLd data={{ "@type": … }} />` (`src/components/json-ld.tsx`), accanto a ciò che descrive:
+  `Organization` nel layout, `BreadcrumbList` nel breadcrumb, `Article` nel template dell'articolo.
 - **Un template**: `src/templates/article.tsx`. Riceve il suo ramo già letto e non fa richieste (i dati del layout, come
   l'anagrafica in Contatti, glieli passa la rotta); i testi fissi da `getTranslations()`; i tipi delle query diventano
   props con `src/templates/props.ts`.
@@ -144,6 +159,53 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
   fuori cache, un cookie o un header fermano `next dev` e la build. `generateStaticParams` del layout dà le lingue,
   quello del catch-all gli indirizzi di `loadUris()` nella lingua, home compresa (`{ uri: [] }`); un indirizzo che non
   c'è si genera alla prima visita e resta.
+
+## SEO
+
+Come Yoast (D9), dal nodo della pagina e da `generalSettings`, in `generateMetadata` della rotta e del layout.
+
+- **Il layout** dà a ogni pagina il `metadataBase` (l'indirizzo del sito di `generalSettings.url`), il titolo
+  predefinito (il nome del sito) col modello degli altri (`site.titleTemplate`, «%s · Demo») e la descrizione del sito
+  (`site.description`).
+- **La pagina** (`pageMetadata()`): il titolo della sezione `seo` è già intero, come in Yoast, e passa com'è
+  (`absolute`); senza, il titolo del contenuto col modello. La descrizione è `seo.metaDesc`, per l'articolo poi il
+  sommario, e senza resta quella del layout: per questo la chiave manca invece di valere `null`, che la toglierebbe.
+  Il canonico è l'`uri`; gli hreflang sono la pagina e le sue traduzioni pubblicate, con `x-default` sulla versione
+  nella lingua predefinita o, se non c'è, sulla pagina stessa. Un archivio non ha traduzioni, quindi solo sé.
+- **Senza indirizzo del sito**, come «Demo» nel CMS e in `content/site.json`, canonici, hreflang, sitemap e JSON-LD
+  restano percorsi, e `robots.txt` non indica la sitemap; l'immagine di condivisione prende l'indirizzo che Next ricava
+  da Vercel (`VERCEL_PROJECT_PRODUCTION_URL`), o `localhost`, e la build lo segnala. Con l'indirizzo sono interi.
+- **L'immagine di condivisione** del sito è `src/app/[locale]/opengraph-image.png`, servita da Next su
+  `/-/opengraph-image.png`. In `src/app/` il file si risolverebbe nel segmento radice, che non ha layout né
+  `metadataBase`, e l'indirizzo resterebbe `localhost` anche con l'indirizzo del sito. Un articolo condivide la sua
+  immagine in evidenza: il suo `openGraph` prende il posto di quello del layout (Next unisce i metadati per chiave, non
+  in profondità), e titolo e descrizione Next li copia dai metadati della pagina; le altre pagine non scrivono
+  `openGraph`, per non perdere l'immagine del sito.
+- **La 404** ha il titolo «Questa pagina non c'è · Demo» da `generateMetadata` di `not-found.tsx`, che vale solo se
+  anche `generateMetadata` della pagina chiama `notFound()`; lo stato 404 e `noindex` li dà Next.
+- **JSON-LD**: `Organization` (nome, ragione sociale, indirizzo del sito, email, telefono, partita IVA, la sede del
+  piede e i social come `sameAs`), `BreadcrumbList` e `Article` (titolo, data, immagine in evidenza). Un valore `null`
+  resta fuori.
+- **`sitemap.ts` e `robots.ts`** sono statici e hanno i tag delle loro query (`posts`, `taxonomies`, `project`,
+  `details`), quindi il webhook li aggiorna come le pagine. La sitemap dà gli indirizzi di `loadUris()`: col CMS quelli
+  di Q12, senza gli archivi; senza CMS ogni file di `content/`.
+- **`<Analytics />`** di `@vercel/analytics/next` nel layout: lo script c'è solo sulle deployment di Vercel, e in
+  locale la sua richiesta risponde 404.
+
+## Redirect e header
+
+- `config/redirects.json` è il formato di `redirects()` di Next (`source`, `destination`, `permanent`: 308 o 307), col
+  suo schema in `src/lib/config.ts`: partenze che iniziano con una sola barra e finiscono con la barra, uniche anche
+  nelle maiuscole (Next le confronta senza); destinazioni interne o `https://`, mai `//host`; al più 1024; e nessun giro
+  seguendo le destinazioni che sono partenze. I giri si cercano fra indirizzi scritti uguali, senza espandere i
+  parametri (`ponytail:`). `content.test.ts` e il test col CMS vogliono un nodo per ogni destinazione interna senza
+  parametri.
+- `next.config.ts` importa i redirect già validati da `src/lib/config.ts` (Next carica la configurazione col suo hook
+  CommonJS, che legge TypeScript e JSON), quindi un file sbagliato ferma `check` e la build.
+- I redirect vengono prima del proxy, e Next confronta la partenza per intero: `/vecchia/` risponde subito, `/vecchia`
+  prende prima la barra dal proxy. Per questo le partenze finiscono con la barra.
+- Gli header di D5 valgono per ogni risposta (`/:path*`): `X-Content-Type-Options: nosniff` e
+  `Content-Security-Policy: frame-ancestors 'none'`; `poweredByHeader: false` toglie `X-Powered-By`.
 
 ## Moduli
 
@@ -257,13 +319,17 @@ produzione, o con `SMTP_URL`, servono `SMTP_URL` (`smtp://` o `smtps://`) e `MAI
 prepara: risponde 500 a tutto e scrive nei log le variabili che mancano. `validateEnv()` non gira nella build, che
 quindi non vuole l'SMTP; `npm start` in locale sì.
 
+Su Vercel le funzioni hanno i file di `content/`: Next li traccia da sé dalle letture di `src/lib/content.ts` (lo dicono
+i `.nft.json` della build), senza `outputFileTracingIncludes`.
+
 `npm run check` è lint senza avvisi, `next typegen` con `tsc` e Vitest. Vitest legge il `.env` come Next, così il
 test col CMS gira quando `HELLOCMS_URL` e `HELLOCMS_KEY` ci sono, e si salta senza. `npm run test:e2e` è Playwright
 (`playwright.config.ts`): fa la build senza CMS (`HELLOCMS_URL` vuota vince sul `.env`) e la avvia sulla 3100, con
 l'SMTP finto di `test/e2e/smtp.mts` sulla 2525, che rifiuta gli indirizzi di `rifiuta.example`; prova i tre browser.
 I test cercano gli elementi per ruolo ed etichetta; in WebKit su macOS Tab salta i link, come Safari, e si usa
 Option+Tab. La CI (`.github/workflows/ci.yml`) fa `check`, poi installa i browser e fa `test:e2e`, che contiene la
-build senza CMS.
+build senza CMS. Passa ai passi `HELLOCMS_URL` dalle variabili del repository, `HELLOCMS_KEY` e
+`HELLOCMS_WEBHOOK_SECRET` dai segreti: nel modello sono vuote, un sito col CMS le imposta.
 
 ## Deviazioni dalle impostazioni predefinite
 
@@ -279,6 +345,8 @@ build senza CMS.
 | `server-only` vuoto nei test                 | fuori dai React Server Components lancerebbe; Next fa lo stesso con `react-server`         |
 | `smtp-server` fra i pacchetti di sviluppo    | il test nel browser prova le email dei moduli, partite e rifiutate, sulla build di produzione |
 | `color-scheme: light dark` in `globals.css`  | senza, in scuro i controlli nativi dei moduli restano chiari                               |
+| `opengraph-image.png` in `[locale]/`         | in `app/` non avrebbe il `metadataBase` del layout, e il suo indirizzo resterebbe `localhost` |
+| `headers()` e `poweredByHeader: false`       | gli header di D5: `nosniff`, `frame-ancestors 'none'`, niente `X-Powered-By`              |
 
 ## Deviazioni dalle WCAG e da `AGENTS.md`
 

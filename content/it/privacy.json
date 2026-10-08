@@ -3,7 +3,8 @@
   "title": "Privacy",
   "template": "Pagina",
   "seo": {
-    "title": "Privacy · Demo"
+    "title": "Privacy · Demo",
+    "metaDesc": "Come Demo tratta i dati dei moduli del sito"
   },
   "translations": [
     "/en/privacy/"

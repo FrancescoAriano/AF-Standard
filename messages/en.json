@@ -1,5 +1,6 @@
 {
   "site": {
+    "titleTemplate": "%s · {name}",
     "description": "Demo provides consulting, design and support to businesses",
     "skipToContent": "Skip to content",
     "menu": "Main menu",

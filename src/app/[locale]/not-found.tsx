@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { homePath } from "@/i18n/routing";
 
 import { SiteHeader } from "./site-header";
+
+/** Il titolo dice cosa è successo (WCAG 2.4.2), e il modello del layout ci aggiunge il nome del sito */
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("site"))("notFound") };
+}
 
 /** Un indirizzo senza nodo: la testata, con le altre lingue verso la loro home, e il ritorno alla home */
 export default async function NotFound() {

@@ -3,7 +3,8 @@
   "title": "Il nuovo sito",
   "date": "2025-10-03T11:00:00+02:00",
   "seo": {
-    "title": "Il nuovo sito · Demo"
+    "title": "Il nuovo sito · Demo",
+    "metaDesc": "Più semplice da leggere, in italiano e in inglese"
   },
   "translations": [
     "/en/blog/new-website/"

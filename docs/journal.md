@@ -17,6 +17,24 @@ Modello:
 
 ---
 
+## 2026-10-08 · S5 — SEO, redirect e produzione
+
+- **Fatto**: `pageMetadata()` (titolo e descrizione SEO, canonico, hreflang con `x-default`), `metadataBase` e modello
+  del titolo nel layout; `metaDesc` e `sommario` in `Pagina` e nei file; sitemap e robots coi tag delle query; JSON-LD
+  `Organization` e `Article`; icone e immagine di condivisione; `<Analytics />`; `config/redirects.json` col suo schema;
+  header di D5; README col deploy e la lista del sito nuovo. Provato: build col CMS e senza, anche con un indirizzo del
+  sito; 166 test unitari e col CMS, 111 nel browser nei tre browser.
+- **Deviazioni dal piano**: l'immagine di condivisione in `src/app/[locale]/`; `site.titleTemplate`; il titolo della
+  404; le partenze dei redirect con la barra; `JsonLd`; le variabili del CMS nella CI.
+- **Pattern nuovi**: metadati di una pagina → `generateMetadata` di `[[...uri]]/page.tsx`; JSON-LD →
+  `src/components/json-ld.tsx`.
+- **Debiti**: `ponytail:` sui giri dei redirect fra indirizzi scritti uguali. `Article` senza autore né data di
+  modifica, `Organization` senza logo. Il percorso col CMS della lista del README non è provato, e il test col CMS si
+  salta senza chiave anche in un sito senza `content/` (il §4 vuole un errore). Next segna `◐` anche le pagine
+  statiche per intero (`"response": "complete"` nel manifest).
+- **Per la prossima sessione**: sulla 3000 gira il `next dev` di `../HelloCMS`, sulla 3200 un server di prova rimasto da
+  una sessione vecchia; la build del sito si prova sulla 3300.
+
 ## 2026-10-08 · S4 — Moduli e test nel browser
 
 - **Fatto**: `config/forms.json` («contatti», «preventivo») col suo schema in `src/lib/config.ts`; testi in `form` e

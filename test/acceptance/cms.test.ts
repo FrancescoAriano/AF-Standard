@@ -11,6 +11,7 @@ import type { PaginaQuery } from "@/app/[locale]/[[...uri]]/query";
 import { loadLayout } from "@/app/[locale]/load";
 import { loadUris } from "@/app/load";
 import { routing } from "@/i18n/routing";
+import { redirects } from "@/lib/config";
 import { contentUris } from "@/lib/content";
 import { hellocms, hellocmsMutation } from "@/lib/hellocms";
 import { SUBMIT_FORM } from "@/lib/query";
@@ -110,6 +111,14 @@ describe.skipIf(!process.env.HELLOCMS_URL || !process.env.HELLOCMS_KEY)("HelloCM
       Object.values(links).map(({ href }) => href),
     );
     for (const href of paths.filter((path) => path.startsWith("/"))) {
+      expect((await loadPagina(href)).nodeByUri, href).not.toBeNull();
+    }
+  });
+
+  it("ha ogni destinazione interna dei redirect", async () => {
+    // Una destinazione coi parametri, come `/blog/:slug/`, non è un indirizzo solo
+    const destinations = redirects.map(({ destination }) => destination);
+    for (const href of destinations.filter((href) => href.startsWith("/") && !href.includes(":"))) {
       expect((await loadPagina(href)).nodeByUri, href).not.toBeNull();
     }
   });

@@ -3,7 +3,8 @@
   "title": "Una nuova sede a Milano",
   "date": "2025-10-15T11:00:00+02:00",
   "seo": {
-    "title": "Una nuova sede a Milano · Demo"
+    "title": "Una nuova sede a Milano · Demo",
+    "metaDesc": "Da ottobre lavoriamo in uno spazio più grande, vicino alla stazione"
   },
   "translations": [
     "/en/blog/new-office/"

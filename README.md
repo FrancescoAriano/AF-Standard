@@ -47,3 +47,59 @@ Per provare il webhook in locale:
 curl -X POST http://localhost:3000/api/revalidate \
   -H "authorization: Bearer $HELLOCMS_WEBHOOK_SECRET" -d '{"tags":["details"]}'
 ```
+
+## Deploy su Vercel
+
+1. In Vercel, Add New → Project, e importa il repository: Next si riconosce da sé, e le impostazioni restano quelle
+   proposte.
+2. In Settings → Environment Variables, per Production e Preview, le variabili di `.env.example`: col CMS tutte, senza
+   CMS solo `SMTP_URL` e `MAIL_FROM`. Se ne manca una il server non parte, e nei log dice quale.
+3. Deploy. La build legge il CMS, o `content/`, e genera ogni pagina; un contenuto nuovo si genera alla prima visita.
+   Il CMS deve rispondere anche dopo la build: pagine nuove, webhook e «Mostra altri» passano da lui.
+4. In Analytics, Enable: Vercel Web Analytics conta le visite senza cookie, quindi il sito non vuole un banner. Col CMS
+   le stesse visite arrivano nella dashboard del progetto, con un token di Vercel che legge il progetto del sito, il
+   suo Project ID e, se è di un team, il Team ID, in Impostazioni → Avanzate.
+5. In Settings → Domains il dominio del cliente. Poi l'indirizzo intero (`https://www.cliente.it`) va nel CMS in
+   Impostazioni → Generali, o senza CMS in `url` di `content/site.json`: rende interi canonici, hreflang, JSON-LD,
+   immagine di condivisione e sitemap, e porta la sitemap in `robots.txt`. Col CMS è anche l'indirizzo del webhook:
+   senza, il CMS non avvisa il sito. «Aggiorna il sito», nella card del webhook, prova indirizzo e segreto.
+6. Contro lo spam dei moduli, in Firewall → Configure → New Rule: **If** Request Method `equals` `POST` e Request
+   Path `does not equal` `/api/revalidate`; **Then** Rate Limit, Fixed Window di 60 secondi, chiave IP, 20 richieste. Le
+   POST del sito sono i moduli e «Mostra altri», e il webhook del CMS resta fuori. Conviene partire con l'azione Log
+   per qualche giorno.
+
+Le deployment di anteprima di Vercel rispondono con `X-Robots-Tag: noindex`: i motori di ricerca vedono solo la
+produzione.
+
+## Un sito nuovo dal modello
+
+1. **Copia**: su GitHub, Use this template su `hellostandard` (in Settings è un Template repository), e clona il
+   repository nuovo.
+2. **Lingue**: lingue e predefinita in `src/i18n/routing.ts`, e un file per lingua in `messages/`, con le stesse
+   chiavi; i tipi delle chiavi vengono dal file della predefinita, che `src/global.ts` importa. Col CMS sono le lingue
+   del progetto, e il test col CMS lo controlla. Con una lingua sola il selettore non c'è.
+3. **Testi**: in `messages/` la descrizione del sito (`site.description`) e il modello del titolo
+   (`site.titleTemplate`), il menu (`navigation`), il piede, i moduli (`form`, `forms`) e l'indirizzo di «Tutti» dei
+   filtri (`archive.filters`).
+4. **Contenuti**, col CMS: un progetto in HelloCMS coi template che la query `Pagina` chiede, o la query
+   (`src/app/[locale]/[[...uri]]/query.ts`) e i template (`src/templates/`) cambiati su quelli del cliente; la chiave
+   dell'API e il segreto del webhook nel `.env`; via `content/`.
+5. **Contenuti**, senza CMS: `content/site.json` (nome, `url` e anagrafica) e un file per indirizzo in
+   `content/{lingua}/`, con lo schema del `content.ts` della sua query; nel `.env` `HELLOCMS_URL` vuota. Una landing
+   in una lingua sola sono `site.json`, `content/en/index.json` e `messages/en.json`.
+6. **Moduli e redirect**: `config/forms.json`, coi testi in `forms.{slug}`, e col CMS ogni modulo anche in Moduli →
+   Gestione, con lo stesso slug; in `config/redirects.json` gli indirizzi del sito vecchio.
+7. **Marchio e aspetto**: `src/app/icon.png` (512 px), `src/app/apple-icon.png` (180 px) e
+   `src/app/[locale]/opengraph-image.png` (1200 × 630); token e carattere in `src/app/globals.css`; in
+   `next.config.ts` via la riga di `picsum.photos`.
+8. **Un post type in più**: un ramo `... on Tipo` nella query `Pagina`, col suo tipo; senza CMS lo schema dei suoi file
+   nel `content.ts` accanto; un template in `src/templates/`, col suo `case` in `render()` di `page.tsx` e in
+   `metadataProps()` di `src/templates/props.ts`. Il compilatore segna i posti che mancano.
+9. **Test**: quelli che parlano di «Demo» si riscrivono sul sito: i casi su `content/` e sul breadcrumb in
+   `test/unit/content.test.ts`, e `test/e2e/`. Col CMS, insieme a `content/` vanno via i casi che la leggono e la
+   parità di `test/acceptance/cms.test.ts`; in `playwright.config.ts` via la `HELLOCMS_URL` vuota, così il test nel
+   browser gira sul CMS; nella CI `HELLOCMS_URL` fra le variabili, `HELLOCMS_KEY` e `HELLOCMS_WEBHOOK_SECRET` fra i
+   segreti del repository. `npm run check` e `npm run test:e2e` dicono cosa manca.
+10. **Deploy**, come sopra, e la **prova**: un messaggio di ogni modulo arriva per email e, col CMS, in Moduli →
+    Messaggi; col CMS un contenuto salvato cambia la pagina; `/sitemap.xml` elenca i contenuti con l'indirizzo intero,
+    e `/robots.txt` la indica; i redirect rispondono.

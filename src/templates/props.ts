@@ -32,6 +32,32 @@ export function cardsProps(node: ArchiveNode | TermNode) {
   return { items: nodes.map(cardProps), cursor: pageInfo.hasNextPage ? pageInfo.endCursor : null };
 }
 
+/**
+ * I metadati di un nodo per `pageMetadata()` (D9): l'articolo si descrive col sommario e si condivide con l'immagine in
+ * evidenza; un archivio non ha traduzioni
+ */
+export function metadataProps(uri: string, node: Node) {
+  const base = { uri, seoTitle: null, description: null, translations: [], image: null };
+  const translations = "translations" in node ? node.translations.flatMap(({ uri }) => (uri ? [uri] : [])) : [];
+  switch (node.__typename) {
+    case "Page":
+      return { ...base, title: node.title, seoTitle: node.seo.title, description: node.seo.metaDesc, translations };
+    case "Post":
+      return {
+        ...base,
+        title: node.title,
+        seoTitle: node.seo.title,
+        description: node.seo.metaDesc ?? node.articolo.sommario,
+        translations,
+        image: imageProps(node.featuredImage),
+      };
+    case "ContentType":
+      return { ...base, title: node.label };
+    default:
+      return { ...base, title: node.name, translations };
+  }
+}
+
 /** Il nome di un nodo nel breadcrumb: il titolo, o il nome di archivi e termini; il padre senza nome è la home */
 function nameOf(node: Node | ParentNode): string | null {
   if (node.__typename === "ContentType") return node.label;

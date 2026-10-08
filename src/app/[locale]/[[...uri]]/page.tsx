@@ -5,12 +5,13 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { loadUris } from "@/app/load";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { homePath, localeOf, uriOf } from "@/i18n/routing";
+import { pageMetadata } from "@/lib/metadata";
 import { ArchiveTemplate } from "@/templates/archive";
 import { ArticleTemplate } from "@/templates/article";
 import { ContactTemplate } from "@/templates/contact";
 import { HomeTemplate } from "@/templates/home";
 import { PageTemplate } from "@/templates/page";
-import { trailProps } from "@/templates/props";
+import { metadataProps, trailProps } from "@/templates/props";
 
 import { loadLayout } from "../load";
 import { SiteHeader } from "../site-header";
@@ -38,19 +39,10 @@ async function loadNode(params: PageProps<"/[locale]/[[...uri]]">["params"]) {
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/[[...uri]]">): Promise<Metadata> {
-  const { nodeByUri: node } = await loadNode(params);
-  switch (node?.__typename) {
-    case "Page":
-    case "Post":
-      return { title: node.seo.title ?? node.title };
-    case "ContentType":
-      return { title: node.label };
-    case "Category":
-    case "Tag":
-      return { title: node.name };
-    default:
-      return {};
-  }
+  const { uri, nodeByUri: node } = await loadNode(params);
+  // Da qui, e non solo dalla pagina: così Next usa i metadati di `not-found.tsx`
+  if (!node) notFound();
+  return pageMetadata(metadataProps(uri, node));
 }
 
 /** Il template dal tipo del nodo e, per le pagine, dal loro template (D6) */

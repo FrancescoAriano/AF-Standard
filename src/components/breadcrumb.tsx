@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { JsonLd } from "./json-ld";
+
 type Props = {
   /** Il nome della navigazione per i lettori di schermo */
   label: string;
@@ -11,17 +13,6 @@ type Props = {
 
 /** Dove sta la pagina: i passi dalla home, e gli stessi in `BreadcrumbList` per i motori di ricerca (D14) */
 export function Breadcrumb({ label, items, url }: Props) {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: items.map(({ name, href }, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name,
-      item: url ? new URL(href, url).href : href,
-    })),
-  };
-
   return (
     <>
       <nav aria-label={label} className="mx-auto w-full max-w-5xl px-6 pt-8 text-sm">
@@ -38,10 +29,16 @@ export function Breadcrumb({ label, items, url }: Props) {
           ))}
         </ol>
       </nav>
-      {/* Il minore diventa il suo codice Unicode: un nome non può chiudere lo script (guida JSON-LD di Next) */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replaceAll("<", "\\u003c") }}
+      <JsonLd
+        data={{
+          "@type": "BreadcrumbList",
+          itemListElement: items.map(({ name, href }, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name,
+            item: url ? new URL(href, url).href : href,
+          })),
+        }}
       />
     </>
   );

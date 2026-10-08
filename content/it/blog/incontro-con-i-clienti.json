@@ -3,7 +3,8 @@
   "title": "Un incontro con i clienti",
   "date": "2025-10-06T11:00:00+02:00",
   "seo": {
-    "title": "Un incontro con i clienti · Demo"
+    "title": "Un incontro con i clienti · Demo",
+    "metaDesc": "Una sera per raccontarci com'è andato l'anno"
   },
   "featuredImage": {
     "src": "https://picsum.photos/seed/demo-citta/1600/900",

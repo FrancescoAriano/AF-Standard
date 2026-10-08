@@ -3,7 +3,8 @@
   "title": "Contatti",
   "template": "Contatti",
   "seo": {
-    "title": "Contatti · Demo"
+    "title": "Contatti · Demo",
+    "metaDesc": "Scriveteci o chiedete un preventivo"
   },
   "translations": [
     "/en/contact/"
