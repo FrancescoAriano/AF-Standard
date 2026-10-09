@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { ready, uncovered, veil, watchVeil, withoutJavaScript } from "./helpers";
+import { ready, settled, uncovered, veil, watchVeil, withoutJavaScript } from "./helpers";
 
 // Il movimento (D11, D12): il velo fra le pagine, il cursore, le entrate, la galleria; fermo con «riduci movimento» e
 // leggibile senza JavaScript
@@ -181,7 +181,7 @@ test.describe("la galleria", () => {
     const shown = (index: number) => expect.poll(() => left(index), { message: `immagine ${index + 1}` }).toBe(start);
     // La galleria sullo schermo, a entrata finita: mentre sale, il bottone si sposta fra la pressione e il rilascio
     await images[0].scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
+    await settled(page);
 
     await page.getByRole("button", { name: "Immagine successiva" }).click();
     await shown(1);

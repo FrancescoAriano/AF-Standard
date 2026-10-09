@@ -74,6 +74,21 @@ const pageFile = z.strictObject({
     }),
   ),
   visione: optional(z.strictObject({ titolo: text, testo: text, immagine: optional(image) })),
+  parole: optional(
+    z.strictObject({ righe: optional(z.array(z.strictObject({ testo: z.string().min(1), immagine: optional(image) }))) }),
+  ),
+  lavori: optional(
+    z.strictObject({
+      titolo: text,
+      elenco: optional(z.array(z.strictObject({ titolo: z.string().min(1), testo: text, immagine: optional(image) }))),
+    }),
+  ),
+  galleria: optional(z.strictObject({ immagini: gallery })),
+  marchio: optional(z.strictObject({ parola: text, immagine: optional(image) })),
+  clienti: optional(z.strictObject({ righe: optional(z.array(z.strictObject({ testo: z.string().min(1) }))) })),
+  /** Gli articoli come indirizzi, nell'ordine scelto */
+  dalBlog: optional(z.strictObject({ titolo: text, articoli: optional(z.array(z.string())) })),
+  invito: optional(z.strictObject({ titolo: text, nascosto: text, cta: optional(link), secondaria: optional(link) })),
 });
 
 const postFile = z.strictObject({
@@ -165,6 +180,18 @@ function node(uri: string, after: string | null): PaginaQuery["nodeByUri"] {
         servizi: file.servizi,
         metodo: file.metodo,
         visione: file.visione,
+        parole: file.parole,
+        lavori: file.lavori,
+        galleria: file.galleria,
+        marchio: file.marchio,
+        clienti: file.clienti,
+        dalBlog: file.dalBlog && {
+          titolo: file.dalBlog.titolo,
+          articoli: file.dalBlog.articoli && {
+            nodes: cards(file.dalBlog.articoli).map(({ uri, title, featuredImage }) => ({ uri, title, featuredImage })),
+          },
+        },
+        invito: file.invito,
       };
     case "Post":
       return {

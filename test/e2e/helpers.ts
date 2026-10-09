@@ -51,6 +51,19 @@ export async function uncovered(page: Page) {
   await expect(page.locator("[data-curtain]").filter({ visible: true })).toHaveCount(0);
 }
 
+/**
+ * Le entrate e i passaggi sono finiti: un elemento che sale si sposta fra la pressione e il rilascio di un clic. Le
+ * animazioni legate allo scroll (Motion porta su una `ScrollTimeline` l'opacità che dipende dallo scroll) sono sempre
+ * «running», e non contano
+ */
+export async function settled(page: Page) {
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((animation) => animation.playState !== "running" || animation.timeline !== document.timeline),
+  );
+}
+
 /** Il tasto che porta al link dopo: in WebKit su macOS, come in Safari, Tab salta i link e serve Option+Tab */
 export function tab(browserName: string) {
   return browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";

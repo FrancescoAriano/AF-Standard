@@ -67,13 +67,15 @@ src/
                                 termini, coi filtri); props.ts dai tipi delle query alle props dei componenti: passi
                                 del breadcrumb, immagini delle gallerie, sede e social dell'anagrafica, popup e marquee
     home/                       le sezioni della Home, una per file, dall'alto: hero, collage, manifesto, numbers,
-                                services, method, vision (le altre in S9)
+                                services, method, vision, words, work, gallery, brand, clients, blog, invite
   components/                   header, nav-links, languages, breadcrumb, footer, hero, rich-text, item-grid,
                                 item-list (client: «Mostra altri»), term-links, json-ld; il movimento (D11, D12):
-                                page-transition (il velo), cursor, fill-button, split-text, reveal, mask-lines,
-                                fade-image, gallery, mobile-menu; popup e marquee (D13)
+                                page-transition (il velo), cursor, fill-button, dot-button, swap-button, split-text,
+                                reveal, mask-lines, fade-image, gallery, mobile-menu; popup e marquee (D13)
     effects/                    gli effetti di Olivier Larose (D15), uno per file: zoom-parallax, scroll-text,
-                                count-up, hover-gallery, stacked-cards, scroll-path, perspective-sections
+                                count-up, hover-gallery, stacked-cards, scroll-path, perspective-sections,
+                                text-parallax, horizontal-scroll, parallax-columns, text-clip, scroll-velocity,
+                                expand-gallery, mask-cursor
     form/                       site-form (sul server: campi e testi del modulo), form-fields (il form nel browser)
   lib/
     env.ts                      gli schemi dell'ambiente, usesCms(), cmsEnv(), mailEnv(), validateEnv()
@@ -165,7 +167,9 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
 - **Una scena di scroll**: `src/components/effects/perspective-sections.tsx`. `useScroll` di Motion sul contenitore
   della scena, i valori con `useTransform` negli stili di `motion.div`; il server rende il primo valore, quindi lo
   stato fermo è `motion-reduce:transform-none!` e `noscript:transform-none!`. Ciò che si ferma (`sticky`) resta in
-  pagina anche fermo, perché è lo scroll.
+  pagina anche fermo, perché è lo scroll. Una riga più larga dello schermo, tagliata con `overflow: clip`, vuole
+  `min-w-0` in una griglia o in un flex: `clip` non fa di lei un contenitore di scorrimento, e la sua larghezza minima
+  resterebbe quella del contenuto (`text-parallax.tsx`, `scroll-velocity.tsx`).
 - **Una sezione della Home**: `src/templates/home/numbers.tsx`. Riceve il suo gruppo della query, non c'è se è vuoto,
   e porta i dati nelle props semplici dell'effetto; `src/templates/home.tsx` mette le sezioni in fila.
 - **Una libreria che tocca il DOM**: `src/components/gallery.tsx`. Il server rende il markup che la libreria si
@@ -358,7 +362,8 @@ testo di ogni email) e `form`, comuni (facoltativo, scegli, invio in corso e fal
 `ease-out-quint`; il tema scuro segue il sistema. Il carattere è Geist, applicato col token `font-sans`. Il testo sta in
 `max-w-5xl` con `px-6`, i titoli delle pagine sono `text-4xl`, quelli delle sezioni `text-2xl`, le etichette
 `text-sm uppercase tracking-widest`; la pagina aperta nel menu è in `text-accent`. Ogni bottone, e ogni link che ne ha
-l'aspetto, è `FillButton`: una pillola col bordo, `text-sm uppercase tracking-widest`, con misure e spazi di chi lo usa.
+l'aspetto, è `FillButton`: una pillola col bordo, `text-sm uppercase tracking-widest`, con misure e spazi di chi lo usa;
+`DotButton` e `SwapButton`, con lo stesso aspetto e un gesto loro, stanno solo nell'invito della Home (D12).
 I link fuori da un testo hanno la riga di D10 (l'utilità `link` di `globals.css`, uno sfondo che segue anche gli a capo):
 menu, lingue, breadcrumb, termini, piede, recapiti, titoli delle schede; quelli dentro `RichText` restano sottolineati.
 
@@ -463,7 +468,32 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     del 5% per ogni scheda che arriva dopo; la linea è `sticky` per tutta la scena, alta più schermi, e si disegna con
     `pathLength` dall'ingresso della scena alla sua fine. Sulle schede d'accento `data-cursor-color="page"`;
   - `PerspectiveSections` (visione): il testo su fondo d'accento, `sticky`, si allontana inclinandosi mentre l'immagine
-    sale e si raddrizza; inclinate e rimpicciolite, le due scene restano dentro lo schermo.
+    sale e si raddrizza; inclinate e rimpicciolite, le due scene restano dentro lo schermo;
+  - `TextParallax` (parole): ogni riga ripete quattro volte il testo con la sua immagine in una pillola, parte da un
+    punto diverso (`-left-[40%]`…) e scorre di 10vw da una parte o dall'altra; ferma parte dall'inizio, nella colonna;
+  - `HorizontalScroll` (lavori): il server rende una striscia che si scorre a mano (`overflow-x-auto`, col focus), ed è
+    lo stato fermo; nel browser `ResizeObserver` misura quanto la striscia esce dallo schermo, e la scena diventa alta
+    uno schermo più quella distanza, con la striscia `sticky` sotto il marquee. La misura arriva un fotogramma dopo
+    l'idratazione, e il browser sposta lo scroll della stessa misura (scroll anchoring): chi guarda non vede salti, ma
+    per lo scroll è un salto (vedi `ScrollVelocity`). I pannelli non hanno link (`ponytail:`);
+  - `ParallaxColumns` (galleria): quattro colonne, due sotto `sm`, alte quanto la scena, che scendono di 2–3,3 schermi;
+    le immagini sono alte e strette, quindi `sizes` è in `vh`, dall'altezza di un'immagine, perché una foto orizzontale
+    si taglia ai lati. Ferma, le colonne diventano `display: contents` e le immagini una griglia, tutte, anche sotto `sm`;
+  - `TextClip` (marchio): un velo del colore della pagina con la parola in nero, fuso con l'immagine sotto
+    (`mix-blend-screen`, in scuro `multiply` col bianco), così la parola è testo vero; scorrendo cresce di 60 volte
+    dal centro delle maiuscole (`text-box`), e alla fine il velo sparisce. Motion porta l'opacità del velo su una
+    `ScrollTimeline` del browser (lo fa da sé per `opacity`, `clipPath`, `filter` e `transform` legati a `useScroll`):
+    è un'animazione sempre «running», e `settled()` dei test la ignora;
+  - `ScrollVelocity` (clienti): il marquee di `marquee.tsx` che accelera con lo scroll, nel suo verso, e scorrendo in su
+    si inverte. La spinta la calcola dallo scroll di ogni fotogramma, ammorbidita in 0,1 s e al più quindici volte:
+    `useVelocity` di Motion vale 0 se fra due fotogrammi passano più di 30 ms (un telefono lento, la CPU sotto carico),
+    e senza tetto un salto della pagina farebbe schizzare la riga. Ferma, il testo va a capo;
+  - `ExpandGallery` (dal blog): in CSS, la voce sotto il mouse o col focus cresce (`flex-grow` da 1 a 3) e i nomi delle
+    altre spariscono; il nome tiene due righe, così la fila non cambia altezza;
+  - `MaskCursor` (invito): un cerchio d'accento col centro sul punto di `src/lib/pointer.ts` ritaglia (`clip-path`) uno
+    strato col testo nascosto, piccolo intorno ai figli e grande sopra; il riquadro è largo quanto lo schermo e alto
+    quanto il più lungo dei due testi (una copia invisibile del nascosto nella stessa cella), e il testo nascosto lo
+    legge il lettore di schermo. Accanto, `DotButton` e `SwapButton`, in CSS.
 
 ## Ambiente e controlli
 
@@ -481,7 +511,9 @@ test col CMS gira quando `HELLOCMS_URL` e `HELLOCMS_KEY` ci sono, e si salta sen
 (`playwright.config.ts`): fa la build senza CMS (`HELLOCMS_URL` vuota vince sul `.env`) e la avvia sulla 3100, con
 l'SMTP finto di `test/e2e/smtp.mts` sulla 2525, che rifiuta gli indirizzi di `rifiuta.example`; prova i tre browser.
 I test cercano gli elementi per ruolo ed etichetta; in WebKit su macOS Tab salta i link, come Safari, e si usa
-Option+Tab (`tab()` di `test/e2e/helpers.ts`). I popup di `content/` si aprono alla prima visita e coprono la pagina:
+Option+Tab (`tab()` di `test/e2e/helpers.ts`). Prima di un clic su ciò che è appena entrato si aspetta `settled()`,
+che ignora le animazioni legate allo scroll; i casi della Home che scorrono aspettano anche la striscia dei lavori
+misurata, che sposta lo scroll. I popup di `content/` si aprono alla prima visita e coprono la pagina:
 `playwright.config.ts` li dà già chiusi, scrivendo in `localStorage` del contesto le loro chiavi, e solo
 `popup-marquee.spec.ts` parte senza. Firefox non apre un contesto che scrive `localStorage` con JavaScript spento,
 quindi i casi senza JavaScript partono senza memoria (`withoutJavaScript`). axe-core gira con «riduci movimento», sullo stato finale della pagina: senza, misurerebbe un'entrata a
@@ -513,4 +545,5 @@ build senza CMS. Passa ai passi `HELLOCMS_URL` dalle variabili del repository, `
   `noindex` restano.
 - Il marquee non rispetta 2.2.2 (Pausa, stop, nascondi, livello A): scorre senza un bottone di pausa, per scelta
   dell'utente (D13). Si ferma col mouse e col focus, è fermo con «riduci movimento», e i lettori di schermo lo leggono
-  una volta. `ScrollVelocity` (S9) farà lo stesso.
+  una volta. `ScrollVelocity`, nei clienti della Home, fa lo stesso: niente pausa, ferma con «riduci movimento», letta
+  una volta; non ha link, quindi niente focus, e col mouse non rallenta.

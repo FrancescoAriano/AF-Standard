@@ -118,6 +118,103 @@ export const PAGINA = /* GraphQL */ `
             }
           }
         }
+        parole {
+          righe {
+            testo
+            immagine {
+              node {
+                sourceUrl
+                altText
+                mediaDetails {
+                  width
+                  height
+                }
+              }
+            }
+          }
+        }
+        lavori {
+          titolo
+          elenco {
+            titolo
+            testo
+            immagine {
+              node {
+                sourceUrl
+                altText
+                mediaDetails {
+                  width
+                  height
+                }
+              }
+            }
+          }
+        }
+        galleria {
+          immagini {
+            nodes {
+              sourceUrl
+              altText
+              mediaDetails {
+                width
+                height
+              }
+            }
+          }
+        }
+        marchio {
+          parola
+          immagine {
+            node {
+              sourceUrl
+              altText
+              mediaDetails {
+                width
+                height
+              }
+            }
+          }
+        }
+        clienti {
+          righe {
+            testo
+          }
+        }
+        dalBlog {
+          titolo
+          articoli {
+            nodes {
+              uri
+              ... on Post {
+                title
+                featuredImage {
+                  node {
+                    sourceUrl
+                    altText
+                    mediaDetails {
+                      width
+                      height
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        invito {
+          titolo
+          nascosto
+          cta {
+            title
+            url
+            target
+          }
+          secondaria {
+            title
+            url
+            target
+          }
+        }
       }
       ... on Post {
         title
@@ -359,6 +456,17 @@ export type PageNode = {
   } | null;
   metodo: { titolo: string | null; passi: { titolo: string; testo: string | null }[] | null } | null;
   visione: { titolo: string | null; testo: string | null; immagine: Image | null } | null;
+  parole: { righe: { testo: string; immagine: Image | null }[] | null } | null;
+  lavori: {
+    titolo: string | null;
+    elenco: { titolo: string; testo: string | null; immagine: Image | null }[] | null;
+  } | null;
+  galleria: { immagini: { nodes: Image["node"][] } | null } | null;
+  marchio: { parola: string | null; immagine: Image | null } | null;
+  clienti: { righe: { testo: string }[] | null } | null;
+  /** Gli articoli nell'ordine scelto nel CMS, senza quelli che nella lingua non ci sono */
+  dalBlog: { titolo: string | null; articoli: { nodes: Pick<Card, "uri" | "title" | "featuredImage">[] } | null } | null;
+  invito: { titolo: string | null; nascosto: string | null; cta: Link | null; secondaria: Link | null } | null;
 };
 
 export type PostNode = {

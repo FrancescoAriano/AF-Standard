@@ -1,6 +1,6 @@
 # HelloStandard — piano di ricostruzione
 
-Stato: **v1** (2026-10-08): decisioni chiuse con l'utente; completate S1, S2, S3, S4, S5, S6, S7 e S8. Il CMS che il sito legge
+Stato: **v1** (2026-10-09): decisioni chiuse con l'utente; completate S1, S2, S3, S4, S5, S6, S7, S8 e S9. Il CMS che il sito legge
 sta in `../HelloCMS/docs/plan.md` (decisioni) e in `../HelloCMS/docs/frontend.md` (l'API).
 
 ## 0. Come si usa
@@ -565,7 +565,7 @@ errore. La CI del modello fa `check`, la build senza CMS e i test nel browser.
 S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → S10 → S11
 ```
 
-Stato: completate S1, S2, S3, S4, S5, S6, S7 e S8.
+Stato: completate S1, S2, S3, S4, S5, S6, S7, S8 e S9.
 
 ### S1 — Fondamenta
 
@@ -735,6 +735,16 @@ Stato: completate S1, S2, S3, S4, S5, S6, S7 e S8.
   `invito`), come in S8; `TextParallax`, `HorizontalScroll`, `ParallaxColumns`, `TextClip`, `ScrollVelocity`,
   `ExpandGallery`, `MaskCursor`, `DotButton` e `SwapButton`; il ritmo della pagina intera (D10).
 - **Completa quando**: come S8, per ogni sezione nuova; l'utente ha provato la Home intera e ne approva il ritmo.
+- **Completata** (2026-10-09), col ritmo della Home intera approvato dall'utente. Deviazioni: `DotButton` e `SwapButton`
+  stanno in `src/components/`, accanto a `FillButton`, e non fra gli effetti; `TextParallax` ripete il testo quattro
+  volte, perché le parole di «Demo» sono corte; i pannelli di `HorizontalScroll` non hanno link (`ponytail:`), e i test
+  aspettano la striscia misurata, che sposta lo scroll; `ParallaxColumns` ferma è una griglia con tutte le immagini,
+  anche sotto `sm`, e chiede le immagini in `vh`, perché sono alte e strette; Motion porta l'opacità del velo di
+  `TextClip` su una `ScrollTimeline`, sempre «running», e l'attesa dei test (`settled()`) la ignora; `ScrollVelocity`
+  calcola la spinta dallo scroll di ogni fotogramma, fino a quindici volte, perché `useVelocity` di Motion vale 0 sotto
+  i 33 fps; in `ExpandGallery` il nome tiene due righe; il riquadro di `MaskCursor` è largo quanto lo schermo e alto
+  quanto il più lungo dei due testi, e il testo nascosto lo legge il lettore di schermo; `dalBlog` chiede degli articoli
+  solo indirizzo, titolo e immagine.
 
 ### S10 — Gli effetti delle altre pagine
 

@@ -166,5 +166,173 @@
       "width": 1200,
       "height": 1600
     }
+  },
+  "parole": {
+    "righe": [
+      {
+        "testo": "Ascoltare",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-riunione/1600/1067",
+          "alt": "Una riunione con un cliente",
+          "width": 1600,
+          "height": 1067
+        }
+      },
+      {
+        "testo": "Progettare",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-progettazione/1200/900",
+          "alt": "Schizzi su un tavolo",
+          "width": 1200,
+          "height": 900
+        }
+      },
+      {
+        "testo": "Assistere",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-assistenza/1200/900",
+          "alt": "Una telefonata con un cliente",
+          "width": 1200,
+          "height": 900
+        }
+      }
+    ]
+  },
+  "lavori": {
+    "titolo": "Lavori recenti",
+    "elenco": [
+      {
+        "titolo": "Un processo d'ordine nuovo",
+        "testo": "Ordini evasi in metà tempo per un distributore",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-scrivania/1200/1200",
+          "alt": "Una scrivania con appunti e un portatile",
+          "width": 1200,
+          "height": 1200
+        }
+      },
+      {
+        "titolo": "Una rete di assistenza",
+        "testo": "Venti tecnici coordinati da un'agenda sola",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-citta/1600/900",
+          "alt": "La città vista dall'alto",
+          "width": 1600,
+          "height": 900
+        }
+      },
+      {
+        "titolo": "Il portale dei clienti",
+        "testo": "Documenti, scadenze e richieste in un posto solo",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-ufficio/1600/1067",
+          "alt": "L'ufficio di Demo a Milano",
+          "width": 1600,
+          "height": 1067
+        }
+      },
+      {
+        "titolo": "Un piano di formazione",
+        "testo": "Sei mesi di corsi per quaranta persone",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-formazione/1200/900",
+          "alt": "Una lezione in aula",
+          "width": 1200,
+          "height": 900
+        }
+      }
+    ]
+  },
+  "galleria": {
+    "immagini": [
+      {
+        "src": "https://picsum.photos/seed/demo-ufficio/1600/1067",
+        "alt": "L'ufficio di Demo a Milano",
+        "width": 1600,
+        "height": 1067
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-gruppo/1600/900",
+        "alt": "Il gruppo al lavoro",
+        "width": 1600,
+        "height": 900
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-dettaglio/1200/1600",
+        "alt": "Il dettaglio di un disegno",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-evento/1600/1067",
+        "alt": "Il pubblico di un incontro",
+        "width": 1600,
+        "height": 1067
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-laboratorio/1600/1067",
+        "alt": "Un workshop in aula",
+        "width": 1600,
+        "height": 1067
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-sede/1600/1067",
+        "alt": "L'ingresso della sede",
+        "width": 1600,
+        "height": 1067
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-materiali/1200/1200",
+        "alt": "Campioni di materiali",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-luce/1200/1600",
+        "alt": "Luce su una parete",
+        "width": 1200,
+        "height": 1600
+      }
+    ]
+  },
+  "marchio": {
+    "parola": "Demo",
+    "immagine": {
+      "src": "https://picsum.photos/seed/demo-paesaggio/1600/900",
+      "alt": "Un paesaggio all'alba",
+      "width": 1600,
+      "height": 900
+    }
+  },
+  "clienti": {
+    "righe": [
+      {
+        "testo": "Alfa · Beta · Gamma · Delta · Epsilon"
+      },
+      {
+        "testo": "Zeta · Eta · Theta · Iota · Kappa"
+      }
+    ]
+  },
+  "dalBlog": {
+    "titolo": "Dal blog",
+    "articoli": [
+      "/blog/open-day/",
+      "/blog/nuova-sede/",
+      "/blog/dieci-anni/",
+      "/blog/come-lavoriamo/"
+    ]
+  },
+  "invito": {
+    "titolo": "Lavoriamo insieme?",
+    "nascosto": "Rispondiamo entro un giorno",
+    "cta": {
+      "title": "Scrivici",
+      "url": "/contatti/"
+    },
+    "secondaria": {
+      "title": "Leggi il blog",
+      "url": "/blog/"
+    }
   }
 }

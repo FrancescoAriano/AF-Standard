@@ -166,5 +166,173 @@
       "width": 1200,
       "height": 1600
     }
+  },
+  "parole": {
+    "righe": [
+      {
+        "testo": "Listen",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-riunione/1600/1067",
+          "alt": "A meeting with a client",
+          "width": 1600,
+          "height": 1067
+        }
+      },
+      {
+        "testo": "Design",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-progettazione/1200/900",
+          "alt": "Sketches on a table",
+          "width": 1200,
+          "height": 900
+        }
+      },
+      {
+        "testo": "Support",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-assistenza/1200/900",
+          "alt": "A call with a client",
+          "width": 1200,
+          "height": 900
+        }
+      }
+    ]
+  },
+  "lavori": {
+    "titolo": "Recent work",
+    "elenco": [
+      {
+        "titolo": "A new ordering process",
+        "testo": "Orders shipped in half the time for a distributor",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-scrivania/1200/1200",
+          "alt": "A desk with notes and a laptop",
+          "width": 1200,
+          "height": 1200
+        }
+      },
+      {
+        "titolo": "A support network",
+        "testo": "Twenty technicians coordinated by a single schedule",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-citta/1600/900",
+          "alt": "The city from above",
+          "width": 1600,
+          "height": 900
+        }
+      },
+      {
+        "titolo": "The client portal",
+        "testo": "Documents, deadlines and requests in one place",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-ufficio/1600/1067",
+          "alt": "Demo's office in Milan",
+          "width": 1600,
+          "height": 1067
+        }
+      },
+      {
+        "titolo": "A training plan",
+        "testo": "Six months of courses for forty people",
+        "immagine": {
+          "src": "https://picsum.photos/seed/demo-formazione/1200/900",
+          "alt": "A class in the classroom",
+          "width": 1200,
+          "height": 900
+        }
+      }
+    ]
+  },
+  "galleria": {
+    "immagini": [
+      {
+        "src": "https://picsum.photos/seed/demo-ufficio/1600/1067",
+        "alt": "Demo's office in Milan",
+        "width": 1600,
+        "height": 1067
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-gruppo/1600/900",
+        "alt": "The team at work",
+        "width": 1600,
+        "height": 900
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-dettaglio/1200/1600",
+        "alt": "A drawing up close",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-evento/1600/1067",
+        "alt": "The audience at a talk",
+        "width": 1600,
+        "height": 1067
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-laboratorio/1600/1067",
+        "alt": "A workshop in the classroom",
+        "width": 1600,
+        "height": 1067
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-sede/1600/1067",
+        "alt": "The entrance of the office",
+        "width": 1600,
+        "height": 1067
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-materiali/1200/1200",
+        "alt": "Material samples",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "src": "https://picsum.photos/seed/demo-luce/1200/1600",
+        "alt": "Light on a wall",
+        "width": 1200,
+        "height": 1600
+      }
+    ]
+  },
+  "marchio": {
+    "parola": "Demo",
+    "immagine": {
+      "src": "https://picsum.photos/seed/demo-paesaggio/1600/900",
+      "alt": "A landscape at dawn",
+      "width": 1600,
+      "height": 900
+    }
+  },
+  "clienti": {
+    "righe": [
+      {
+        "testo": "Alfa · Beta · Gamma · Delta · Epsilon"
+      },
+      {
+        "testo": "Zeta · Eta · Theta · Iota · Kappa"
+      }
+    ]
+  },
+  "dalBlog": {
+    "titolo": "From the blog",
+    "articoli": [
+      "/en/blog/autumn-open-day/",
+      "/en/blog/new-office/",
+      "/en/blog/ten-years/",
+      "/en/blog/how-we-work/"
+    ]
+  },
+  "invito": {
+    "titolo": "Shall we work together?",
+    "nascosto": "We reply within a day",
+    "cta": {
+      "title": "Write to us",
+      "url": "/en/contact/"
+    },
+    "secondaria": {
+      "title": "Read the blog",
+      "url": "/en/blog/"
+    }
   }
 }

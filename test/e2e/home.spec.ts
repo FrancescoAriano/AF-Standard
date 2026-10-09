@@ -1,8 +1,8 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { ready, withoutJavaScript } from "./helpers";
+import { ready, settled, tab, withoutJavaScript } from "./helpers";
 
-// La Home (§3 del piano), dalla sezione 1 alla 7: ogni scena risponde allo scroll o al mouse, è ferma con «riduci
+// La Home (§3 del piano), dalla sezione 1 alla 14: ogni scena risponde allo scroll o al mouse, è ferma con «riduci
 // movimento», si legge senza JavaScript e non allarga la pagina
 
 /** Scorre fino a una frazione della scena: a 0 la sua cima è in cima allo schermo, a 1 il suo fondo in fondo */
@@ -11,6 +11,16 @@ async function scrollInto(scene: Locator, fraction: number) {
     const box = element.getBoundingClientRect();
     scrollTo({ top: scrollY + box.top + (box.height - innerHeight) * fraction, behavior: "instant" });
   }, fraction);
+}
+
+/**
+ * Il JavaScript del layout è partito e le scene hanno le loro misure: la striscia dei lavori, misurata, allunga la sua
+ * scena di più schermi, e il browser sposta lo scroll della stessa misura (scroll anchoring), che per le scene è uno
+ * scroll velocissimo. Ferma, la striscia prende il focus
+ */
+async function measured(page: Page) {
+  await ready(page);
+  await expect(page.locator("section").filter({ hasText: "Lavori recenti" }).locator("[tabindex='0']")).toHaveCount(0);
 }
 
 const width = async (locator: Locator) => (await locator.boundingBox())?.width ?? 0;
@@ -22,9 +32,21 @@ const matrix = (locator: Locator) =>
     const { a, b } = new DOMMatrix(getComputedStyle(element).transform);
     return { a, b };
   });
+/** Lo spostamento della trasformazione, di lato e in giù */
+const shift = (locator: Locator) =>
+  locator.evaluate((element) => {
+    const { e, f } = new DOMMatrix(getComputedStyle(element).transform);
+    return { x: e, y: f };
+  });
 
 // Le sezioni, dai loro contenuti in content/it/index.json
-const collage = (page: Page) => page.getByRole("img", { name: "L'ufficio di Demo a Milano" });
+/** La prima immagine del collage, che c'è anche nella galleria, più giù */
+const collage = (page: Page) => page.getByRole("img", { name: "L'ufficio di Demo a Milano" }).first();
+const collageScene = (page: Page) =>
+  page
+    .locator("section")
+    .filter({ has: page.getByRole("img", { name: "L'ufficio di Demo a Milano" }) })
+    .first();
 const manifesto = (page: Page) => page.locator("p").filter({ hasText: "Ascoltiamo prima di proporre" });
 const letters = (page: Page) => manifesto(page).locator("[aria-hidden=true] span span");
 /** Il numero che si vede, mentre conta; quello che legge il lettore di schermo è fermo */
@@ -38,16 +60,56 @@ const dasharray = (page: Page) => path(page).evaluate((element) => getComputedSt
 const vision = (page: Page) => page.locator("section").filter({ hasText: "La nostra visione" });
 const visionText = (page: Page) => vision(page).locator("[data-cursor-color]").locator("..");
 const visionImage = (page: Page) => vision(page).getByRole("img", { name: "Luce su una parete" }).locator("../..");
+const words = (page: Page) => page.locator("section").filter({ hasText: "Ascoltare" });
+/** Le righe delle parole e dei clienti: la parte che scorre, mentre il lettore di schermo legge il testo accanto */
+const wordRows = (page: Page) => words(page).locator("div[aria-hidden=true]");
+const work = (page: Page) =>
+  page.locator("section").filter({ has: page.getByRole("heading", { name: "Lavori recenti" }) });
+const gallery = (page: Page) =>
+  page.locator("section").filter({ has: page.getByRole("img", { name: "Il pubblico di un incontro" }) });
+/** La colonna della galleria che contiene un'immagine */
+const column = (page: Page, name: string) => gallery(page).getByRole("img", { name }).locator("../..");
+const brand = (page: Page) =>
+  page.locator("section").filter({ has: page.getByRole("img", { name: "Un paesaggio all'alba" }) });
+const brandWord = (page: Page) => brand(page).locator("p");
+const clients = (page: Page) => page.locator("section").filter({ hasText: "Alfa · Beta" });
+const clientRows = (page: Page) => clients(page).locator("div[aria-hidden=true]");
+const blog = (page: Page) => page.locator("section").filter({ has: page.getByRole("heading", { name: "Dal blog" }) });
+const invite = (page: Page) =>
+  page.locator("section").filter({ has: page.getByRole("heading", { name: "Lavoriamo insieme?" }) });
+/** Il raggio del cerchio che scopre il testo nascosto dell'invito */
+const radius = (page: Page) =>
+  page
+    .locator("[data-mask]")
+    .evaluate((element) => Number(/circle\(([\d.]+)px/.exec(getComputedStyle(element).clipPath)?.[1] ?? -1));
+
+/**
+ * Di quanto scorre una riga dei clienti in 300 ms, mentre la pagina scorre di `step` pixel a ogni fotogramma: le copie
+ * sono uguali, quindi lo spostamento si legge entro mezza copia
+ */
+const travelled = (row: Locator, step: number) =>
+  row.evaluate(async (element, step) => {
+    const copy = element.firstElementChild?.getBoundingClientRect().width ?? 0;
+    const x = () => new DOMMatrix(getComputedStyle(element).transform).e;
+    const start = x();
+    const end = performance.now() + 300;
+    while (performance.now() < end) {
+      scrollBy({ top: step, behavior: "instant" });
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+    const moved = x() - start;
+    return moved > copy / 2 ? moved - copy : moved < -copy / 2 ? moved + copy : moved;
+  }, step);
 
 test.describe("le scene rispondono allo scroll", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
-    await ready(page);
+    await measured(page);
   });
 
   test("il collage cresce finché la prima immagine copre lo schermo", async ({ page }) => {
     const start = await width(collage(page));
-    await scrollInto(page.locator("section").filter({ has: collage(page) }), 1);
+    await scrollInto(collageScene(page), 1);
     await expect.poll(() => width(collage(page))).toBeGreaterThan(start * 3.9);
     expect(await width(collage(page))).toBeGreaterThanOrEqual(page.viewportSize()?.width ?? Infinity);
   });
@@ -93,6 +155,131 @@ test.describe("le scene rispondono allo scroll", () => {
     await expect.poll(async () => (await matrix(visionText(page))).b).toBeLessThan(0);
     await expect.poll(async () => (await matrix(visionImage(page))).b).toBeGreaterThan(0);
   });
+
+  test("le parole scorrono di lato, in versi opposti", async ({ page }) => {
+    // Col fondo della sezione in fondo allo schermo, poi con la cima in cima: la pagina scende
+    await scrollInto(words(page), 1);
+    const [first, second] = [await shift(wordRows(page).nth(0)), await shift(wordRows(page).nth(1))];
+    await scrollInto(words(page), 0);
+    await expect.poll(async () => (await shift(wordRows(page).nth(0))).x).toBeLessThan(first.x);
+    await expect.poll(async () => (await shift(wordRows(page).nth(1))).x).toBeGreaterThan(second.x);
+  });
+
+  test("i lavori scorrono di lato mentre la pagina scende, poi la pagina riprende", async ({ page }) => {
+    const viewport = page.viewportSize()?.width ?? 0;
+    const last = work(page).getByRole("heading", { name: "Un piano di formazione" });
+    const right = async () => {
+      const box = await last.boundingBox();
+      return box ? box.x + box.width : 0;
+    };
+    await scrollInto(work(page), 0);
+    await expect.poll(right).toBeGreaterThan(viewport);
+    // In fondo alla scena l'ultimo lavoro è sullo schermo, e il titolo ne è uscito a sinistra
+    await scrollInto(work(page), 1);
+    await expect.poll(right).toBeLessThanOrEqual(viewport);
+    expect(await right()).toBeGreaterThan(viewport / 2);
+    expect((await work(page).getByRole("heading", { name: "Lavori recenti" }).boundingBox())?.x).toBeLessThan(0);
+  });
+
+  test("le colonne della galleria scendono a velocità diverse", async ({ page }) => {
+    await scrollInto(gallery(page), 0.5);
+    const y = async (name: string) => (await shift(column(page, name))).y;
+    // La seconda colonna va più veloce della prima, la terza più piano
+    await expect.poll(() => y("Il dettaglio di un disegno")).toBeGreaterThan(0);
+    const [first, second, third] = [
+      await y("L'ufficio di Demo a Milano"),
+      await y("Il gruppo al lavoro"),
+      await y("Il dettaglio di un disegno"),
+    ];
+    expect(second).toBeGreaterThan(first);
+    expect(first).toBeGreaterThan(third);
+  });
+
+  test("la parola del marchio cresce finché l'immagine copre lo schermo", async ({ page }) => {
+    expect(await transform(brandWord(page))).toBe("none");
+    await scrollInto(brand(page), 0.5);
+    await expect.poll(async () => (await matrix(brandWord(page))).a).toBeGreaterThan(4);
+    // Alla fine il velo, che ha la parola, sparisce
+    await scrollInto(brand(page), 1);
+    await expect.poll(async () => Number(await opacity(brandWord(page).locator("..")))).toBeLessThan(0.01);
+  });
+
+  test("i clienti scorrono da soli in versi opposti, e lo scroll li accelera nel suo verso", async ({ page }) => {
+    const [first, second] = [clientRows(page).nth(0), clientRows(page).nth(1)];
+    // Da sola la riga fa 80 px al secondo, 24 in 300 ms: si aspetta che passi la spinta del salto fin qui
+    const calm = () =>
+      expect
+        .poll(async () => {
+          const moved = await travelled(first, 0);
+          return moved > -40 && moved < -10;
+        })
+        .toBe(true);
+    await scrollInto(clients(page), 0.5);
+    await calm();
+    expect(await travelled(first, 0)).toBeLessThan(0);
+    expect(await travelled(second, 0)).toBeGreaterThan(0);
+    // Scorrendo in giù la prima riga va più veloce; in su torna indietro
+    expect(await travelled(first, 40)).toBeLessThan(-60);
+    await calm();
+    expect(await travelled(first, -40)).toBeGreaterThan(0);
+  });
+});
+
+test.describe("i gesti del mouse e della tastiera", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/");
+    await measured(page);
+  });
+
+  test("dal blog, la voce sotto il mouse o col focus si allarga e le altre si stringono", async ({ page, browserName }) => {
+    const items = blog(page).getByRole("listitem");
+    await items.first().scrollIntoViewIfNeeded();
+    await settled(page);
+    const ratio = async (index: number) => (await width(items.nth(index))) / (await width(items.nth((index + 1) % 4)));
+    expect(await ratio(0)).toBeCloseTo(1, 1);
+
+    await items.first().hover();
+    await expect.poll(() => ratio(0)).toBeCloseTo(3, 1);
+    await expect(page.locator("[data-cursor-dot]").filter({ visible: true })).toHaveText("Apri");
+
+    // Col focus della tastiera, anche col mouse altrove
+    await page.mouse.move(5, 5);
+    await items.nth(1).getByRole("link").focus();
+    await page.keyboard.press(tab(browserName));
+    await expect(items.nth(2).getByRole("link")).toBeFocused();
+    await expect.poll(() => ratio(2)).toBeCloseTo(3, 1);
+  });
+
+  test("nell'invito il cerchio del mouse scopre il testo nascosto, che il lettore di schermo legge", async ({ page }) => {
+    const title = invite(page).getByRole("heading", { name: "Lavoriamo insieme?" });
+    await title.scrollIntoViewIfNeeded();
+    expect(await radius(page)).toBe(0);
+    await title.hover();
+    await expect.poll(() => radius(page)).toBe(200);
+    await page.mouse.move(5, 5, { steps: 5 });
+    await expect.poll(() => radius(page)).toBe(0);
+    await expect(invite(page)).toMatchAriaSnapshot(`
+      - heading "Lavoriamo insieme?" [level=2]
+      - paragraph: Rispondiamo entro un giorno
+    `);
+  });
+
+  test("i bottoni dell'invito rispondono al mouse e alla tastiera", async ({ page, browserName }) => {
+    const dot = invite(page).getByRole("link", { name: "Scrivici" });
+    const swap = invite(page).getByRole("link", { name: "Leggi il blog" });
+    await dot.scrollIntoViewIfNeeded();
+    await settled(page);
+    // Il pallino cresce e riempie la pillola
+    await dot.hover();
+    await expect(dot.locator("span").first()).toHaveCSS("scale", "60");
+    // Col focus, lo stesso testo sale da sotto sulla sua ellisse
+    await dot.focus();
+    await page.keyboard.press(tab(browserName));
+    await expect(swap).toBeFocused();
+    await expect(swap.locator("[aria-hidden=true]")).toHaveCSS("translate", /^(none|0px( 0(px|%))?)$/);
+    await swap.click();
+    await expect(page).toHaveURL("/blog/");
+  });
 });
 
 test.describe("i servizi", () => {
@@ -117,7 +304,7 @@ test.describe("i servizi", () => {
     await ready(page);
     await row(page, "Consulenza").scrollIntoViewIfNeeded();
     // A entrata finita: mentre sale, la riga si sposta sotto la freccia
-    await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
+    await settled(page);
     expect(await scale(page)).toBe(0);
 
     await row(page, "Consulenza").hover();
@@ -146,7 +333,7 @@ test.describe("i servizi", () => {
     await page.goto("/");
     await ready(page);
     await row(page, "Consulenza").scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
+    await settled(page);
     // Il clic sul titolo arriva al link
     await row(page, "Consulenza").getByRole("heading").click({ force: true });
     await expect(page).toHaveURL("/contatti/");
@@ -177,13 +364,43 @@ test.describe("con «riduci movimento»", () => {
     expect(await dasharray(page)).toBe("none");
     // Il collage è alto uno schermo, e non cresce
     const start = await width(collage(page));
-    await scrollInto(page.locator("section").filter({ has: collage(page) }), 1);
+    await scrollInto(collageScene(page), 1);
     expect(await width(collage(page))).toBe(start);
     // Le schede si impilano senza rimpicciolirsi, e la visione non si inclina
     await scrollInto(steps(page), 1);
     expect(await width(step(page, 0))).toBe(await width(step(page, 4)));
     await scrollInto(vision(page), 0.5);
     expect([await transform(visionText(page)), await transform(visionImage(page))]).toEqual(["none", "none"]);
+  });
+
+  test("le scene della seconda parte stanno ferme e si leggono intere", async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+    // Le parole e i clienti stanno fermi e partono dall'inizio, e i clienti vanno a capo
+    await scrollInto(words(page), 0);
+    expect(await transform(wordRows(page).first())).toBe("none");
+    expect((await wordRows(page).first().boundingBox())?.x).toBeGreaterThanOrEqual(0);
+    await scrollInto(clients(page), 0);
+    expect(await transform(clientRows(page).first())).toBe("none");
+    expect(await width(clientRows(page).first())).toBeLessThanOrEqual(viewport.width);
+    // I lavori sono una striscia che si scorre a mano, anche con la tastiera
+    const strip = work(page).locator("[tabindex='0']");
+    await expect(strip).toHaveCSS("overflow-x", "auto");
+    expect(await strip.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+    // La galleria è una griglia ferma con tutte le immagini, e il marchio è alto uno schermo e non cresce
+    await expect(gallery(page).getByRole("img")).toHaveCount(8);
+    const offset = () =>
+      gallery(page)
+        .getByRole("img", { name: "Il gruppo al lavoro" })
+        .evaluate((image) => image.getBoundingClientRect().top - (image.closest("section")?.getBoundingClientRect().top ?? 0));
+    await scrollInto(gallery(page), 0);
+    const still = await offset();
+    await scrollInto(gallery(page), 1);
+    expect(await offset()).toBe(still);
+    expect((await brand(page).boundingBox())?.height).toBeCloseTo(viewport.height, 0);
+    await scrollInto(brand(page), 1);
+    expect(await transform(brandWord(page))).toBe("none");
   });
 });
 
@@ -193,13 +410,25 @@ test.describe("senza JavaScript", () => {
   test("ogni sezione si legge, ferma", async ({ page }) => {
     await page.goto("/");
     const viewport = page.viewportSize()?.height ?? 0;
-    expect((await page.locator("section").filter({ has: collage(page) }).boundingBox())?.height).toBe(viewport);
+    expect((await collageScene(page).boundingBox())?.height).toBe(viewport);
     expect(await opacity(letters(page).first())).toBe("1");
     await expect(count(page)).toHaveText("120");
     await expect(page.getByRole("link", { name: "Chiedi una consulenza" })).toBeVisible();
     await expect(steps(page).getByRole("heading")).toHaveText(["Ascolto", "Proposta", "Lavoro", "Consegna", "Assistenza"]);
     expect(await dasharray(page)).toBe("none");
     expect([await transform(visionText(page)), await transform(visionImage(page))]).toEqual(["none", "none"]);
+    // La seconda parte
+    expect((await wordRows(page).first().boundingBox())?.x).toBeGreaterThanOrEqual(0);
+    await expect(work(page).getByRole("heading", { name: "Lavori recenti" })).toBeVisible();
+    await expect(work(page).locator("[tabindex='0']")).toHaveCSS("overflow-x", "auto");
+    await expect(gallery(page).getByRole("img")).toHaveCount(8);
+    for (const image of await gallery(page).getByRole("img").all()) await expect(image).toBeVisible();
+    expect((await brand(page).boundingBox())?.height).toBeCloseTo(viewport, 0);
+    expect(await width(clientRows(page).first())).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+    await expect(blog(page).getByRole("link")).toHaveText([/Open day/, /Una nuova sede/, /Dieci anni/, /Come lavoriamo/]);
+    expect(await radius(page)).toBe(0);
+    // Il bottone dello scambio ha il testo due volte: il lettore di schermo legge il primo
+    for (const name of ["Scrivici", "Leggi il blog"]) await expect(invite(page).getByRole("link", { name })).toBeVisible();
   });
 });
 

@@ -17,6 +17,23 @@ Modello:
 
 ---
 
+## 2026-10-09 · S9 — La Home, seconda parte
+
+- **Fatto**: `parole`, `lavori`, `galleria`, `marchio`, `clienti`, `dalBlog` e `invito` in `Pagina`, nei tipi, in
+  `content.ts` e nei file, scritti dalla risposta del CMS; sette sezioni in `src/templates/home/`, sette effetti,
+  `DotButton` e `SwapButton`; i casi nuovi di `home.spec.ts` e `settled()` fra gli aiuti. Provato: parità della Home
+  nelle due lingue; build col CMS e senza; 279 casi nel browser, due giri verdi nei tre browser; a vista a 390 e 1440
+  px, in chiaro e in scuro, senza JavaScript e con «riduci movimento»; la rotella a 60 fps con la CPU rallentata 4 volte.
+- **Deviazioni dal piano**: bottoni in `components/`; quattro ripetizioni in `TextParallax`; la spinta di
+  `ScrollVelocity` calcolata a ogni fotogramma; la galleria ferma a griglia. Le altre nel §5 del piano.
+- **Pattern nuovi**: nessuno; la scena di scroll ha una regola in più, `min-w-0` su una riga tagliata con `clip`.
+- **Debiti**: `ponytail:` sui pannelli di `HorizontalScroll`, senza link; la parità del `Layout` resta rossa col CMS
+  locale (`generalSettings.url`); il peso dei quattordici effetti della Home lo guarda S11.
+- **Per la prossima sessione**: Motion porta su una `ScrollTimeline` `opacity`, `clipPath`, `filter` e `transform`
+  legati a `useScroll`, e per i test sono animazioni sempre «running». Una misura che allunga la pagina dopo
+  l'idratazione sposta lo scroll (scroll anchoring), che per gli effetti è uno scroll velocissimo. Sulla 3001 gira il
+  `next dev` di questo progetto dell'utente, sulla 3000 quello di `../HelloCMS`.
+
 ## 2026-10-08 · S8 — La Home, prima parte
 
 - **Fatto**: `collage`, `manifesto`, `numeri`, `servizi`, `metodo` e `visione` in `Pagina`, nei tipi, in `content.ts` e
