@@ -9,7 +9,7 @@ const SHRINK = 0.05;
 
 /**
  * Schede che si impilano scorrendo: la guida «Cards Parallax» di Olivier Larose. Ognuna resta ferma (`sticky`) al
- * centro dello schermo sotto il marquee, 25 px più giù della precedente, e mentre arrivano le altre si rimpicciolisce:
+ * centro dello schermo sotto la testata, 25 px più giù della precedente, e mentre arrivano le altre si rimpicciolisce:
  * la prima del 5% per ogni scheda dopo di lei. Un elenco ordinato, una voce per scheda, con l'aspetto che le dà chi lo
  * usa. Con «riduci movimento» e senza JavaScript si impilano lo stesso, perché è lo scroll, ma non cambiano misura
  */
@@ -36,7 +36,7 @@ function Card({ children, index, count, progress }: CardProps) {
   const scale = useTransform(progress, [index / count, 1], [1, 1 - (count - index - 1) * SHRINK]);
 
   return (
-    <li className="sticky top-(--marquee-height) flex h-[calc(100vh-var(--marquee-height))] items-center justify-center px-6">
+    <li className="sticky top-(--header-bottom) flex h-[calc(100vh-var(--header-bottom))] items-center justify-center px-6">
       <motion.div
         style={{ scale, top: `calc(-5vh + ${index * OFFSET}px)` }}
         className="relative w-full max-w-5xl origin-top motion-reduce:transform-none! noscript:transform-none!"

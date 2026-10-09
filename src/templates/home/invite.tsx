@@ -10,7 +10,7 @@ const LARGE = "text-[clamp(2.5rem,8vw,7rem)] leading-none text-balance";
 const COLUMN = "mx-auto w-full max-w-5xl px-6";
 
 /**
- * 14 · L'invito: un titolo grande dove il cerchio del mouse scopre il testo nascosto, e i due bottoni. Il riquadro del
+ * 15 · L'invito: un titolo grande dove il cerchio del mouse scopre il testo nascosto, e i due bottoni. Il riquadro del
  * cerchio è largo quanto lo schermo, così il cerchio non si taglia al bordo della colonna, e alto quanto il più lungo
  * dei due testi. Il testo nascosto lo legge anche il lettore di schermo
  */

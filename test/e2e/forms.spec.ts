@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { withoutJavaScript } from "./helpers";
+import { ready, withoutJavaScript } from "./helpers";
 
 // I moduli di «Demo» nella pagina Contatti (D8). Le email vanno all'SMTP finto, che rifiuta gli indirizzi di
 // `rifiuta.example`; senza CMS il messaggio sono le sue email
@@ -22,6 +22,8 @@ async function fillContact(page: Page, email = "anna@example.com") {
 test.describe("con JavaScript", () => {
   test("un campo sbagliato mostra l'errore accanto a sé, senza una richiesta al server", async ({ page }) => {
     await page.goto("/contatti/");
+    // Prima dell'idratazione il modulo partirebbe al server, come senza JavaScript
+    await ready(page);
     const posts: string[] = [];
     page.on("request", (request) => {
       if (request.method() === "POST") posts.push(request.url());

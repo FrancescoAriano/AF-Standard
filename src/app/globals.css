@@ -42,6 +42,21 @@ html[data-transition] {
   padding-right: var(--scrollbar-gap);
 }
 
+/*
+ * Da `xl`, col mouse e con JavaScript, la barra di scorrimento la fa il righello (`scroll-ruler.tsx`): quella del
+ * browser non c'è, e il suo spazio nemmeno. Le stesse condizioni delle classi del righello
+ */
+@media (width >= 80rem) and (pointer: fine) and (scripting: enabled) {
+  html {
+    scrollbar-width: none;
+  }
+
+  /* Safari prima della 18.2, che non conosce `scrollbar-width` */
+  html::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Il menu mobile aperto sotto la tenda (`mobile-menu.tsx`) è fisso: senza la barra si allargherebbe */
 html[data-transition] dialog:modal {
   padding-right: var(--scrollbar-gap);
@@ -49,16 +64,24 @@ html[data-transition] dialog:modal {
 
 /*
  * L'altezza del marquee (D13), che il layout mette su `<html>` nei giorni in cui ce n'è uno: il menu mobile sta sotto
- * di lui, e le ancore non finiscono sotto la sua striscia (Lenis legge `scroll-padding-top`)
+ * di lui. Sotto di lui sta ferma la testata, alta la sua riga (`py-6`) col bottone del menu mobile, e da `lg` col
+ * testo; `--header-bottom` è dove finisce, e lì si fermano le scene `sticky` e le ancore (Lenis legge
+ * `scroll-padding-top`). Senza JavaScript, sotto `lg`, il menu va in una seconda riga e la testata è più alta di 8 px
  */
 @layer base {
   :root {
     --marquee-height: 0px;
+    --header-height: --spacing(24);
+    --header-bottom: calc(var(--marquee-height) + var(--header-height));
+
+    @variant lg {
+      --header-height: --spacing(17);
+    }
   }
 }
 
 html {
-  scroll-padding-top: var(--marquee-height);
+  scroll-padding-top: var(--header-bottom);
 }
 
 /* Con un `<dialog>` modale aperto, il menu o il popup, la pagina sotto non scorre, e Lenis si ferma (`autoToggle`) */
@@ -145,5 +168,66 @@ html[data-transition="leaving"] :is(.animate-rise, .animate-enter) {
 
   @media (prefers-reduced-motion: no-preference) {
     transition: background-size 0.35s var(--ease-out-quint);
+  }
+}
+
+/*
+ * Una riga che scorre di lato senza barra (`NavLinks`): sfuma per 2rem il bordo da cui c'è altro da scorrere, e solo
+ * quello. La sfumatura la muove lo scroll della riga (`animation-timeline: scroll()`): all'inizio sfuma la destra, alla
+ * fine la sinistra, in mezzo tutte e due, e una riga che ci sta intera non scorre e non sfuma. Senza animazioni legate
+ * allo scroll resta la riga senza barra. Il focus della tastiera porta un link fuori dalla sfumatura
+ * (`scroll-padding-inline`). Tailwind 4.3 non ha un'utility di dissolvenza dello scroll: le sue maschere
+ * (`mask-x-from-*`) sono ferme, e sfumerebbero la prima voce a riposo e l'ultima a fine corsa
+ */
+@property --fade-left {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-right {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@utility scroll-fade-x {
+  scrollbar-width: none;
+  scroll-padding-inline: 2rem;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-left),
+    #000 calc(100% - var(--fade-right)),
+    transparent
+  );
+  /*
+   * Senza scroll-timeline, come in Firefox, l'animazione andrebbe col tempo, in zero secondi: `backwards` non la tiene
+   * finita, che sfumerebbe la sinistra anche a riposo. Un `@supports` non regge: la minificazione di Turbopack lo
+   * fonde con la regola sopra
+   */
+  animation: scroll-fade-x linear backwards;
+  animation-timeline: scroll(self inline);
+
+  /* Safari prima della 18.2, che non conosce `scrollbar-width` */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes scroll-fade-x {
+  0% {
+    --fade-left: 0px;
+    --fade-right: 2rem;
+  }
+  10% {
+    --fade-left: 2rem;
+  }
+  90% {
+    --fade-right: 2rem;
+  }
+  100% {
+    --fade-left: 2rem;
+    --fade-right: 0px;
   }
 }

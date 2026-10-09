@@ -26,6 +26,31 @@ test.describe("il velo", () => {
     expect(await veil(page)).toEqual({ covered: [true, true, true], started: 3 });
   });
 
+  test("la tenda scende dall'alto a coprire lo schermo", async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    // La cima della tenda a ogni fotogramma, finché copre
+    const tops = page.evaluate(
+      () =>
+        new Promise<number[]>((resolve) => {
+          const tops: number[] = [];
+          requestAnimationFrame(function sample() {
+            const stage = document.documentElement.dataset.transition;
+            if (stage === "entering") return resolve(tops);
+            const curtain = [...document.querySelectorAll("[data-curtain]")].find((element) => element.checkVisibility());
+            if (stage === "leaving" && curtain) tops.push(curtain.getBoundingClientRect().top);
+            requestAnimationFrame(sample);
+          });
+        }),
+    );
+    await page.getByRole("navigation", { name: "Menu principale" }).getByRole("link", { name: "Blog" }).click();
+    const covering = await tops;
+    const height = page.viewportSize()?.height ?? 0;
+    // Compare sopra lo schermo, non già nera, e passa da metà strada
+    expect(covering[0]).toBeLessThan(-height / 2);
+    expect(covering.some((top) => top > -height / 2 && top < 0)).toBe(true);
+  });
+
   test("copre anche il passaggio a un'altra lingua, e ritorno", async ({ page }) => {
     await watchVeil(page);
     await page.goto("/contatti/");
@@ -104,7 +129,7 @@ test.describe("il cursore", () => {
     await expect.poll(radius).toBeGreaterThan(20);
   });
 
-  test("si aggancia ai social del piede, e sui suoi colori invertiti si fonde al contrario", async ({ page }) => {
+  test("si aggancia ai social del piede e ne ripete l'icona, e su un altro link si stacca", async ({ page }) => {
     await page.goto("/privacy/");
     await ready(page);
     await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
@@ -118,8 +143,23 @@ test.describe("il cursore", () => {
     await expect.poll(async () => (await dot(page).boundingBox())?.height ?? 0).toBeGreaterThan(40);
     const shift = () => stick.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).e);
     await expect.poll(shift).toBeGreaterThan(0);
-    // Il tono `inverse` del piede: sul fondo scuro il punto si schiarisce, e l'icona chiara resta chiara
-    await expect(page.locator("[data-top-layer]").filter({ has: dot(page) })).toHaveCSS("mix-blend-mode", "screen");
+    // Sopra di sé ripete l'icona, che altrimenti coprirebbe, nel suo colore
+    const copy = page.locator("[data-cursor-copy]");
+    await expect(copy.locator("svg")).toHaveCount(1);
+    await expect(copy).toHaveCSS("color", await stick.evaluate((element) => getComputedStyle(element).color));
+
+    // Agganciato si gira verso la freccia; lasciato torna dritto, o il testo di un cerchio («Apri») resterebbe storto
+    const straight = () =>
+      page
+        .locator("[data-top-layer] > div:has([data-cursor-dot])")
+        .evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).isIdentity);
+    await page.mouse.move(x + 15, y + 15, { steps: 5 });
+    await expect.poll(straight).toBe(false);
+    // Sull'informativa, dentro l'area in cui resterebbe agganciato, si stacca: torna un punto, senza icona
+    await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).hover();
+    await expect.poll(straight).toBe(true);
+    await expect(copy.locator("svg")).toHaveCount(0);
+    await expect.poll(async () => (await dot(page).boundingBox())?.height ?? 100).toBeLessThan(20);
   });
 
   test("sul fondo d'accento della visione ha il colore della pagina", async ({ page }) => {
@@ -141,6 +181,168 @@ test.describe("il cursore", () => {
       await page.mouse.move(10, 10);
       await page.getByRole("main").getByRole("link", { name: /^Come lavoriamo/ }).hover();
       await expect(dot(page)).toHaveCount(0);
+    });
+  });
+});
+
+test.describe("il righello", () => {
+  test("sta al posto della barra: porta dove si clicca e si trascina", async ({ page }) => {
+    // Una pagina che non cambia altezza dopo l'idratazione, come fa la Home quando misura le sue scene
+    await page.goto("/privacy/");
+    await ready(page);
+    const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+    const x = viewport.width - 20;
+    const progress = () => page.evaluate(() => scrollY / (document.documentElement.scrollHeight - innerHeight));
+    await expect(page.locator("[data-ruler-title]", { hasText: "Chi tratta i dati" })).toHaveCount(1);
+    // Un clic a metà schermo porta a metà pagina
+    await page.mouse.click(x, viewport.height / 2);
+    await expect.poll(progress).toBeCloseTo(0.5, 1);
+    // L'indicatore sta sullo schermo alto quanto la pagina è letta: la distanza, nello stesso istante
+    const offset = () =>
+      page.evaluate(() => {
+        const indicator = document.querySelector("[data-ruler-indicator]");
+        const progress = scrollY / (document.documentElement.scrollHeight - innerHeight);
+        return Math.abs((indicator?.getBoundingClientRect().top ?? -1000) - progress * innerHeight);
+      });
+    await expect.poll(offset).toBeLessThan(2);
+    // Trascinando, la pagina segue la freccia
+    await page.mouse.move(x, viewport.height * 0.1);
+    await page.mouse.down();
+    await page.mouse.move(x, viewport.height * 0.8, { steps: 10 });
+    await page.mouse.up();
+    await expect.poll(progress).toBeCloseTo(0.8, 1);
+  });
+
+  test("un titolo sta sul nastro, poi in alto, e col mouse sopra accanto alla panoramica", async ({ page }) => {
+    await page.goto("/privacy/");
+    await ready(page);
+    const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+    const heading = page.getByRole("heading", { name: "Chi tratta i dati" });
+    const letters = page.locator("[data-ruler-title]", { hasText: "Chi tratta i dati" }).locator("span");
+    // Il centro della prima lettera e dell'ultima
+    const ends = () =>
+      letters.evaluateAll((spans) =>
+        [spans.at(0), spans.at(-1)].map((span) => {
+          const box = span?.getBoundingClientRect() ?? new DOMRect();
+          return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+        }),
+      );
+    // Sul nastro, in verticale, da leggere dal basso
+    await expect
+      .poll(async () => {
+        const [first, last] = await ends();
+        return (
+          (first?.x ?? 0) > viewport.width - 56 &&
+          Math.abs((first?.x ?? 0) - (last?.x ?? 100)) < 1 &&
+          (last?.y ?? 0) < (first?.y ?? 0)
+        );
+      })
+      .toBe(true);
+    // Quando il titolo nella pagina arriva in cima, è in riga in alto
+    await heading.evaluate((element) =>
+      scrollTo({ top: scrollY + element.getBoundingClientRect().top, behavior: "instant" }),
+    );
+    await expect
+      .poll(async () => {
+        const [first, last] = await ends();
+        return Math.abs((first?.y ?? 0) - (last?.y ?? 100)) < 1 && (first?.x ?? 0) < (last?.x ?? 0);
+      })
+      .toBe(true);
+    expect((await ends())[0]?.y).toBeLessThan(viewport.height / 3);
+    // Col mouse sopra la panoramica, accanto a dove sta la sua sezione nella pagina intera; uscendo sparisce
+    const overview = page.locator("[data-ruler-overview]");
+    await expect(overview).toHaveCSS("opacity", "0");
+    await page.mouse.move(viewport.width - 20, viewport.height / 2);
+    await expect(overview).toHaveCSS("opacity", "1");
+    const expected = await heading.evaluate(
+      (element) =>
+        ((element.getBoundingClientRect().top + scrollY) / document.documentElement.scrollHeight) * innerHeight,
+    );
+    await expect.poll(async () => Math.abs(((await ends())[0]?.y ?? 0) - expected)).toBeLessThan(2);
+    await page.mouse.move(viewport.width / 2, viewport.height / 2);
+    await expect(overview).toHaveCSS("opacity", "0");
+  });
+
+  test("un clic su un titolo, anche nella panoramica, porta dove il titolo è aperto in alto", async ({ page }) => {
+    await page.goto("/privacy/");
+    await ready(page);
+    const start = await passage(page);
+    const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+    const overview = page.locator("[data-ruler-overview]");
+    const letter = page.locator("[data-ruler-title]", { hasText: "Chi tratta i dati" }).locator("span").first();
+    // Dal nastro la freccia passa al titolo accanto, che sta fuori dal nastro, e la panoramica resta
+    await page.mouse.move(viewport.width - 20, viewport.height / 2);
+    await expect(letter).toHaveCSS("opacity", "1");
+    const box = await letter.boundingBox();
+    const [x, y] = [(box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2];
+    expect(x).toBeLessThan(viewport.width - 56);
+    await page.mouse.move(x, y, { steps: 10 });
+    await page.mouse.click(x, y);
+    await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(start + 200);
+    await expect(overview).toHaveCSS("opacity", "1");
+  });
+
+  test("nella panoramica la freccia va da un titolo all'altro, e lasciata la loro fascia si chiude", async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+    const overview = page.locator("[data-ruler-overview]");
+    const titles = page.locator("[data-ruler-title]");
+    const first = titles.first().locator("span").first();
+    await page.mouse.move(viewport.width - 20, viewport.height / 2);
+    await expect(first).toHaveCSS("opacity", "1");
+    const [from, to] = [await first.boundingBox(), await titles.last().locator("span").first().boundingBox()];
+    const x = (from?.x ?? 0) + (from?.width ?? 0) / 2;
+    await page.mouse.move(x, (from?.y ?? 0) + (from?.height ?? 0) / 2, { steps: 10 });
+    // Dritta in giù, anche nel vuoto fra i titoli, fino all'altezza dell'ultimo
+    await page.mouse.move(x, (to?.y ?? 0) + (to?.height ?? 0) / 2, { steps: 20 });
+    await expect(page.locator("[data-hovering]")).toHaveCount(1);
+    await page.mouse.move(viewport.width / 2, viewport.height / 2);
+    await expect(overview).toHaveCSS("opacity", "0");
+  });
+});
+
+/**
+ * Dove comincia il passaggio di «Chi tratta i dati» dal nastro al posto in alto, come in `scroll-ruler.tsx`: quando il
+ * titolo passa il 35% dello schermo, o prima se la pagina finisce; dura 200 px. Prima aspetta che il righello abbia
+ * messo il titolo sul nastro, e quindi che ascolti la rotella
+ */
+async function passage(page: Page) {
+  const letter = page.locator("[data-ruler-title]", { hasText: "Chi tratta i dati" }).locator("span").first();
+  await expect(letter).toHaveCSS("opacity", "0.5");
+  return page.getByRole("heading", { name: "Chi tratta i dati" }).evaluate((element) => {
+    let top = 0;
+    for (let node: Element | null = element; node instanceof HTMLElement; node = node.offsetParent) top += node.offsetTop;
+    return Math.round(Math.min(top - innerHeight * 0.35, document.documentElement.scrollHeight - innerHeight - 200));
+  });
+}
+
+test.describe("il righello, fermi a metà del passaggio di un titolo", () => {
+  test("la pagina va al capo più vicino", async ({ page }) => {
+    await page.goto("/privacy/");
+    await ready(page);
+    const start = await passage(page);
+    const scrolled = () => page.evaluate(() => Math.round(scrollY));
+    await page.mouse.move(600, 400);
+    // Poco dopo l'inizio torna indietro, oltre la metà va avanti
+    await page.mouse.wheel(0, start + 60);
+    await expect.poll(scrolled).toBe(start);
+    await page.mouse.wheel(0, 120);
+    await expect.poll(scrolled).toBe(start + 200);
+  });
+
+  test.describe("con «riduci movimento»", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("la pagina resta dov'è", async ({ page }) => {
+      await page.goto("/privacy/");
+      await ready(page);
+      const start = await passage(page);
+      await page.mouse.move(600, 400);
+      await page.mouse.wheel(0, start + 60);
+      await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(start + 60);
+      await page.waitForTimeout(1000);
+      expect(await page.evaluate(() => Math.round(scrollY))).toBe(start + 60);
     });
   });
 });
@@ -212,13 +414,18 @@ test.describe("la galleria", () => {
   });
 });
 
-/** Le animazioni degli elementi che si vedono */
+/**
+ * Le animazioni degli elementi che si vedono, tranne la sfumatura delle righe che scorrono di lato (`scroll-fade-x`):
+ * segue lo scroll di chi legge e non muove niente
+ */
 async function moving(page: Page) {
   return page.evaluate(() =>
     document
       .getAnimations()
       .flatMap((animation) =>
-        animation.effect instanceof KeyframeEffect && animation.effect.target?.checkVisibility()
+        animation.effect instanceof KeyframeEffect &&
+        animation.effect.target?.checkVisibility() &&
+        !(animation instanceof CSSAnimation && animation.animationName === "scroll-fade-x")
           ? [animation.effect.target.outerHTML.slice(0, 80)]
           : [],
       ),

@@ -34,7 +34,8 @@ export function ScrollMask({ children }: { children: ReactNode }) {
         style={{ maskImage: ARCH, maskRepeat: "no-repeat", maskPosition: "center", maskSize }}
         className="sticky top-0 h-screen bg-current/5 motion-reduce:mask-none! noscript:mask-none!"
       >
-        {children}
+        {/* Un riquadro posizionato per l'immagine con `fill`: `next/image` non accetta un genitore `sticky` */}
+        <div className="absolute inset-0">{children}</div>
       </motion.div>
     </div>
   );

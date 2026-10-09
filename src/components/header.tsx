@@ -23,26 +23,46 @@ type Props = {
 
 /**
  * La testata: il nome del sito verso la home, il menu di un livello solo con la pagina aperta, e le altre lingue. Sotto
- * `lg` il menu sta nel menu mobile, con la sede e i social. Senza voci, come in una landing, niente menu né hamburger
+ * `lg` il menu sta nel menu mobile, con la sede e i social. Senza voci, come in una landing, niente menu né hamburger.
+ * Sta ferma in cima, sotto il marquee, alta `--header-height` di `globals.css`, dove si fermano le scene `sticky`
  */
 export function Header({ name, homeHref, menuLabel, items, languages, ...mobile }: Props) {
   return (
-    // La stessa riga del menu mobile, con le stesse misure: la X prende il posto dell'hamburger
-    <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-12 gap-y-4 px-6 py-6">
-      {/* La pagina intera prima del clic, come le voci del menu (`NavLinks`) */}
-      <Link href={homeHref} prefetch className="link mr-auto text-sm font-semibold uppercase tracking-widest">
-        {name}
-      </Link>
-      {/* Senza JavaScript il menu mobile non si apre: il menu sta nella testata anche sotto `lg` */}
-      {items.length > 0 && (
-        <div className="hidden lg:block noscript:block">
-          <NavLinks label={menuLabel} items={items} />
+    <div className="sticky top-(--marquee-height) z-20 bg-background">
+      {/*
+        La stessa riga del menu mobile, con le stesse misure: la X prende il posto dell'hamburger. Da `lg` il menu sta al
+        centro, fra il nome e le lingue
+      */}
+      <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-12 gap-y-4 px-6 py-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        {/* La pagina intera prima del clic, come le voci del menu (`NavLinks`) */}
+        <Link
+          href={homeHref}
+          prefetch
+          className="link mr-auto text-sm font-semibold uppercase tracking-widest lg:justify-self-start"
+        >
+          {name}
+        </Link>
+        {/* Senza JavaScript il menu mobile non si apre: il menu sta nella testata anche sotto `lg` */}
+        {items.length > 0 && (
+          <div className="hidden min-w-0 lg:block noscript:block">
+            <NavLinks label={menuLabel} items={items} />
+          </div>
+        )}
+        {/* Lingue e hamburger distano quanto l'hamburger dal bordo (`px-6`) */}
+        <div className="flex items-center gap-x-6 lg:col-start-3 lg:justify-self-end">
+          <Languages label={languages.label} items={languages.items} />
+          {items.length > 0 && (
+            <MobileMenu
+              name={name}
+              homeHref={homeHref}
+              label={menuLabel}
+              items={items}
+              languages={languages}
+              {...mobile}
+            />
+          )}
         </div>
-      )}
-      <Languages label={languages.label} items={languages.items} />
-      {items.length > 0 && (
-        <MobileMenu name={name} homeHref={homeHref} label={menuLabel} items={items} languages={languages} {...mobile} />
-      )}
-    </header>
+      </header>
+    </div>
   );
 }

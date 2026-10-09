@@ -75,6 +75,12 @@ const brandWord = (page: Page) => brand(page).locator("p");
 const clients = (page: Page) => page.locator("section").filter({ hasText: "Alfa · Beta" });
 const clientRows = (page: Page) => clients(page).locator("div[aria-hidden=true]");
 const blog = (page: Page) => page.locator("section").filter({ has: page.getByRole("heading", { name: "Dal blog" }) });
+const office = (page: Page) =>
+  page.locator("section").filter({ has: page.getByRole("heading", { name: "Vieni a trovarci" }) });
+const scene = (page: Page) => page.locator("[data-mask-scene]");
+/** L'altezza dell'arco della sede, in pixel */
+const maskHeight = (page: Page) =>
+  scene(page).evaluate((element) => Number.parseFloat(getComputedStyle(element).maskSize.split(" ")[1] ?? ""));
 const invite = (page: Page) =>
   page.locator("section").filter({ has: page.getByRole("heading", { name: "Lavoriamo insieme?" }) });
 /** Il raggio del cerchio che scopre il testo nascosto dell'invito */
@@ -141,6 +147,10 @@ test.describe("le scene rispondono allo scroll", () => {
   test("le schede del metodo si impilano rimpicciolendosi, sopra una linea che si disegna", async ({ page }) => {
     const full = await width(step(page, 0));
     expect(await dasharray(page)).toBe("0px, 1px");
+    // A metà scena la linea sta ferma dove stanno le schede, sotto la testata
+    await scrollInto(steps(page), 0.5);
+    const top = (locator: Locator) => locator.evaluate((element) => element.getBoundingClientRect().top);
+    expect(await top(path(page).locator(".."))).toBe(await top(steps(page).getByRole("listitem").first()));
     await scrollInto(steps(page), 1);
     // La prima, coperta da quattro schede, è l'80%; l'ultima resta intera
     await expect.poll(async () => (await width(step(page, 0))) / full).toBeCloseTo(0.8, 1);
@@ -154,6 +164,16 @@ test.describe("le scene rispondono allo scroll", () => {
     // Inclinata, la matrice ha un termine di rotazione
     await expect.poll(async () => (await matrix(visionText(page))).b).toBeLessThan(0);
     await expect.poll(async () => (await matrix(visionImage(page))).b).toBeGreaterThan(0);
+  });
+
+  test("la foto della sede si apre da un arco finché copre lo schermo", async ({ page }) => {
+    const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+    await scrollInto(scene(page).locator(".."), 0);
+    // All'inizio l'arco è alto sei decimi dello schermo, al più; alla fine il suo corpo dritto copre tutto
+    await expect.poll(() => maskHeight(page)).toBeCloseTo(Math.min(viewport.height * 0.6, viewport.width * 0.98), 0);
+    await scrollInto(scene(page).locator(".."), 1);
+    await expect.poll(() => maskHeight(page)).toBeGreaterThan(viewport.height * 3.5);
+    await expect(office(page).getByRole("img", { name: "L'ingresso della sede" })).toBeVisible();
   });
 
   test("le parole scorrono di lato, in versi opposti", async ({ page }) => {
@@ -231,6 +251,40 @@ test.describe("i gesti del mouse e della tastiera", () => {
     await measured(page);
   });
 
+  test("nell'apertura il mouse lascia una scia con le foto del collage, che uscendo si dissolve", async ({ page }) => {
+    const heading = page.getByRole("heading", { level: 1 });
+    const title = await heading.boundingBox();
+    const y = (title?.y ?? 0) + (title?.height ?? 0) / 2;
+    // Fino al righello, che sta sul bordo destro
+    for (let x = 10; x < (page.viewportSize()?.width ?? 0) - 80; x += 40) await page.mouse.move(x, y + (x % 80) - 20);
+    const trail = page.locator("[data-trail]").filter({ visible: true });
+    // Tutte le foto del collage, che tornano in giro; decorative, senza nome: la prima è la prima del collage
+    const photos = await collageScene(page).getByRole("img").count();
+    await expect.poll(() => trail.count()).toBe(photos);
+    await expect(trail.first().locator("img")).toHaveAttribute("src", /demo-ufficio/);
+    // Il titolo resta sopra la scia
+    const above = await page.evaluate(
+      ([x, y]) => Boolean(document.elementFromPoint(x ?? 0, y ?? 0)?.closest("h1")),
+      [(title?.x ?? 0) + 10, y],
+    );
+    expect(above).toBe(true);
+    // Uscendo dall'apertura la scia c'è ancora, mentre si dissolve, poi sparisce
+    const box = await trail.first().locator("../..").boundingBox();
+    await page.mouse.move(10, (box?.y ?? 0) + (box?.height ?? 0) + 50, { steps: 3 });
+    expect(await trail.count()).toBeGreaterThan(0);
+    await expect(trail).toHaveCount(0);
+  });
+
+  test.describe("col tocco", () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+    test.skip(({ browserName }) => browserName === "firefox", "Firefox non emula un puntatore grossolano");
+
+    test("l'apertura non lascia la scia", async ({ page }) => {
+      await page.getByRole("heading", { level: 1 }).tap();
+      await expect(page.locator("[data-trail]")).toHaveCount(0);
+    });
+  });
+
   test("dal blog, la voce sotto il mouse o col focus si allarga e le altre si stringono", async ({ page, browserName }) => {
     const items = blog(page).getByRole("listitem");
     await items.first().scrollIntoViewIfNeeded();
@@ -254,9 +308,24 @@ test.describe("i gesti del mouse e della tastiera", () => {
     const title = invite(page).getByRole("heading", { name: "Lavoriamo insieme?" });
     await title.scrollIntoViewIfNeeded();
     expect(await radius(page)).toBe(0);
+    // Sullo spazio sopra il titolo c'è il punto del cursore, e niente cerchio; il punto non sparisce mai
+    const dot = page.locator("[data-cursor-dot]").filter({ visible: true });
+    const above = await title.boundingBox();
+    await page.mouse.move((above?.x ?? 0) + 20, (above?.y ?? 0) - 40, { steps: 5 });
+    await expect(dot).toHaveCount(1);
+    expect(await radius(page)).toBe(0);
     await title.hover();
     await expect.poll(() => radius(page)).toBe(200);
+    await expect(dot).toHaveCount(1);
+    // Sul fondo del titolo il cerchio grande ha tutto il suo spazio sotto, oltre il riquadro: non si taglia
+    const box = await title.boundingBox();
+    const bottom = (box?.y ?? 0) + (box?.height ?? 0) - 2;
+    await page.mouse.move((box?.x ?? 0) + 20, bottom, { steps: 5 });
+    const room = page.locator("[data-mask]").evaluate((element, y) => element.getBoundingClientRect().bottom - y, bottom);
+    expect(await room).toBeGreaterThanOrEqual(200);
+    // Uscendo il cerchio si richiude sul punto, che resta
     await page.mouse.move(5, 5, { steps: 5 });
+    await expect(dot).toHaveCount(1);
     await expect.poll(() => radius(page)).toBe(0);
     await expect(invite(page)).toMatchAriaSnapshot(`
       - heading "Lavoriamo insieme?" [level=2]
@@ -358,6 +427,10 @@ test.describe("con «riduci movimento»", () => {
   test("le scene stanno ferme e si leggono intere", async ({ page }) => {
     await page.goto("/");
     await ready(page);
+    // Il mouse non lascia la scia nell'apertura
+    await page.getByRole("heading", { level: 1 }).hover();
+    await page.mouse.move(600, 300, { steps: 10 });
+    await expect(page.locator("[data-trail]")).toHaveCount(0);
     // Il numero sotto lo schermo è già finale, e il testo è acceso tutto
     await expect(count(page)).toHaveText("120");
     expect(await opacity(letters(page).first())).toBe("1");
@@ -401,6 +474,9 @@ test.describe("con «riduci movimento»", () => {
     expect((await brand(page).boundingBox())?.height).toBeCloseTo(viewport.height, 0);
     await scrollInto(brand(page), 1);
     expect(await transform(brandWord(page))).toBe("none");
+    // La foto della sede si vede intera, in una scena alta uno schermo
+    await expect(scene(page)).toHaveCSS("mask-image", "none");
+    expect((await scene(page).locator("..").boundingBox())?.height).toBeCloseTo(viewport.height, 0);
   });
 });
 
@@ -426,6 +502,8 @@ test.describe("senza JavaScript", () => {
     expect((await brand(page).boundingBox())?.height).toBeCloseTo(viewport, 0);
     expect(await width(clientRows(page).first())).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
     await expect(blog(page).getByRole("link")).toHaveText([/Open day/, /Una nuova sede/, /Dieci anni/, /Come lavoriamo/]);
+    await expect(scene(page)).toHaveCSS("mask-image", "none");
+    await expect(office(page).getByRole("img", { name: "L'ingresso della sede" })).toBeVisible();
     expect(await radius(page)).toBe(0);
     // Il bottone dello scambio ha il testo due volte: il lettore di schermo legge il primo
     for (const name of ["Scrivici", "Leggi il blog"]) await expect(invite(page).getByRole("link", { name })).toBeVisible();

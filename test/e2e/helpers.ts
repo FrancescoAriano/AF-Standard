@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
 // Gli aiuti dei test nel browser
@@ -79,6 +80,15 @@ export async function widest(page: Page): Promise<number> {
     }
     return widest;
   });
+}
+
+/**
+ * axe-core sulla pagina, senza il righello (`scroll-ruler.tsx`): tacche, numeri e titoli sono decorazione, nascosta ai
+ * lettori di schermo (WCAG 1.4.3 non chiede contrasto alla decorazione), e si invertono sul fondo con
+ * `mix-blend-difference`, che axe non sa calcolare. La percentuale, che informa, sta su un'etichetta piena
+ */
+export function axe(page: Page) {
+  return new AxeBuilder({ page }).exclude("[data-scroll-ruler]");
 }
 
 /** Il tasto che porta al link dopo: in WebKit su macOS, come in Safari, Tab salta i link e serve Option+Tab */

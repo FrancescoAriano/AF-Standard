@@ -2,7 +2,6 @@ import type { ComponentProps } from "react";
 import { getTranslations } from "next-intl/server";
 
 import type { ArchiveNode, Term, TermNode } from "@/app/[locale]/[[...uri]]/query";
-import { ImageTrail } from "@/components/effects/image-trail";
 import { ItemList } from "@/components/item-list";
 import { NavLinks } from "@/components/nav-links";
 import { SplitText } from "@/components/split-text";
@@ -19,9 +18,8 @@ type Props = {
 };
 
 /**
- * Il template di archivi e termini: il titolo, dove il mouse lascia una scia con le immagini degli articoli elencati, i
- * filtri e le schede con «Mostra altri». I filtri sono link a pagine che esistono già, e stanno dove uno di loro è la
- * pagina aperta: il blog («Tutti») e le sue categorie, non i tag (D14)
+ * Il template di archivi e termini: il titolo, i filtri e le schede con «Mostra altri». I filtri sono link a pagine che
+ * esistono già, e stanno dove uno di loro è la pagina aperta: il blog («Tutti») e le sue categorie, non i tag (D14)
  */
 export async function ArchiveTemplate({ uri, node, categories, loadAction }: Props) {
   const t = await getTranslations("archive");
@@ -33,16 +31,14 @@ export async function ArchiveTemplate({ uri, node, categories, loadAction }: Pro
 
   return (
     <>
-      <ImageTrail images={items.flatMap(({ image }) => (image ? [image] : []))}>
-        <div className="mx-auto max-w-5xl px-6 py-24 sm:py-40">
-          <SplitText
-            text={node.__typename === "ContentType" ? node.label : node.name}
-            className="text-4xl text-balance"
-          />
-        </div>
-      </ImageTrail>
+      <div className="mx-auto max-w-5xl px-6 py-24 sm:py-40">
+        <SplitText text={node.__typename === "ContentType" ? node.label : node.name} className="text-4xl text-balance" />
+      </div>
       <div className="mx-auto grid max-w-5xl gap-12 px-6 pb-16">
-        {filters.some(({ current }) => current) && <NavLinks label={t("filters.post.label")} items={filters} />}
+        {/* Un filtro cambia titolo e schede sul posto: la pagina non scende sotto il velo e non torna in cima */}
+        {filters.some(({ current }) => current) && (
+          <NavLinks label={t("filters.post.label")} items={filters} inPlace />
+        )}
         {/* Un indirizzo nuovo è un elenco nuovo, anche se la navigazione riusa il componente */}
         <ItemList
           key={uri}

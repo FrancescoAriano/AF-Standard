@@ -14,6 +14,7 @@ import { JsonLd } from "@/components/json-ld";
 import { Marquee } from "@/components/marquee";
 import { PageTransition } from "@/components/page-transition";
 import { Popup } from "@/components/popup";
+import { ScrollRuler } from "@/components/scroll-ruler";
 import { routing } from "@/i18n/routing";
 import { today } from "@/lib/schedule";
 import { addressProps, marqueeProps, officeOf, popupProps, socialProps } from "@/templates/props";
@@ -140,6 +141,8 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             closeLabel={t("popup.close")}
           />
         )}
+        {/* Al posto della barra di scorrimento, da `xl` col mouse */}
+        <ScrollRuler />
         {/* La tenda prima del cursore: nel top layer il cursore resta sopra (`src/lib/top-layer.ts`) */}
         <PageTransition />
         <Cursor labels={messages.cursor} />

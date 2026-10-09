@@ -1,7 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-import { ready, tab } from "./helpers";
+import { axe, ready, tab } from "./helpers";
 
 // Popup e marquee del giorno (D13): li sceglie il server, quindi sono già nell'HTML. Quale si mostra fra inizio e fine
 // lo prova `test/unit/schedule.test.ts`, con le date finte; qui ci sono quelli di «Demo», attivi
@@ -60,7 +59,7 @@ test.describe("il popup", () => {
       test("il popup aperto non ha violazioni", async ({ page }) => {
         await page.goto("/");
         await expect(popup(page)).toBeVisible();
-        const { violations } = await new AxeBuilder({ page }).analyze();
+        const { violations } = await axe(page).analyze();
         expect(violations).toEqual([]);
       });
     });

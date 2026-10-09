@@ -72,12 +72,13 @@ src/
                                 componenti: passi del breadcrumb, immagini delle gallerie, sede e social
                                 dell'anagrafica, popup e marquee
     home/                       le sezioni della Home, una per file, dall'alto: hero, collage, manifesto, numbers,
-                                services, method, vision, words, work, gallery, brand, clients, blog, invite
-  components/                   header, nav-links, languages, breadcrumb, footer, hero, rich-text, item-grid,
-                                item-list (client: «Mostra altri»), term-links, json-ld; il movimento (D11, D12):
-                                page-transition (il velo), cursor, fill-button, dot-button, swap-button, split-text,
-                                reveal, mask-lines, fade-image, gallery, mobile-menu; popup e marquee (D13); lazy
-                                (i componenti coi pacchetti pesanti, in file JavaScript loro)
+                                services, method, vision, words, work, gallery, brand, clients, blog, office, invite
+  components/                   header (ferma in cima), nav-links, languages, breadcrumb, footer, hero, rich-text,
+                                item-grid, item-list (client: «Mostra altri»), term-links, json-ld; il movimento (D11,
+                                D12): page-transition (il velo), cursor, fill-button, dot-button, swap-button,
+                                split-text, reveal, mask-lines, fade-image, gallery, mobile-menu, scroll-ruler (il
+                                righello); popup e marquee (D13); lazy (i componenti coi pacchetti pesanti, in file
+                                JavaScript loro)
     effects/                    gli effetti di Olivier Larose (D15), uno per file: della Home zoom-parallax,
                                 scroll-text, count-up, hover-gallery, stacked-cards, scroll-path,
                                 perspective-sections, text-parallax, horizontal-scroll, parallax-columns, text-clip,
@@ -137,12 +138,12 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
 - **I file** hanno il tipo (`"type": "Post"`) e i campi della query con meno strati: il template per nome, traduzioni,
   termini e relazioni come indirizzi, un'immagine come `{ src, alt, width, height }`, una galleria come elenco di
   immagini, un ripetitore come elenco di righe, un link come `{ title, url }`, la data col fuso. Ciò che manca vale
-  `null`; un gruppo che il template ha c'è sempre (`seo`, `articolo`), uno che non
-  ha vale `null` se il file non lo scrive. I pezzi comuni (`text`, `image`, `link`, `dateGmt`, `translations`) stanno
-  in `src/lib/content.ts` ed escono già nella forma del CMS; la galleria (`{ nodes }`) e `optional()` (un gruppo, un
-  ripetitore o un campo che il file non scrive vale `null`) stanno nel `content.ts` della rotta. Popup e marquee, che non hanno indirizzi, sono un elenco
-  per tipo con la lingua su ogni voce (`"language": "it"`), il gruppo del template (`datiPopup`, `datiMarquee`) e le
-  date come giorni; l'`id` di un popup è lo stesso in ogni traduzione, come `databaseId`.
+  `null`; un gruppo che il template ha c'è sempre (`seo`, `articolo`), uno che non ha vale `null` se il file non lo
+  scrive. I pezzi comuni (`text`, `image`, `link`, `dateGmt`, `translations`) stanno in `src/lib/content.ts` ed escono
+  già nella forma del CMS; la galleria (`{ nodes }`) e `optional()` (un gruppo, un ripetitore o un campo che il file non
+  scrive vale `null`) stanno nel `content.ts` della rotta. Popup e marquee, che non hanno indirizzi, sono un elenco per
+  tipo con la lingua su ogni voce (`"language": "it"`), il gruppo del template (`datiPopup`, `datiMarquee`) e le date
+  come giorni; l'`id` di un popup è lo stesso in ogni traduzione, come `databaseId`.
 - **Ciò che il CMS calcola** lo ricava `src/lib/content.ts`: i contenuti di un archivio (i file con la data sotto il
   suo indirizzo) e di un termine (quelli che lo citano, senza i termini figli), dal più recente, 12 alla volta e con
   `pageInfo`, dove il cursore è la posizione del primo della pagina dopo; gli antenati di una pagina, i prefissi del
@@ -275,9 +276,9 @@ Come Yoast (D9), dal nodo della pagina e da `generalSettings`, in `generateMetad
 - **JSON-LD**: `Organization` (nome, ragione sociale, indirizzo del sito, email, telefono, partita IVA, la sede del
   piede e i social come `sameAs`), `BreadcrumbList` e `Article` (titolo, data, immagine in evidenza). Un valore `null`
   resta fuori.
-- **`sitemap.ts` e `robots.ts`** sono statici e hanno i tag delle loro query (`posts`, `taxonomies`, `media`,
-  `project`, `details`), quindi il webhook li aggiorna come le pagine; leggono il `Layout` della lingua predefinita. La sitemap dà gli indirizzi di `loadUris()`: col CMS quelli
-  di Q12, senza gli archivi; senza CMS ogni file di `content/`.
+- **`sitemap.ts` e `robots.ts`** sono statici e hanno i tag delle loro query (`posts`, `taxonomies`, `media`, `project`,
+  `details`), quindi il webhook li aggiorna come le pagine; leggono il `Layout` della lingua predefinita. La sitemap dà
+  gli indirizzi di `loadUris()`: col CMS quelli di Q12, senza gli archivi; senza CMS ogni file di `content/`.
 - **`<Analytics />`** di `@vercel/analytics/next` nel layout: lo script c'è solo sulle deployment di Vercel, e in
   locale la sua richiesta risponde 404.
 
@@ -361,8 +362,17 @@ sito senza moduli può non avere l'informativa; dove un'etichetta ha il tag, `me
   lingua porta alla traduzione o, senza (un archivio), alla sua home. Nome del sito, sede e social del menu mobile
   vengono da `loadLayout()`, già in cache. Sotto `lg` il menu sta nel menu mobile; senza JavaScript, che il menu
   mobile vuole, sta nella testata anche lì (`noscript:`). Un menu vuoto, come in una landing, toglie menu e hamburger.
-  La 404 rende la stessa testata, con le altre lingue verso le loro home; la pagina d'errore, un componente client, ne è
-  senza.
+  Da `lg` la testata è una griglia di tre colonne, col menu al centro fra il nome e le lingue (scelta dell'utente).
+  Lingue e hamburger distano 24 px (`gap-x-6`), quanto l'hamburger dal bordo (`px-6`); il menu mobile ripete la
+  stessa riga, con lingue e X nello stesso gruppo, così la X cade sull'hamburger.
+  La testata sta sempre ferma sotto il marquee (`sticky`, scelta dell'utente), alta `--header-height` di
+  `globals.css`: la sua riga col bottone del menu mobile, 6rem, e da `lg` col testo, 4,25rem. La riga non va mai a
+  capo (`NavLinks` scorre di lato), quindi l'altezza si scrive in CSS e non si misura; senza JavaScript, sotto `lg`, il
+  menu va in una seconda riga e la testata è più alta di 8 px. `--header-bottom` (marquee più testata) è dove si
+  fermano le scene `sticky` che non coprono lo schermo intero (`HorizontalScroll`, `ScrollPath`, `StackedCards`, la
+  colonna di Contatti) e dove arrivano le ancore (`scroll-padding-top`, che legge anche Lenis); quelle a tutto schermo
+  (`top-0 h-screen`) le coprono marquee e testata, come prima il marquee. La 404 rende la stessa testata, con le
+  altre lingue verso le loro home; la pagina d'errore, un componente client, ne è senza.
 - **Il breadcrumb** (D14) lo rende la pagina, in cima al `<main>`, tranne in home: la home di `breadcrumb.home`, i
   passi di `trailProps()` (`src/templates/props.ts`) e la pagina aperta, con `aria-current="page"`, e gli stessi passi
   nel JSON-LD `BreadcrumbList`. Una pagina prende gli antenati da `ancestors`; ogni altro nodo il nodo di
@@ -370,12 +380,23 @@ sito senza moduli può non avere l'informativa; dove un'etichetta ha il tag, `me
   (che non esiste) restano fuori. I termini hanno un livello sopra di sé, non tutta la catena (§6 del piano). Gli
   indirizzi del JSON-LD sono interi col `generalSettings.url` del sito; senza, come in «Demo», sono percorsi.
 - **I filtri** (D14) sono link alle pagine delle categorie, che esistono già, più «Tutti» verso l'indirizzo di
-  `archive.filters.post.href`, perché l'API non dà l'archivio a partire da un termine. Le categorie sono il campo
-  radice `categories` di `Pagina` (`hideEmpty`, nella lingua di `$language`), chiesto da ogni pagina perché la query
-  è una sola; la riga sta dove uno dei suoi link è la pagina aperta, cioè sul blog e sulle sue categorie, e il menu
-  della testata e i filtri sono lo stesso componente, `NavLinks`: una riga sola che, se non ci sta, scorre di lato,
-  perché andando a capo la sua altezza dipenderebbe dal carattere, e lo scambio fra quello di riserva e Geist farebbe
-  saltare le schede sotto (CLS 0,12 sul blog a 412 px, prima).
+  `archive.filters.post.href`, perché l'API non dà l'archivio a partire da un termine. Le categorie sono il campo radice
+  `categories` di `Pagina` (`hideEmpty`, nella lingua di `$language`), chiesto da ogni pagina perché la query è una
+  sola; la riga sta dove uno dei suoi link è la pagina aperta, cioè sul blog e sulle sue categorie, e il menu della
+  testata e i filtri sono lo stesso componente, `NavLinks`: una riga sola che, se non ci sta, scorre di lato senza barra
+  (scelta dell'utente), con l'utilità `scroll-fade-x` di `globals.css`: sfuma per 2rem il bordo da cui c'è altro, mosso
+  dallo scroll della riga (`animation-timeline: scroll(self inline)` su due proprietà registrate con `@property`), e il
+  focus resta fuori dalla sfumatura (`scroll-padding-inline`); un browser senza scroll-timeline la lascia senza barra e
+  senza sfumatura. Non muove niente, quindi resta con «riduci movimento», e il test che con «riduci movimento» non vuole
+  animazioni la esclude per nome. Tailwind 4.3 ha solo maschere ferme (`mask-x-from-*`), che sfumerebbero la prima voce
+  a riposo e l'ultima a fine corsa. Una riga, perché andando a capo la sua altezza dipenderebbe dal carattere, e lo
+  scambio fra quello di riserva e Geist farebbe saltare le schede sotto (CLS 0,12 sul blog a 412 px, prima). I filtri
+  hanno `inPlace`: niente velo (`data-transition-ignore`), niente ritorno in cima (`scroll={false}`), la riga ferma
+  sullo schermo e il focus che resta. La pagina nuova è un albero nuovo, alto quanto le sue schede, e la vecchia
+  sparisce nascosta da Activity: il browser terrebbe fermo ciò che sta sotto la pagina (scroll anchoring), e la riga
+  salterebbe di quanto cambia l'altezza, come dopo uno scroll con la rotella da «Eventi» a «Tutti». `NavLinks` ricorda
+  al clic dove stava la riga e se il link aveva il focus; montando, la pagina nuova scorre perché la sua riga stia lì, e
+  il focus va allo stesso link.
 - **«Mostra altri»** (D6) è l'action `loadMore` di `[[...uri]]/actions.ts`, che richiama `Pagina` con `$after`: la
   pagina resta statica e la sua prima pagina di schede è nell'HTML. Senza JavaScript restano le prime 12.
 - **`<main id="content">` sta in ogni pagina**: le pagine che Next tiene nascoste dopo una visita (Activity) hanno il
@@ -425,16 +446,70 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   `<html>` ha `data-transition` (`leaving`, `entering`): in `globals.css` nasconde la barra di scorrimento tenendone lo
   spazio (`scrollbar-gutter: stable`, e `--scrollbar-gap` misurato prima) e ferma con `leaving` le entrate della
   pagina nuova, che partono quando la tenda comincia a scoprirla. Con «riduci movimento» la pagina cambia subito;
-  indietro e avanti del browser non hanno velo; «Salta al contenuto» ha `data-transition-ignore`, perché il router non
-  sposterebbe il focus. Quando la tenda copre, il velo non naviga con `router.push` ma ripassa il clic al link, con
+  indietro e avanti del browser non hanno velo; «Salta al contenuto» e i filtri del blog hanno
+  `data-transition-ignore`, il primo perché il router non sposterebbe il focus, i secondi perché cambiano la pagina sul
+  posto (D14). Quando la tenda copre, il velo non naviga con `router.push` ma ripassa il clic al link, con
   `data-transition-ignore` per un attimo: la navigazione è quella di `next/link`, con le opzioni e il prefetch del link
   (per Next un `router.push` non viene da un link, e sotto il lucchetto di `instant()` avrebbe solo il guscio). Un link
   che `next/link` non prende, come quelli del testo formattato, passa da `router.push`.
 - **Il velo fra due lingue.** Un link a un'altra lingua cambia il parametro del layout radice, e Activity tiene nascosto
   il layout di prima, con la sua tenda: le tende sono una per layout, lo stato del velo (`covered`, `uncovering`) uno
   per documento. Copre la tenda del layout che se ne va; il layout che arriva, nuovo o rimostrato da Activity, scopre
-  con la sua in un `useLayoutEffect`, e quello nascosto chiude la sua. Passando all'altro layout React riprende
-  `<html>` e gli toglie gli attributi che non sono suoi, quindi `data-transition` si riscrive a ogni metà.
+  con la sua in un `useLayoutEffect`, e quello nascosto chiude la sua, tranne la tenda che sta scoprendo: in sviluppo
+  React smonta e rimonta l'effetto per prova (Strict Mode), e la pagina nuova comparirebbe di colpo. Passando all'altro
+  layout React riprende `<html>` e gli toglie gli attributi che non sono suoi, quindi `data-transition` si riscrive a
+  ogni metà.
+- **Il righello** (`src/components/scroll-ruler.tsx`, D12) sta al posto della barra di scorrimento da `xl` e col
+  mouse: `globals.css` nasconde la barra del browser alle stesse condizioni, con JavaScript (`scripting: enabled`), e il
+  componente nasce solo nel browser e solo lì (`matchMedia`), così non pesa sull'HTML né su un telefono, dove resta la
+  barra. Ha quattro parti, senza fondo: tacche e testi sono bianchi in `mix-blend-difference`, quindi neri sul chiaro e
+  bianchi sullo scuro. Ognuna sta al primo livello della pagina (il contenitore è `contents`), perché un contenitore
+  con un suo contesto le invertirebbe su di lui.
+  - Il nastro è fisso, alto quanto la pagina, e lo scroll lo sposta di quanto è scorsa (`translate3d`), nello stesso
+    fotogramma delle lettere che gli stanno accanto. Le tacche stanno in centesimi della sua altezza, col passo dei
+    numeri scelto perché stiano ad almeno 120 px. L'indicatore, fisso, sta sullo schermo alto quanto la pagina è
+    letta, quindi sempre sulla tacca della sua percentuale: la tacca del centesimo `p` sta a
+    `p·H − p·(H − schermo) = p·schermo`. Le tacche sono elementi, non un gradiente, che a posizioni frazionarie sarebbe
+    sfocato.
+  - I titoli sono gli `h2` visibili di `<main>` (Activity nasconde gli altri), alla loro posizione senza `transform` né
+    `sticky` (`offsetTop`), rimisurati quando la pagina cambia indirizzo o altezza. Ognuno è una riga di lettere che
+    resta ferma in un angolo: le lettere la lasciano col loro `transform`, calcolato dallo scroll a ogni fotogramma come
+    in getartcraft.com, quindi il volo va avanti e indietro con la rotella. I posti sono quattro: la fila in fondo
+    (piccoli, le due sezioni da leggere), il nastro (in verticale accanto alla tacca, dove la tacca entra dal basso),
+    il posto in alto (grande, quando la tacca passa il 35% dello schermo), la fila delle lette sopra di lui (piccole,
+    quando arriva il titolo dopo). Ogni passaggio dura 200 px di scroll, e ogni lettera vola per metà del passaggio, una
+    dopo l'altra, con `x` che rallenta e `y` che accelera, quindi lungo una curva; il titolo aperto lascia il posto
+    nella prima metà, prima che atterri la prima lettera del prossimo. Le misure delle lettere e della pagina si
+    prendono fuori dai fotogrammi (`offsetLeft`, rifatte quando una riga o la pagina cambiano misura): una lettura dopo
+    una scrittura, nello stesso fotogramma, farebbe ricalcolare la pagina intera. Lo scroll scrive solo il `transform`
+    e l'opacità che cambiano. Le lettere stanno in un riquadro largo 28rem, a destra: il browser inverte i colori su
+    tutto il riquadro, e a tutto schermo la Home perdeva fotogrammi. Finito il `<main>` i titoli spariscono, e lasciano
+    il posto all'invito e al piede.
+  - Fermi a metà del passaggio di un titolo verso l'alto, dopo mezzo secondo dall'ultima rotella (l'evento
+    `virtual-scroll` di Lenis) la pagina va al capo più vicino, così un titolo non resta a pezzi. Solo dopo la rotella:
+    i tasti, le ancore, la presa e gli `scrollTo` non scattano. Lo `Snap` di Lenis non basta: tira verso i suoi punti
+    anche fuori dai passaggi, dove non vola niente.
+  - Col mouse sopra la presa, il nastro si dissolve e compare la panoramica: la pagina intera nell'altezza dello
+    schermo e la linea della freccia, senza la fascia grigia della parte visibile, che l'utente ha scartato; le lettere
+    dei titoli volano accanto, dove stanno le loro sezioni, in un tempo (un `MotionValue` animato) e non con lo
+    scroll. La presa prende clic e trascinamento e li passa a Lenis, con «riduci movimento» senza scorrere. La
+    panoramica si apre solo dalla presa, e resta finché il mouse sta su presa o titoli: nella panoramica una fascia
+    trasparente, alta quanto lo schermo e larga fino al titolo più lungo (`RIGHT` più la sua larghezza in piccolo,
+    rimisurata con le lettere), prende il mouse sotto le lettere, così fra un titolo e l'altro non si esce dal
+    righello (gli eventi stanno sul contenitore `contents`), e un clic nel vuoto fra due titoli non arriva alla pagina.
+  - Un clic su un titolo porta la pagina dove lui è aperto in alto, alla fine del suo passaggio, con Lenis. Si
+    cliccano solo le lettere che si vedono: lo strato dei titoli è `pointer-events-none`, e ogni lettera prende i clic
+    (`pointer-events: auto`, scritto con `transform` e opacità) finché la sua opacità non è zero e i titoli non sono
+    finiti, tranne nella panoramica. Sul nastro le lettere stanno sotto la presa, che prende il clic per sé. Le
+    lettere restano nascoste ai lettori di schermo, che arrivano alle sezioni dai titoli della pagina.
+  - Con «riduci movimento» i titoli cambiano posto interi, a metà del passaggio, e la pagina non scatta.
+  - Lo scroll scrive solo sugli elementi che si muovono: una variabile sul contenitore la erediterebbero le settecento
+    tacche, ricalcolate a ogni fotogramma, e la Home scorsa veloce perdeva fotogrammi. La percentuale, su un'etichetta
+    piena d'accento che si legge su ogni fondo, è un componente suo, che si ridisegna da solo; le tacche sono
+    memorizzate.
+  - axe-core non sa calcolare `mix-blend-mode`, e i test lo escludono dal righello (`axe()` di `test/e2e/helpers.ts`):
+    è decorazione nascosta ai lettori di schermo, a cui WCAG 1.4.3 non chiede contrasto; ciò che informa, la
+    percentuale, sta sull'etichetta piena.
 - **Il top layer** ha un ordine solo (`raiseTopLayer()` di `src/lib/top-layer.ts`): i popover con `data-top-layer`
   tornano in cima nell'ordine del documento, la tenda e poi il cursore. Lo chiamano il velo quando apre la tenda, e
   menu mobile e popup dopo `showModal()`, senza osservare il documento. Sopra un dialog modale la tenda si vede ma è
@@ -444,10 +519,12 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   `src/lib/pointer.ts`; si vede solo con `pointer-fine:` e `motion-safe:`. Legge gli attributi più vicini alla freccia:
   `data-cursor="open"` è il cerchio con «Apri» (`cursor.open` dei messaggi, passato dal layout), un valore vuoto lo fa
   sparire (`FillButton`), `stick` lo aggancia all'elemento col magnete della guida «Sticky Cursor» (i social del
-  piede); `data-cursor-color` sceglie un tono di `TONES`: `page` dove lo sfondo è d'accento, `inverse` sui colori
-  invertiti del piede, dove il punto agganciato si fonde con l'elemento al contrario (`screen` in chiaro, `multiply` in
-  scuro), così l'icona si vede. Mentre il velo si muove resta un punto. Il punto si muove anche quando non si vede,
-  perché `FillButton` lo legge.
+  piede); `data-cursor-color` sceglie un tono di `TONES`: `page` dove lo sfondo è d'accento. Agganciato, il punto copre
+  l'elemento, e sopra di sé ne ripete il contenuto (una copia dei nodi, `cloneNode`) nel colore calcolato
+  dell'elemento, dritta e al centro: una fusione dei colori (`mix-blend-mode`) dal top layer al piede `sticky` nel
+  browser dell'utente non arrivava, e l'icona spariva (gli screenshot di Playwright la mostrano: non si prova con
+  loro). Resta agganciato nell'area tripla dell'elemento, ma non sopra un altro link o un altro `data-cursor`. Mentre
+  il velo si muove resta un punto. Il punto si muove anche quando non si vede, perché `FillButton` lo legge.
 - **`FillButton`** (`src/components/fill-button.tsx`) copre la pillola con un cerchio d'accento centrato sul punto del
   cursore (`clip-path` calcolato da `useTransform` sui motion value di `pointer.ts`), in 0,3 s come il cursore; col
   focus della tastiera nasce dal centro, col tocco niente, con «riduci movimento» il colore arriva subito.
@@ -468,19 +545,20 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
 - **Lenis** (`<ReactLenis root>` nel layout) segue le ancore e, dopo un clic su un link, ferma lo slancio; con «riduci
   movimento» segue la rotella uno a uno da sé (`respectReducedMotion`). Con un `<dialog>` modale aperto `globals.css`
   toglie lo scorrimento a `<html>` (`html:has(dialog:modal)`), e Lenis si ferma da sé (`autoToggle`); i dialog hanno
-  `data-lenis-prevent`. Le ancore si fermano sotto il marquee, perché Lenis legge `scroll-padding-top`.
+  `data-lenis-prevent`. Le ancore si fermano sotto la testata, perché Lenis legge `scroll-padding-top`.
 - **I dialog** compaiono e spariscono in dissolvenza in 0,3 s, in CSS: `@starting-style` e `display`/`overlay` con
   `allow-discrete` in `globals.css`, fermi con «riduci movimento».
-- **Il menu mobile** (`src/components/mobile-menu.tsx`, D12) è un `<dialog>` modale sotto `lg`, aperto dall'hamburger
-  in `FillButton`. Sta sotto il marquee (`--marquee-height`) e ripete in cima la riga della testata, con le stesse
-  misure, e la X tonda d'accento al posto dell'hamburger; porta il focus alla X. Le voci sono numerate, con la pagina
-  aperta in accento; in fondo sede e social, da `officeOf()`, `addressProps()` e `socialProps()` di
-  `src/templates/props.ts`, che usa anche il piede. La fascia è una copia delle voci coi colori invertiti, ritagliata
-  con `clip-path` intorno al suo centro: col mouse il punto di `src/lib/pointer.ts`, quindi entra ed esce dai bordi
-  dell'elenco con la molla del cursore; con la tastiera il centro della voce del focus, e da una voce all'altra scorre
-  in 0,3 s; col tocco non c'è; con «riduci movimento» sta sulla voce sotto la freccia. Un link a un'altra pagina lascia
-  il menu aperto, la tenda lo copre e lui si chiude quando Activity nasconde la pagina; se il velo non parte (la pagina
-  aperta, un altro sito, «riduci movimento») si chiude subito.
+- **Il menu mobile** (`src/components/mobile-menu.tsx`, D12) è un `<dialog>` modale sotto `lg`, aperto dall'hamburger in
+  `FillButton`. Sta sotto il marquee (`--marquee-height`) e ripete in cima la riga della testata, con le stesse misure,
+  e la X tonda d'accento al posto dell'hamburger; porta il focus alla X. Le voci sono numerate, con la pagina aperta in
+  accento, al centro dello spazio fra la riga e il fondo (`my-auto`); in fondo sede e social, da `officeOf()`,
+  `addressProps()` e `socialProps()` di `src/templates/props.ts`, che usa anche il piede. La fascia è una copia delle
+  voci coi colori invertiti, ritagliata con `clip-path` intorno al suo centro: col mouse il punto di
+  `src/lib/pointer.ts`, quindi entra ed esce dai bordi dell'elenco con la molla del cursore; con la tastiera il centro
+  della voce del focus, e da una voce all'altra scorre in 0,3 s; col tocco non c'è; con «riduci movimento» sta sulla
+  voce sotto la freccia. Un link a un'altra pagina lascia il menu aperto, la tenda lo copre e lui si chiude quando
+  Activity nasconde la pagina; se il velo non parte (la pagina aperta, un altro sito, «riduci movimento») si chiude
+  subito.
 - **Il popup** (`src/components/popup.tsx`, D13) è il dialog del pattern: il server lo rende chiuso, il browser lo apre
   se `localStorage` non ha `popup:{id}`, e lo ricorda chiuso con la X, con Esc o col suo link. L'`id` è lo stesso
   nelle traduzioni.
@@ -496,7 +574,10 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   movimento» e per chi è senza JavaScript, e niente esce dalla larghezza dello schermo (il test lo prova da 320 a 1920
   px):
   - `ZoomParallax` (collage): tre schermi di scroll con il collage `sticky`, i livelli crescono fino a 4–9 volte dentro
-    un riquadro `overflow-hidden`; fermo, la scena è alta uno schermo;
+    un riquadro `overflow-hidden`; fermo, la scena è alta uno schermo. Le immagini scaricano la misura dello schermo,
+    che scorrendo raggiungono o superano, e con «riduci movimento» o senza JavaScript (`scripting: none`) quella del
+    loro riquadro, in `sizes`; il controllo di `next/image` in sviluppo, che le misura appena caricate e ancora
+    piccole, non segnala più `100vw`;
   - `ScrollText` (manifesto): lo scroll scrive solo `--progress` sul paragrafo (`useMotionValueEvent`, perché i tipi di
     Motion non ammettono variabili CSS in `style`), e ogni lettera ne ricava l'opacità con `clamp()`; parte da 0 in
     CSS;
@@ -506,16 +587,17 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     solo col puntatore fine e carica le immagini alla prima riga sotto il mouse; il link della riga la copre con
     `::after`, quindi nessun antenato del link si trasforma (diventerebbe il riquadro dell'`::after`); un
     `useLayoutEffect` di pulizia la chiude quando Activity nasconde la pagina;
-  - `StackedCards` sopra `ScrollPath` (metodo): un `<ol>` di voci `sticky` sotto il marquee, che si rimpiccioliscono
-    del 5% per ogni scheda che arriva dopo; la linea è `sticky` per tutta la scena, alta più schermi, e si disegna con
-    `pathLength` dall'ingresso della scena alla sua fine. Sulle schede d'accento `data-cursor-color="page"`;
+  - `StackedCards` sopra `ScrollPath` (metodo): un `<ol>` di voci `sticky` sotto la testata, che si rimpiccioliscono
+    del 5% per ogni scheda che arriva dopo; la linea è `sticky` sotto la testata come le schede, così si fermano
+    insieme, per tutta la scena, alta più schermi, e si disegna con `pathLength` dall'ingresso della scena alla sua
+    fine. Sulle schede d'accento `data-cursor-color="page"`;
   - `PerspectiveSections` (visione): il testo su fondo d'accento, `sticky`, si allontana inclinandosi mentre l'immagine
     sale e si raddrizza; inclinate e rimpicciolite, le due scene restano dentro lo schermo;
   - `TextParallax` (parole): ogni riga ripete quattro volte il testo con la sua immagine in una pillola, parte da un
     punto diverso (`-left-[40%]`…) e scorre di 10vw da una parte o dall'altra; ferma parte dall'inizio, nella colonna;
   - `HorizontalScroll` (lavori): il server rende una striscia che si scorre a mano (`overflow-x-auto`, col focus, una
     regione col nome del titolo), ed è lo stato fermo; nel browser `ResizeObserver` misura quanto la striscia esce dallo
-    schermo, e la scena diventa alta uno schermo più quella distanza, con la striscia `sticky` sotto il marquee. La
+    schermo, e la scena diventa alta uno schermo più quella distanza, con la striscia `sticky` sotto la testata. La
     misura arriva un fotogramma dopo l'idratazione, e il browser sposta lo scroll della stessa misura (scroll
     anchoring): chi guarda non vede salti, ma per lo scroll è un salto (vedi `ScrollVelocity`). I pannelli non hanno
     link (`ponytail:`);
@@ -533,10 +615,23 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     e senza tetto un salto della pagina farebbe schizzare la riga. Ferma, il testo va a capo;
   - `ExpandGallery` (dal blog): in CSS, la voce sotto il mouse o col focus cresce (`flex-grow` da 1 a 3) e i nomi delle
     altre spariscono; il nome tiene due righe, così la fila non cambia altezza;
+  - `ImageTrail` (apertura): ogni 120 px di strada del mouse compare sotto la freccia una foto del collage, al più
+    otto; compaiono di colpo e spariscono in dissolvenza (0,5 s, `opacity` e `visibility` nella stessa transizione,
+    così finché si dissolve resta visibile). Le foto si caricano al primo movimento, e la scia sparisce quando la
+    freccia esce o Activity nasconde la pagina. Solo col mouse e senza «riduci movimento»;
+  - `ScrollMask` (sede): la foto dietro un arco SVG in `mask-image`, che cresce dal centro sempre più in fretta
+    (`mask-size`) in una scena alta due schermi e mezzo, finché il suo corpo dritto copre lo schermo. Ferma è la foto
+    intera, alta uno schermo. Qui e in `TextClip` l'immagine sta in un riquadro `absolute` dentro la scena: per `fill`
+    `next/image` vuole un genitore `relative`, `absolute` o `fixed`, e in sviluppo segnala uno `sticky`. La sezione
+    `sede` è la stessa di Contatti, che però non ha la foto: nel CMS i gruppi sono
+    per nome in tutto il progetto e le due sezioni uniscono i loro campi, quindi la query non cambia;
   - `MaskCursor` (invito): un cerchio d'accento col centro sul punto di `src/lib/pointer.ts` ritaglia (`clip-path`) uno
-    strato col testo nascosto, piccolo intorno ai figli e grande sopra; il riquadro è largo quanto lo schermo e alto
+    strato col testo nascosto: nasce dal punto del cursore sopra un figlio, e uscendo si richiude su di lui. Il punto non
+    sparisce mai, perché dello stesso colore dentro il cerchio non si vede, e uscendo non deve ricomparire; il raggio
+    non scende sotto zero, che la curva `backOut` supererebbe tornando. Il riquadro è largo quanto lo schermo e alto
     quanto il più lungo dei due testi (una copia invisibile del nascosto nella stessa cella), e il testo nascosto lo
-    legge il lettore di schermo. Accanto, `DotButton` e `SwapButton`, in CSS.
+    legge il lettore di schermo. Lo strato esce dal riquadro sopra e sotto quanto il cerchio grande, così il cerchio non
+    si taglia; i bottoni dopo di lui, posizionati, gli restano sopra. Accanto, `DotButton` e `SwapButton`, in CSS.
 - **Il piede** (`src/components/footer.tsx`) si scopre da sotto la pagina, come se stesse fermo dietro di lei:
   - `StickyFooter` è in CSS, `sticky` in cima e in fondo insieme. Finché la pagina lo copre sta fermo in fondo allo
     schermo; più alto dello schermo (un telefono basso) vince la cima, quindi si scopre dall'alto e poi scorre col
@@ -554,25 +649,24 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   - email e telefono sono `DisperseLink`: col mouse o col focus le lettere si sparpagliano in 0,75 s, in CSS; le mosse
     vengono da una formula sull'indice, le prime e le ultime più lontano. Il nome lo legge l'`aria-label`; con «riduci
     movimento» il testo si sottolinea. Lo stesso link sta nei recapiti di Contatti e nel ritorno della 404;
-  - i social sono tondi, con le icone di Font Awesome, e `data-cursor="stick"`;
+  - i social sono le icone di Font Awesome, senza bordo, in un'area tonda di 48 px con `data-cursor="stick"`: il
+    cerchio lo disegna il punto del cursore che si aggancia;
   - `ElasticLine` divide i recapiti dal nome: una curva quadratica che la freccia prende a 20 px e tiene fino a 80,
     ascoltando la finestra, e che lasciata vibra con una molla, in un secondo e mezzo; c'è anche fra il testo e i
     correlati di un articolo;
-  - `FitText` fa il nome del sito largo quanto la sua riga: misura prima del primo disegno (`useLayoutEffect`), perché
-    il piede cambierebbe altezza dopo l'idratazione, e scala il carattere a ogni cambio del blocco o della riga
-    (`ResizeObserver`); senza JavaScript va a capo.
+  - `FitText` fa il nome del sito largo quanto la sua riga, che è la colonna del piede (`max-w-5xl`), con l'inchiostro
+    delle lettere e non con la loro scatola: a quella misura il margine interno della «D» (otto centesimi del carattere)
+    si vedrebbe come uno spazio. I margini della prima e dell'ultima lettera li misura un canvas, la posizione
+    dell'ultima un `Range` sul testo, con la sua spaziatura; la riga esce a sinistra del margine della prima, in `em`.
+    Misura prima del primo disegno (`useLayoutEffect`), perché il piede cambierebbe altezza dopo l'idratazione, e scala
+    il carattere a ogni cambio del blocco o della riga (`ResizeObserver`); senza JavaScript va a capo.
 - **Le altre pagine**:
   - `ScrollProgress` (articoli e template Pagina): la barra d'accento sotto il marquee, `scaleX` dallo scroll della
     pagina; con «riduci movimento» lo segue lo stesso, perché dice dove si è, come la barra di scorrimento;
-  - `ParallaxImage` (l'immagine in evidenza di un articolo): l'immagine, più alta della cornice del 30%, scende del 15%
-    mentre la cornice esce in alto. Prima sta ferma, quindi l'HTML del server è già giusto e l'idratazione non la
-    sposta;
-  - `ImageTrail` (il titolo di blog e termini): ogni 120 px di strada del mouse compare sotto la freccia l'immagine di
-    un articolo elencato, al più otto; le immagini si caricano al primo movimento, e la scia sparisce quando la freccia
-    esce o Activity nasconde la pagina. Solo col mouse e senza «riduci movimento»;
-  - `ScrollMask` (la sede di Contatti): la foto dietro un arco SVG in `mask-image`, che cresce dal centro sempre più in
-    fretta (`mask-size`) in una scena alta due schermi e mezzo, finché il suo corpo dritto copre lo schermo. Ferma è la
-    foto intera, alta uno schermo.
+  - `ParallaxImage` (l'immagine in evidenza di un articolo, la foto in cima a Contatti con `parallax` di `Hero`):
+    l'immagine, più alta della cornice del 30%, scende del 15% mentre la cornice esce in alto. Prima sta ferma, quindi
+    l'HTML del server è già giusto e l'idratazione non la sposta;
+  - in Contatti recapiti e sede stanno in una corsia `sticky` da `lg`, sotto la testata, mentre i moduli scorrono.
 
 ## Ambiente e controlli
 
@@ -592,25 +686,27 @@ l'SMTP finto di `test/e2e/smtp.mts` sulla 2525, che rifiuta gli indirizzi di `ri
 La build ha il lucchetto di `instant()` (`EXPOSE_TESTING_API=1` accende `experimental.exposeTestingApiInProductionBuild`
 in `next.config.ts`), che una build di Vercel non ha mai.
 I test cercano gli elementi per ruolo ed etichetta; in WebKit su macOS Tab salta i link, come Safari, e si usa
-Option+Tab (`tab()` di `test/e2e/helpers.ts`). Prima di un clic su ciò che è appena entrato si aspetta `settled()`,
-che ignora le animazioni legate allo scroll; i casi della Home che scorrono aspettano anche la striscia dei lavori
-misurata, che sposta lo scroll. I popup di `content/` si aprono alla prima visita e coprono la pagina:
-`playwright.config.ts` li dà già chiusi, scrivendo in `localStorage` del contesto le loro chiavi, e solo
-`popup-marquee.spec.ts` parte senza. Firefox non apre un contesto che scrive `localStorage` con JavaScript spento,
-quindi i casi senza JavaScript partono senza memoria (`withoutJavaScript`). axe-core gira con «riduci movimento», sullo stato finale della pagina: senza, misurerebbe un'entrata a
-metà dissolvenza, e salterebbe i blocchi che aspettano trasparenti sotto lo schermo. La CI (`.github/workflows/ci.yml`) fa `check`, poi installa i browser e fa `test:e2e`, che contiene la
-build senza CMS. Passa ai passi `HELLOCMS_URL` dalle variabili del repository, `HELLOCMS_KEY` e
-`HELLOCMS_WEBHOOK_SECRET` dai segreti: nel modello sono vuote, un sito col CMS le imposta.
+Option+Tab (`tab()` di `test/e2e/helpers.ts`). Prima di un clic su ciò che è appena entrato si aspetta `settled()`, che
+ignora le animazioni legate allo scroll; i casi della Home che scorrono aspettano anche la striscia dei lavori misurata,
+che sposta lo scroll. I popup di `content/` si aprono alla prima visita e coprono la pagina: `playwright.config.ts` li
+dà già chiusi, scrivendo in `localStorage` del contesto le loro chiavi, e solo `popup-marquee.spec.ts` parte senza.
+Firefox non apre un contesto che scrive `localStorage` con JavaScript spento, quindi i casi senza JavaScript partono
+senza memoria (`withoutJavaScript`). axe-core gira con «riduci movimento», sullo stato finale della pagina: senza,
+misurerebbe un'entrata a metà dissolvenza, e salterebbe i blocchi che aspettano trasparenti sotto lo schermo. La CI
+(`.github/workflows/ci.yml`) fa `check`, poi installa i browser e fa `test:e2e`, che contiene la build senza CMS. Passa
+ai passi `HELLOCMS_URL` dalle variabili del repository, `HELLOCMS_KEY` e `HELLOCMS_WEBHOOK_SECRET` dai segreti: nel
+modello sono vuote, un sito col CMS le imposta.
 
 ## Prestazioni
 
 Ogni pagina è statica e la scarica la CDN; il JavaScript è quello della rotta, una sola per tutte le pagine, meno i
-componenti di `lazy.ts`. Misurato su `next start` (S11), compresso: 231 KB su Home, blog e Privacy, 248 su Contatti
-(Zod), 257 su un articolo con galleria (Swiper); prima di `lazy.ts` erano 272 su tutte. Il grosso è React con Next
-(circa 160 KB) e Motion (75), che servono al layout in ogni pagina.
+componenti di `lazy.ts`. Misurato su `next start`, come somma compressa (gzip) degli script che l'HTML della pagina
+cita: 271 KB su Home, blog e Privacy, 288 su Contatti (Zod), 297 su un articolo con galleria (Swiper). Il grosso è
+React con Next e Motion, che servono al layout in ogni pagina; il righello ne vale 3.
 
-Lighthouse su mobile, con la limitazione applicata (`--throttling-method=devtools`): LCP fra 1,6 e 1,8 s, CLS 0,002,
-accessibilità 100, su Home, blog, articolo, Contatti e Privacy. La stima simulata di Lighthouse (Lantern) in locale dà
+Lighthouse su mobile, con la limitazione applicata (`--throttling-method=devtools`): LCP 1,6 s su Home, articolo e
+Privacy, 1,8 sul blog, 2,2 su Contatti (la foto in cima, più alta della cornice per la parallasse); CLS 0,003;
+accessibilità 100 ovunque. La prima misura dopo `next start` trova l'ottimizzatore delle immagini a freddo, e si ripete. La stima simulata di Lighthouse (Lantern) in locale dà
 3–4 s: il JavaScript arriva prima del primo disegno, e la stima lo mette sul percorso critico. SEO 83 perché «Demo» non
 ha l'indirizzo del sito, e canonici e hreflang restano percorsi.
 
@@ -634,6 +730,7 @@ ha l'indirizzo del sito, e canonici e hreflang restano percorsi.
 | `experimental.optimisticRouting: false`      | acceso, il router di Next 16.4.0 col catch-all `[[...uri]]` ripete il prefetch di una pagina all'infinito, centinaia di volte al secondo (come vercel/next.js#97135); `navigation.spec.ts` lo prova, e dice quando si può riaccendere |
 | `experimental.exposeTestingApiInProductionBuild` | solo con `EXPOSE_TESTING_API=1`, nella build del test nel browser, per `instant()`        |
 | `prefetch` sui link del menu                 | il prefetch predefinito scarica solo il guscio comune della rotta, vuoto col catch-all    |
+| `instant = false` nella pagina `[[...uri]]`  | tutta la pagina dipende dall'indirizzo, quindi il guscio comune è vuoto e Next in sviluppo avvisa che la navigazione non è istantanea; la via dell'avviso, `params` dentro un `<Suspense>`, darebbe alla 404 lo stato 200. Le navigazioni del menu sono istantanee col `prefetch` (`instant.spec.ts`), e `ensureStatic` resta |
 
 ## Deviazioni dalle WCAG e da `AGENTS.md`
 

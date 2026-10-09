@@ -44,12 +44,12 @@ type Props = {
 /**
  * Il piede, coi colori della pagina invertiti: email e telefono grandi, che si sparpagliano sotto il mouse, chi è il
  * sito e la sua sede, i social tondi a cui il punto del cursore si aggancia, le pagine di servizio, e in fondo il nome
- * del sito a tutta larghezza, dopo una linea che il mouse piega. Il punto ha il tono `inverse` di `cursor.tsx`
+ * del sito a tutta larghezza, dopo una linea che il mouse piega
  */
 export function Footer({ name, legalName, vatNumber, address, email, phone, social, links }: Props) {
   return (
     // Tagliato ai bordi: le lettere del nome, con l'interlinea stretta, escono dalla loro riga e allungherebbero la pagina
-    <footer data-cursor-color="inverse" className="overflow-clip bg-foreground pt-16 text-background">
+    <footer className="overflow-clip bg-foreground pt-16 text-background">
       <div className="mx-auto grid max-w-5xl gap-12 px-6 pb-12 md:grid-cols-[2fr_1fr]">
         <address className="grid content-start justify-items-start gap-4 not-italic">
           {email && (
@@ -79,7 +79,7 @@ export function Footer({ name, legalName, vatNumber, address, email, phone, soci
                       href={href}
                       aria-label={label}
                       data-cursor="stick"
-                      className="flex size-12 items-center justify-center rounded-full border border-current/30"
+                      className="flex size-12 items-center justify-center rounded-full"
                     >
                       <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} className="size-5 fill-current">
                         {[path].flat().map((d) => (
@@ -106,7 +106,8 @@ export function Footer({ name, legalName, vatNumber, address, email, phone, soci
         </div>
       </div>
       <ElasticLine className="mx-6 opacity-30" />
-      <p className="px-6 pt-8 pb-6 text-[20vw] leading-[0.8] font-semibold tracking-tight uppercase">
+      {/* Largo quanto la colonna del piede, non quanto lo schermo */}
+      <p className="mx-auto max-w-5xl px-6 pt-8 pb-6 text-[20vw] leading-[0.8] font-semibold tracking-tight uppercase">
         <FitText text={name} />
       </p>
     </footer>

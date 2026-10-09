@@ -301,10 +301,11 @@ Dal prototipo, scelte dell'utente:
 
 - Una tenda del colore `--wash` scende dall'alto e copre tutto lo schermo, piede compreso; sotto di lei la pagina
   cambia, poi la tenda continua a scendere e scopre la nuova, in 1 s.
-- Le animazioni sono in JavaScript, con next-transition-router e Motion. Indietro e avanti del browser, «Mostra altri»
-  e i moduli cambiano la pagina senza velo; con «riduci movimento» la pagina cambia subito.
+- Le animazioni sono in JavaScript, con next-transition-router e Motion. Indietro e avanti del browser, «Mostra altri»,
+  i moduli e i filtri del blog (D14) cambiano la pagina senza velo; con «riduci movimento» la pagina cambia subito.
 - Finché la tenda si muove la barra di scorrimento non si vede, e il suo spazio resta sempre
-  (`scrollbar-gutter: stable`); il cursore resta, sopra la tenda. Le entrate della pagina nuova aspettano la tenda.
+  (`scrollbar-gutter: stable`); il cursore resta, sopra la tenda. Da `xl` col mouse la barra è il righello (D12). Le
+  entrate della pagina nuova aspettano la tenda.
 - **Scartate**: una tendina senza colore, una dissolvenza, le View Transitions di React.
 - next-transition-router non ha rilasci dal 2025: S6 prova per prima cosa che regga con Activity e Partial Prefetching
   di Next 16.4, e se non regge si ferma e chiede.
@@ -315,15 +316,20 @@ Dal prototipo, scelte dell'utente:
 
 - **Scroll**: Lenis nel layout, che segue anche le ancore; con «riduci movimento» segue la rotella uno a uno, e sotto
   un `<dialog>` modale si ferma.
-- **Menu mobile**, sotto `lg`, come lo screenshot di ZenFit: un `<dialog>` modale a tutto schermo, sotto il marquee,
-  con in cima la riga della testata e la X tonda d'accento al posto dell'hamburger; le voci grandi, maiuscole e
-  strette, numerate da 01 e divise da righe, con la pagina aperta in accento; in fondo la sede e i social
-  dell'anagrafica. Sulle voci una fascia d'accento a tutta larghezza segue il punto del cursore, entrando e uscendo dai
-  bordi dell'elenco, o la voce della tastiera, e dentro la fascia i colori sono invertiti. Un link verso un'altra
-  pagina lascia il menu aperto: la tenda scende sopra di lui, e lui si chiude sotto. **Scartati**: un popover, che non
-  rende inerte la pagina; la riga dei link sotto le voci; una fascia che scatta da una voce all'altra.
+- **Menu mobile**, sotto `lg`, come lo screenshot di ZenFit: un `<dialog>` modale a tutto schermo, sotto il marquee, con
+  in cima la riga della testata e la X tonda d'accento al posto dell'hamburger; le voci grandi, maiuscole e strette,
+  numerate da 01 e divise da righe, al centro dello spazio libero (2026-10-09), con la pagina aperta in accento; in
+  fondo la sede e i social dell'anagrafica. Sulle voci una fascia d'accento a tutta larghezza segue il punto del
+  cursore, entrando e uscendo dai bordi dell'elenco, o la voce della tastiera, e dentro la fascia i colori sono
+  invertiti. Un link verso un'altra pagina lascia il menu aperto: la tenda scende sopra di lui, e lui si chiude sotto.
+  **Scartati**: un popover, che non rende inerte la pagina; la riga dei link sotto le voci; una fascia che scatta da una
+  voce all'altra.
+- **Testata** (richiesta dell'utente, 2026-10-09): sempre ferma sotto il marquee, e le scene `sticky` che non
+  coprono lo schermo si fermano sotto di lei (`--header-bottom`). Da `lg` il menu sta al centro, fra il nome e le
+  lingue. **Scartata**, dopo la prova dell'utente: la testata che esce scendendo e torna risalendo, come headroom.js.
 - **Cursore**: un punto d'accento segue la freccia, che resta; sopra `data-cursor="open"` diventa un cerchio con
-  «Apri», sopra un bottone sparisce, sopra `data-cursor="stick"` si aggancia all'elemento col magnete. Il colore lo
+  «Apri», sopra un bottone sparisce, sopra `data-cursor="stick"` si aggancia all'elemento col magnete e ne ripete
+  l'icona sopra di sé (una fusione dei colori non arriva al piede in ogni browser). Il colore lo
   decide la sezione con `data-cursor-color`, uno dei pochi toni nominati: dove lo sfondo è d'accento il punto prende il
   colore della pagina. Solo col puntatore fine e senza «riduci movimento», sopra tenda e menu. **Scartate**: variabili
   `--cursor` della sezione lette con `getComputedStyle`.
@@ -331,6 +337,16 @@ Dal prototipo, scelte dell'utente:
   copre la pillola, col focus nasce dal centro. `DotButton` e `SwapButton` stanno accanto, per una sezione che vuole
   un gesto suo. **Scartati**: il magnete sul bottone, un bottone che si colora in CSS, il colore che nasce dove entra
   la freccia.
+- **Righello** (richiesta dell'utente, 2026-10-09, da getartcraft.com): da `xl`, col mouse e con JavaScript, al posto
+  della barra di scorrimento un righello alto quanto la pagina, che scorre con lei: tacche e numeri in centesimi della
+  pagina, col passo che si adatta alla sua altezza, e un indicatore d'accento con la percentuale, che cade sempre sulla
+  sua tacca. Un clic porta lì la pagina, e trascinando la si scorre. I titoli delle sezioni sono lettere che lo scroll
+  sposta lungo una curva, una dopo l'altra: dalla fila in fondo al nastro, in verticale dove sta la sezione, poi in
+  grande in alto a destra, poi in piccolo fra le lette. Fermi a metà di un passaggio, la pagina va al capo più vicino.
+  Col mouse sopra, la panoramica della pagina intera, coi titoli accanto e la linea della freccia. Un clic su un
+  titolo, anche nella panoramica, porta alla sua sezione. Niente fondo: si inverte su ciò che sta sotto.
+  **Scartati**: una striscia di fondo, che sullo scuro (il piede) era una banda grigia; il titolo che arriva a tempo
+  quando la sezione cambia, che non seguiva la rotella; nella panoramica, la fascia grigia della parte che si vede.
 - **Velocità**: il cursore che diventa «Apri» e il bottone che si colora vanno in 0,3 s con `ease-out-quint`.
 - **Entrate**: il titolo sale parola per parola, e il lettore di schermo lo legge una volta; i blocchi salgono quando
   arrivano sullo schermo; le righe di un testo salgono una per una (`MaskLines`).
@@ -380,6 +396,9 @@ Dal prototipo, scelte dell'utente:
   aperta ha `aria-current="page"`. Le pagine restano statiche e indicizzabili, e funzionano senza JavaScript. I tag
   restano nell'articolo. L'indirizzo di «Tutti» sta in `messages/` (`archive.filters.post.href`), perché l'API non dà
   l'archivio a partire da un termine. Il tetto è un filtro alla volta.
+- **Scelta dell'utente** (2026-10-09): un filtro cambia la pagina sul posto, come se filtrasse le schede: senza velo,
+  senza tornare in cima, e col focus che resta sul filtro. Restano link a pagine statiche, quindi indirizzi da
+  condividere, indietro del browser e la pagina senza JavaScript.
 
 ### D15 · Ogni componente in una sezione vera
 
@@ -421,10 +440,10 @@ campi in ogni template: `titolo` (testo, obbligatorio), `sottotitolo`, `immagine
 | Parte             | Componenti                                                                                    | Dati                         |
 | ----------------- | --------------------------------------------------------------------------------------------- | ---------------------------- |
 | Marquee           | `Marquee`                                                                                     | `marquees`                   |
-| Testata (la rende la pagina) | nome del sito, menu, `Languages`, `MobileMenu`, l'hamburger in `FillButton`        | `navigation`, anagrafica, traduzioni del nodo |
-| Movimento         | `Lenis`, `PageTransition`, `Cursor`                                                           | —                            |
+| Testata (la rende la pagina) | nome del sito, menu, `Languages`, `MobileMenu`, l'hamburger in `FillButton` | `navigation`, anagrafica, traduzioni del nodo |
+| Movimento         | `Lenis`, `PageTransition`, `Cursor`, `ScrollRuler` (da `xl`, al posto della barra)            | gli `h2` della pagina        |
 | Breadcrumb        | `Breadcrumb` e il suo JSON-LD, tranne in home                                                 | `ancestors`, `genitore`      |
-| Piede             | `StickyFooter`; `TextPath` con l'invito a scrivere, verso Contatti; `ElasticLine` fra le parti; email e telefono in `DisperseLink`; social tondi con `data-cursor="stick"`; `FitText` col nome del sito a tutta larghezza | anagrafica, `footer` dei messaggi |
+| Piede             | `StickyFooter`; `TextPath` con l'invito a scrivere, verso Contatti; `ElasticLine` fra le parti; email e telefono in `DisperseLink`; social senza bordo (scelta dell'utente, 2026-10-09) con `data-cursor="stick"`; `FitText` col nome del sito largo quanto la colonna (2026-10-09) | anagrafica, `footer` dei messaggi |
 | Popup             | `Popup`                                                                                       | `popups`                     |
 | Dati e visite     | JSON-LD `Organization`, `Analytics`                                                           | anagrafica                   |
 
@@ -432,7 +451,7 @@ campi in ogni template: `titolo` (testo, obbligatorio), `sottotitolo`, `immagine
 
 | #   | Sezione e campi                                                                                | Componenti                          |
 | --- | ---------------------------------------------------------------------------------------------- | ----------------------------------- |
-| 1   | `hero`: titolo, sottotitolo, cta (senza immagine: la prima immagine è il collage)               | `SplitText`, `Reveal`, `FillButton` |
+| 1   | `hero`: titolo, sottotitolo, cta (senza immagine: la prima immagine è il collage)               | `SplitText`, `Reveal`, `FillButton`; `ImageTrail` con le foto del collage (2026-10-09) |
 | 2   | `collage`: `immagini` (galleria, da 3 a 7)                                                      | `ZoomParallax`                      |
 | 3   | `manifesto`: `testo`                                                                           | `ScrollText`                        |
 | 4   | `numeri`: `titolo`, `elenco` (ripetitore, al più 4: `valore` numero, `etichetta`)              | `MaskLines`, `CountUp`              |
@@ -445,20 +464,24 @@ campi in ogni template: `titolo` (testo, obbligatorio), `sottotitolo`, `immagine
 | 11  | `marchio`: `parola`, `immagine`                                                                | `TextClip`                          |
 | 12  | `clienti`: `righe` (ripetitore, al più 2: `testo`)                                             | `ScrollVelocity`                    |
 | 13  | `dal-blog`: `titolo`, `articoli` (relazione con gli articoli, al più 4)                        | `ExpandGallery`                     |
-| 14  | `invito`: `titolo`, `nascosto`, `cta` e `secondaria` (link)                                    | `MaskCursor`, `DotButton`, `SwapButton` |
+| 14  | `sede`: `titolo`, `testo`, `immagine` (la stessa sezione di Contatti; 2026-10-09)               | `ScrollMask`                        |
+| 15  | `invito`: `titolo`, `nascosto`, `cta` e `secondaria` (link)                                    | `MaskCursor`, `DotButton`, `SwapButton` |
 
 **Blog** (`/blog/`, l'archivio degli articoli) e le pagine dei termini (`/category/…/`, `/tag/…/`): il titolo in
-`SplitText`, con `ImageTrail` che lascia sotto il mouse le immagini degli articoli elencati; i filtri delle categorie
-(D14); le schede in `ItemGrid` (`FadeImage`, `data-cursor="open"`); «Mostra altri» in `ItemList`, con `FillButton`.
+`SplitText` (`ImageTrail` è passato all'apertura della Home, per scelta dell'utente, 2026-10-09); i filtri delle
+categorie (D14); le schede in `ItemGrid` (`FadeImage`, `data-cursor="open"`); «Mostra altri» in `ItemList`, con
+`FillButton`.
 
 **Articolo** (`/blog/{slug}/`, template Articolo): `ScrollProgress`; il titolo in `SplitText`, la data, categorie e tag
 in `TermLinks`; l'immagine in evidenza in `ParallaxImage`; la sezione `articolo`: `sommario` (testo, nelle schede e
 come descrizione), `testo` (testo formattato, in `RichText`), `galleria` (al più 12, in `Gallery` con Swiper),
 `correlati` (relazione con gli articoli, al più 3, in `ItemGrid`), con `ElasticLine` fra testo e correlati.
 
-**Contatti** (template Contatti): `hero` con l'immagine; i moduli «contatti» e «preventivo» in `SiteForm`, accanto ai
-recapiti dell'anagrafica (email e telefono in `DisperseLink`); `sede` (`titolo`, `testo`, `immagine`) in `ScrollMask`,
-la foto della sede che si apre da una forma, con l'indirizzo.
+**Contatti** (template Contatti): `hero` con l'immagine, la foto della sede, in `ParallaxImage`; i moduli «contatti»
+e «preventivo» in `SiteForm`, accanto ai recapiti dell'anagrafica (email e telefono in `DisperseLink`) e alla `sede`
+(`titolo`, `testo`: l'indirizzo e gli orari), fermi nella loro corsia mentre i moduli scorrono. **Scelta dell'utente**
+(2026-10-09): `ScrollMask` passa alla sede della Home, la parallasse va sulla foto in cima, che è quella della sede, e
+la sede di Contatti non ha una foto sua.
 
 **Privacy** (template Pagina, il template generico di ogni altra pagina): `hero` senza immagine, `contenuto` (`testo`,
 testo formattato, in `RichText`), `ScrollProgress`.

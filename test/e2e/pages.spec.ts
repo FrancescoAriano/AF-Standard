@@ -1,9 +1,9 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { ready, settled, tab, widest, withoutJavaScript } from "./helpers";
+import { ready, tab, widest, withoutJavaScript } from "./helpers";
 
-// Gli effetti fuori dalla Home (§3 del piano): il piede e l'invito di ogni pagina, l'articolo, il blog, Contatti e la
-// 404. Ognuno risponde allo scroll o al mouse, è fermo con «riduci movimento» e si legge senza JavaScript
+// Gli effetti fuori dalla Home (§3 del piano): il piede e l'invito di ogni pagina, l'articolo, Contatti e la 404.
+// Ognuno risponde allo scroll o al mouse, è fermo con «riduci movimento» e si legge senza JavaScript
 
 const footer = (page: Page) => page.getByRole("contentinfo");
 const invite = (page: Page) => page.getByRole("link", { name: "Parliamo del vostro lavoro" });
@@ -21,25 +21,14 @@ const scale = (locator: Locator) => locator.evaluate((element) => new DOMMatrix(
 const shift = (locator: Locator) => locator.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).f);
 /** Ciò che la parallasse sposta: il primo figlio della cornice dell'immagine in evidenza */
 const parallax = (page: Page) => page.getByRole("img", { name: "L'ufficio di Demo a Milano" }).first().locator("../..");
-const trail = (page: Page) => page.locator("[data-trail]").filter({ visible: true });
-const scene = (page: Page) => page.locator("[data-mask-scene]");
-/** L'altezza dell'arco della sede, in pixel */
-const maskHeight = (page: Page) =>
-  scene(page).evaluate((element) => Number.parseFloat(getComputedStyle(element).maskSize.split(" ")[1] ?? ""));
+/** Ciò che la parallasse sposta in Contatti: la foto in cima, l'unica, quella della sede */
+const contactPhoto = (page: Page) => page.getByRole("img", { name: "L'ingresso della sede" }).locator("../..");
 
 /** In fondo alla pagina, o `distance` pixel prima */
 async function bottom(page: Page, distance = 0) {
   await page.evaluate((distance) => {
     scrollTo({ top: document.documentElement.scrollHeight - innerHeight - distance, behavior: "instant" });
   }, distance);
-}
-
-/** Scorre fino a una frazione della scena: a 0 la sua cima è in cima allo schermo, a 1 il suo fondo in fondo */
-async function scrollInto(locator: Locator, fraction: number) {
-  await locator.evaluate((element, fraction) => {
-    const box = element.getBoundingClientRect();
-    scrollTo({ top: scrollY + box.top + (box.height - innerHeight) * fraction, behavior: "instant" });
-  }, fraction);
 }
 
 test.describe("il piede", () => {
@@ -124,18 +113,35 @@ test.describe("il piede", () => {
     await expect(letter(phone)).not.toHaveCSS("translate", "none");
   });
 
-  test("il nome del sito riempie la sua riga, da 320 a 1920 px", async ({ page }) => {
+  test("il nome del sito riempie con le sue lettere la colonna del piede, da 320 a 1920 px", async ({ page }) => {
     const name = footer(page).getByText("Demo", { exact: true });
     for (const width of [320, 1280, 1920]) {
       await page.setViewportSize({ width, height: 800 });
-      // Lo spazio della riga, senza il suo padding
-      const room = await name.evaluate((element) => {
-        const box = element.parentElement;
-        if (!box) return 0;
-        const { paddingLeft, paddingRight } = getComputedStyle(box);
-        return box.clientWidth - Number.parseFloat(paddingLeft) - Number.parseFloat(paddingRight);
-      });
-      await expect.poll(async () => (await name.boundingBox())?.width ?? 0, { message: `a ${width} px` }).toBeCloseTo(room, -1);
+      // Dove comincia l'inchiostro della prima lettera e finisce quello dell'ultima, rispetto alla colonna senza padding
+      const edges = () =>
+        name.evaluate((element) => {
+          const text = element.firstChild;
+          const box = element.parentElement;
+          const context = document.createElement("canvas").getContext("2d");
+          if (!(text instanceof Text) || !box || !context) return null;
+          const style = getComputedStyle(element);
+          context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          const range = document.createRange();
+          range.setStart(text, text.length - 1);
+          range.setEnd(text, text.length);
+          const content = text.data.toUpperCase();
+          const left = element.getBoundingClientRect().left - context.measureText(content[0] ?? "").actualBoundingBoxLeft;
+          const right = range.getBoundingClientRect().left + context.measureText(content.at(-1) ?? "").actualBoundingBoxRight;
+          const outer = box.getBoundingClientRect();
+          const { paddingLeft, paddingRight } = getComputedStyle(box);
+          const [start, end] = [outer.left + Number.parseFloat(paddingLeft), outer.right - Number.parseFloat(paddingRight)];
+          // Lo scarto più grande fra le lettere e la colonna, ai due lati
+          return { gap: Math.max(Math.abs(left - start), Math.abs(end - right)), room: end - start };
+        });
+      // Due pixel: `FitText` lascia mezzo pixel di carattere, per non rimisurare all'infinito
+      await expect.poll(async () => (await edges())?.gap ?? Infinity, { message: `a ${width} px` }).toBeLessThanOrEqual(2);
+      // Al più la colonna del sito, `max-w-5xl` (1024 px) senza i 24 px di margine per lato
+      expect((await edges())?.room, `a ${width} px`).toBeLessThanOrEqual(976);
     }
   });
 });
@@ -184,53 +190,35 @@ test.describe("l'articolo", () => {
   });
 });
 
-test.describe("il blog", () => {
-  const band = (page: Page) => page.getByRole("heading", { level: 1 }).locator("../../..");
-
-  test("il mouse lascia sul titolo una scia di immagini, al più otto, che sparisce quando esce", async ({ page }) => {
-    await page.goto("/blog/");
-    await ready(page);
-    await settled(page);
-    const box = await band(page).boundingBox();
-    const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
-    await page.mouse.move(10, y);
-    for (let x = 10; x < (box?.width ?? 0) - 10; x += 40) await page.mouse.move(x, y + (x % 80) - 20);
-    await expect.poll(() => trail(page).count()).toBe(8);
-    // Il titolo resta sopra la scia
-    const title = await page.getByRole("heading", { level: 1 }).boundingBox();
-    const above = await page.evaluate(
-      ([x, y]) => Boolean(document.elementFromPoint(x ?? 0, y ?? 0)?.closest("h1")),
-      [(title?.x ?? 0) + 10, (title?.y ?? 0) + (title?.height ?? 0) / 2],
-    );
-    expect(above).toBe(true);
-    await page.mouse.move(10, (box?.y ?? 0) + (box?.height ?? 0) + 100, { steps: 3 });
-    await expect(trail(page)).toHaveCount(0);
-  });
-
-  test.describe("col tocco", () => {
-    test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
-    test.skip(({ browserName }) => browserName === "firefox", "Firefox non emula un puntatore grossolano");
-
-    test("la scia non c'è", async ({ page }) => {
-      await page.goto("/blog/");
-      await ready(page);
-      await page.getByRole("heading", { level: 1 }).tap();
-      await expect(page.locator("[data-trail]")).toHaveCount(0);
-    });
-  });
-});
-
 test.describe("Contatti", () => {
-  test("la foto della sede si apre da un arco finché copre lo schermo", async ({ page }) => {
+  test.beforeEach(async ({ page }) => {
     await page.goto("/contatti/");
     await ready(page);
-    const viewport = page.viewportSize() ?? { width: 0, height: 0 };
-    await scrollInto(scene(page).locator(".."), 0);
-    // All'inizio l'arco è alto sei decimi dello schermo, al più; alla fine il suo corpo dritto copre tutto
-    await expect.poll(() => maskHeight(page)).toBeCloseTo(Math.min(viewport.height * 0.6, viewport.width * 0.98), 0);
-    await scrollInto(scene(page).locator(".."), 1);
-    await expect.poll(() => maskHeight(page)).toBeGreaterThan(viewport.height * 3.5);
-    await expect(page.getByRole("img", { name: "L'ingresso della sede" })).toBeVisible();
+  });
+
+  test("i recapiti e la sede restano fermi nella loro corsia mentre i moduli scorrono", async ({ page }) => {
+    const lane = page.getByRole("heading", { name: "Recapiti" });
+    const top = () => lane.evaluate((element) => Math.round(element.getBoundingClientRect().top));
+    await lane.evaluate((element) => scrollTo({ top: scrollY + element.getBoundingClientRect().top, behavior: "instant" }));
+    const still = await top();
+    await page.evaluate(() => scrollBy({ top: 300, behavior: "instant" }));
+    expect(await top()).toBe(still);
+    await expect(lane).toBeInViewport();
+    await expect(page.getByRole("heading", { name: "La sede" })).toBeInViewport();
+    await expect(page.getByText("Via Roma 1, Milano. Dal lunedì al venerdì")).toBeInViewport();
+    // La foto è una sola, in cima
+    await expect(page.getByRole("img", { name: "L'ingresso della sede" })).toHaveCount(1);
+  });
+
+  test("la foto in cima, uscendo dallo schermo, scende più piano della pagina", async ({ page }) => {
+    const frame = contactPhoto(page).locator("..");
+    expect(await shift(contactPhoto(page))).toBe(0);
+    await frame.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      scrollTo({ top: scrollY + box.top + box.height / 2, behavior: "instant" });
+    });
+    const height = (await frame.boundingBox())?.height ?? 0;
+    await expect.poll(() => shift(contactPhoto(page))).toBeCloseTo(height * 0.075, -1);
   });
 });
 
@@ -267,18 +255,11 @@ test.describe("con «riduci movimento»", () => {
     await ready(page);
     await parallax(page).locator("..").evaluate((element) => scrollTo({ top: scrollY + element.getBoundingClientRect().bottom, behavior: "instant" }));
     expect(await shift(parallax(page))).toBe(0);
-    // Il mouse non lascia la scia
-    await page.goto("/blog/");
-    await ready(page);
-    const title = page.getByRole("heading", { level: 1 });
-    await title.hover();
-    await page.mouse.move(600, 300, { steps: 10 });
-    await expect(page.locator("[data-trail]")).toHaveCount(0);
-    // La foto della sede si vede intera, in una scena alta uno schermo
+    // Anche la foto in cima a Contatti
     await page.goto("/contatti/");
     await ready(page);
-    await expect(scene(page)).toHaveCSS("mask-image", "none");
-    expect((await scene(page).locator("..").boundingBox())?.height).toBeCloseTo(page.viewportSize()?.height ?? 0, 0);
+    await contactPhoto(page).locator("..").evaluate((element) => scrollTo({ top: scrollY + element.getBoundingClientRect().bottom, behavior: "instant" }));
+    expect(await shift(contactPhoto(page))).toBe(0);
   });
 });
 
@@ -296,7 +277,7 @@ test.describe("senza JavaScript", () => {
     await page.goto("/blog/nuova-sede/");
     expect(await shift(parallax(page))).toBe(0);
     await page.goto("/contatti/");
-    await expect(scene(page)).toHaveCSS("mask-image", "none");
+    expect(await shift(contactPhoto(page))).toBe(0);
     await expect(page.getByRole("img", { name: "L'ingresso della sede" })).toBeVisible();
   });
 });

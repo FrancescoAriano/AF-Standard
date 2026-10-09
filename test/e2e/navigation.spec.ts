@@ -1,7 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-import { ready, tab } from "./helpers";
+import { axe, ready, tab, veil, watchVeil } from "./helpers";
 
 // Navigazione, lingue, 404 e accessibilità, sulle pagine di «Demo» in content/
 
@@ -18,6 +17,20 @@ test("il menu porta alle pagine e segna quella aperta", async ({ page }) => {
   await menu.getByRole("link", { name: "Contatti" }).click();
   await expect(page).toHaveURL("/contatti/");
   await expect(menu.getByRole("link", { name: "Blog" })).not.toHaveAttribute("aria-current");
+});
+
+test("la testata resta in cima scorrendo, e le scene ferme si fermano sotto di lei", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  const header = page.getByRole("banner");
+  const card = page.locator("li.sticky").first();
+  // Oltre la prima scheda del metodo, ferma: la testata è sullo schermo, e la scheda comincia dove lei finisce
+  await card.evaluate((element) =>
+    scrollTo({ top: scrollY + element.getBoundingClientRect().top + 100, behavior: "instant" }),
+  );
+  await expect(header).toBeInViewport({ ratio: 1 });
+  const bottom = await header.evaluate((element) => Math.round(element.getBoundingClientRect().bottom));
+  await expect.poll(() => card.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(bottom);
 });
 
 test("un'altra lingua porta alla traduzione della pagina", async ({ page }) => {
@@ -46,6 +59,47 @@ test("un articolo dice dove sta", async ({ page }) => {
   const breadcrumb = page.getByRole("navigation", { name: "Percorso" });
   await expect(breadcrumb.getByRole("link")).toHaveText(["Home", "Articoli"]);
   await expect(breadcrumb.locator("[aria-current=page]")).toHaveText("Come lavoriamo");
+});
+
+test("un filtro cambia le schede sul posto: senza velo, con la sua riga ferma e il focus", async ({ page }) => {
+  await watchVeil(page);
+  await page.goto("/category/eventi/");
+  await ready(page);
+  const filters = page.getByRole("navigation", { name: "Categorie" });
+  const top = () => filters.evaluate((element) => element.getBoundingClientRect().top);
+  // Con la rotella, come chi legge: la pagina di «Tutti» è più alta, e il browser sposterebbe lo scroll di quanto cresce
+  await page.mouse.move(600, 400);
+  await page.mouse.wheel(0, 400);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(390);
+  const still = await top();
+  await filters.getByRole("link", { name: "Tutti" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/blog/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Articoli");
+  await expect(filters.getByRole("link", { name: "Tutti" })).toBeFocused();
+  // Al pixel: Firefox scorre anche di frazioni
+  expect(Math.abs((await top()) - still)).toBeLessThanOrEqual(1);
+  expect((await veil(page)).started).toBe(0);
+});
+
+test.describe("i filtri su un telefono", () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test("scorrono di lato senza barra, e sfumano solo dal lato dove c'è altro", async ({ page }) => {
+    await page.goto("/blog/");
+    const filters = page.getByRole("navigation", { name: "Categorie" });
+    await expect(filters).toHaveCSS("scrollbar-width", "none");
+    const edges = () =>
+      filters.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return [style.getPropertyValue("--fade-left"), style.getPropertyValue("--fade-right")];
+      });
+    // La sfumatura la muove lo scroll della riga: un browser che non lo sa fare, come Firefox, non sfuma niente
+    const timeline = await page.evaluate(() => CSS.supports("animation-timeline", "scroll()"));
+    await expect.poll(edges).toEqual(timeline ? ["0px", "32px"] : ["0px", "0px"]);
+    await filters.evaluate((element) => element.scrollTo({ left: element.scrollWidth, behavior: "instant" }));
+    await expect.poll(edges).toEqual(timeline ? ["32px", "0px"] : ["0px", "0px"]);
+  });
 });
 
 test("«Mostra altri» porta gli articoli dopo i primi 12, col focus sul primo nuovo", async ({ page }) => {
@@ -104,7 +158,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     for (const path of PAGES) {
       test(`${path} non ha violazioni`, async ({ page }) => {
         await page.goto(path);
-        const { violations } = await new AxeBuilder({ page }).analyze();
+        const { violations } = await axe(page).analyze();
         expect(violations).toEqual([]);
       });
     }

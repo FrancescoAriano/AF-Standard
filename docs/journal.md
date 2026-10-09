@@ -17,6 +17,138 @@ Modello:
 
 ---
 
+## 2026-10-09 · Dopo S11 — Verifica prima del commit
+
+- **Fatto**: i controlli di S11 rifatti sulle sette prove dell'utente: `check` verde, tranne la parità del `Layout`
+  (`generalSettings.url`); 389 casi nel browser nei tre motori, al primo giro; Lighthouse mobile con accessibilità 100
+  e CLS 0,003 su cinque pagine; `web-design-guidelines` sui file cambiati, senza problemi nuovi. Corretti i testi
+  rimasti alla testata che tornava o al marquee (ancore, metodo, lavori, corsia di Contatti) e `office` fra le sezioni;
+  l'id del popup di `content/` è quello del seed rifatto.
+- **Deviazioni dal piano**: nessuna.
+- **Pattern nuovi**: nessuno.
+- **Debiti**: la parità del `Layout` col CMS locale; `theme-color` e `translate="no"` della rassegna di S11.
+- **Per la prossima sessione**: il seed del CMS dà id nuovi a ogni giro, e dopo un seed l'id dei popup di `content/`
+  va riallineato. Il JavaScript si misura come in Prestazioni di `docs/architecture.md`: con quel metodo il commit di
+  S11 dava 268 KB, e i 231 scritti allora venivano da un'altra misura. In uno script zsh una variabile `path` svuota il
+  `PATH`.
+
+## 2026-10-09 · Dopo S11 — Settima prova dell'utente
+
+- **Fatto**: un clic su un titolo del righello, anche nella panoramica, porta alla sua sezione; nella panoramica una
+  fascia trasparente, larga fino al titolo più lungo, la tiene aperta da un titolo all'altro; via la fascia grigia
+  della parte visibile, che all'utente non piaceva. La testata sempre ferma in cima (via `Headroom`), con le scene
+  `sticky` sotto di lei (`--header-bottom`). Nel piede il punto agganciato ripete l'icona sopra di sé, e si stacca su
+  un altro link anche dentro l'area dell'aggancio. Le immagini del collage hanno `sizes` per «riduci movimento» e
+  senza JavaScript, dove restano piccole: via il warning di `next/image` su `100vw`; `ScrollMask` e `TextClip` danno
+  all'immagine un genitore `absolute`, via il warning sullo `sticky`. Un giro di tutte le pagine nelle due lingue, a
+  375, 768 e 1440 px e scorse fino in fondo, non dà più messaggi di `next/image`. I filtri e il menu della testata
+  scorrono di lato senza barra, sfumati dal lato dove c'è altro (`scroll-fade-x`); lingue e hamburger a 24 px. Un
+  giro di overflow su tutte le pagine, nelle due lingue, da 320 a 430 px in Chromium e WebKit (e a 768 e 1024 in
+  Chromium), col menu e il popup aperti, non trova scroll di lato né testo che esce o sborda.
+- **Deviazioni dal piano**: D12 con la testata sempre ferma (headroom scartato), col cursore senza fusione e con la
+  panoramica senza la parte visibile; il tono `inverse` del cursore non c'è più. Scartata: un'attesa di 300 ms prima
+  di chiudere la panoramica, che non bastava a passare da un titolo a uno lontano.
+- **Pattern nuovi**: nessuno.
+- **Debiti**: la parità di Contatti col CMS aspetta il seed, quella del `Layout` resta.
+- **Per la prossima sessione**: la fusione del punto sull'icona del piede, che nel browser dell'utente spariva, negli
+  screenshot di Playwright c'era in tutti e tre i motori, anche a 2560 px: un difetto del compositore non si prova
+  con uno screenshot. Le lettere del righello sul nastro stanno sotto la presa, che prende il clic per sé. Turbopack
+  può servire un `globals.css` vecchio: in sviluppo un file allungato dalla shell (`cat >>`) non si ricompila, nemmeno
+  con `touch`, finché non lo salva l'editor; la build di produzione, con la cache su disco di Next 16.4
+  (`turbopackFileSystemCacheForBuild`), ha dato più volte il CSS di una modifica prima, e i test nel browser ci
+  giravano sopra. Quando un cambio di CSS non si vede nella build, si svuota `.next/cache/turbopack`.
+
+## 2026-10-09 · Dopo S11 — Sesta prova dell'utente
+
+- **Fatto**: i titoli del righello come in getartcraft.com: ognuno è fatto di lettere che lo scroll sposta, una dopo
+  l'altra e lungo una curva, fra la fila in fondo, il nastro (in verticale), il posto grande in alto e le lette; fermi
+  a metà di un passaggio, la pagina va al capo più vicino. Col mouse sopra, le lettere volano accanto alla panoramica.
+  Il nastro è fisso e spostato dallo scroll, insieme alle lettere; il `<body>` non è più `relative`.
+- **Deviazioni dal piano**: D12 coi titoli in lettere e lo scatto; scartato il titolo che arrivava a tempo.
+- **Pattern nuovi**: nessuno.
+- **Debiti**: la parità di Contatti col CMS aspetta il seed, quella del `Layout` resta.
+- **Per la prossima sessione**: nel riferimento il volo segue lo scroll (fermi, le lettere restano a metà) e lo scatto
+  parte solo dalla rotella, mezzo secondo dopo: misurato con Playwright su getartcraft.com, prima di scriverlo.
+  I test del righello aspettano che le lettere siano disegnate: prima la rotella non arriva al righello. Un
+  riquadro in `mix-blend-difference` costa quanto è grande: a tutto schermo la Home scorsa veloce perdeva un
+  fotogramma su quindici (il test dei clienti), a 28rem quasi niente.
+
+## 2026-10-09 · Dopo S11 — Quinta prova dell'utente
+
+- **Fatto**: il righello come quello di getartcraft.com: senza fondo, in `mix-blend-difference`; il titolo della
+  sezione aperta in alto a destra, con le lettere che arrivano lungo una curva; la panoramica della pagina col mouse
+  sopra. Nasce solo nel browser e da `xl`. Due casi nel browser in più, e `axe()` fra gli aiuti dei test.
+- **Deviazioni dal piano**: D12 col righello completo; la striscia di fondo scartata. Il righello è escluso da axe,
+  come decorazione (in `docs/architecture.md`).
+- **Pattern nuovi**: nessuno.
+- **Debiti**: la parità di Contatti col CMS aspetta il seed, quella del `Layout` resta. In Firefox sotto carico la
+  Home a volte non si idrata in 5 s (`ready()`), già prima del righello.
+- **Per la prossima sessione**: una variabile CSS scritta a ogni fotogramma su un contenitore la ricalcolano tutti i
+  suoi discendenti: si scrive sull'elemento che la usa. Un elemento in `mix-blend-mode` dentro un contenitore con un
+  suo contesto (fisso con `z-index`) si inverte sul contenitore, non sulla pagina. Gli script di prova si lanciano
+  dallo scratchpad: i file che scrivono finiscono nella cartella da cui partono.
+
+## 2026-10-09 · Dopo S11 — Quarta prova dell'utente
+
+- **Fatto**: il cerchio dell'invito nasce dal punto del cursore e si richiude su di lui, che non sparisce più; il nome
+  nel piede allinea l'inchiostro delle lettere alla colonna (`FitText`); `ScrollRuler`, il righello al posto della
+  barra di scorrimento da `xl`, dal sito che l'utente ha indicato (getartcraft.com/apps). Un caso nel browser per
+  ognuno.
+- **Deviazioni dal piano**: D11 e D12 col righello, scelta dell'utente; il `<body>` è `relative`, per il nastro.
+- **Pattern nuovi**: nessuno.
+- **Debiti**: la parità di Contatti col CMS aspetta il seed, quella del `Layout` resta.
+- **Per la prossima sessione**: un test che muove la freccia fino al bordo destro, da `xl`, passa sul righello. Un
+  glifo grande ha ai lati un margine suo, che `measureText` dà in `actualBoundingBoxLeft` e `actualBoundingBoxRight`.
+
+## 2026-10-09 · Dopo S11 — Terza prova dell'utente
+
+- **Fatto**: la scia sparisce in dissolvenza e sta solo nell'apertura della Home; il cerchio dell'invito sullo spazio
+  intorno è grande quanto il punto; il nome nel piede largo quanto la colonna; la riga dei filtri resta ferma sullo
+  schermo cambiando categoria; in Contatti la sede nella corsia ferma e una foto sola, quella della sede, in cima; le
+  voci del menu mobile al centro. Un caso nel browser per ognuno, tranne il menu mobile.
+- **Deviazioni dal piano**: §3 (blog, Contatti, piede) e D12 (menu mobile) con le scelte dell'utente; in
+  `../HelloCMS/scripts/demo.ts` Contatti ha la sezione `sede` senza foto e la foto della sede in cima, ancora da
+  committare là e da scrivere nel database col seed.
+- **Pattern nuovi**: nessuno.
+- **Debiti**: la parità di Home e Contatti col CMS è rossa finché il seed non è rifatto, oltre a quella del `Layout`.
+  Swiper resta solo nella galleria degli articoli: l'utente non l'aveva vista, e un carosello nuovo aspetta la sua
+  scelta.
+- **Per la prossima sessione**: lo scroll anchoring sposta lo scroll quando Activity scambia due pagine di altezza
+  diversa, dopo uno scroll con la rotella e non dopo `scrollTo`. Con la macchina carica (load average oltre 30, coi dev
+  server e l'editor aperti) i test di Firefox vanno in timeout a catena, anche `setViewportSize`: si ripetono coi casi
+  caduti (`--last-failed`) e meno processi.
+
+## 2026-10-09 · Dopo S11 — Seconda prova dell'utente
+
+- **Fatto**: il velo fra due lingue scopre anche in sviluppo; i filtri del blog cambiano la pagina sul posto, col focus
+  che resta; il cerchio dell'invito non si taglia ai bordi; il menu della testata al centro; `ScrollMask` nella sezione
+  `sede` della Home (nuova, prima dell'invito), `ImageTrail` anche nell'apertura della Home, con le foto del collage; in
+  Contatti la foto in cima in parallasse (`parallax` di `Hero`) e i recapiti in una corsia `sticky`. Un caso nel
+  browser per ognuno, tranne il velo in sviluppo.
+- **Deviazioni dal piano**: D11, D14 e §3 aggiornati con le scelte dell'utente; la sezione `sede` anche nel template Home
+  di `../HelloCMS/scripts/demo.ts`, lasciato da committare là, col seed sul database da rifare.
+- **Pattern nuovi**: link che cambiano la pagina sul posto → `inPlace` di `nav-links.tsx`.
+- **Debiti**: finché il seed del CMS non è rifatto, la parità della Home è rossa (manca `sede`), oltre a quella del
+  `Layout`; il velo in sviluppo non ha un test, perché i test nel browser girano sulla build.
+- **Per la prossima sessione**: in sviluppo React smonta e rimonta gli effetti per prova (Strict Mode): una pulizia che
+  chiude ciò che l'effetto ha appena aperto non si vede nella build. Le immagini decorative (`alt=""`) non hanno il
+  ruolo `img`. I gruppi del CMS sono per nome in tutto il progetto: due template con la stessa sezione la condividono.
+
+## 2026-10-09 · Dopo S11 — Correzioni dalla prova dell'utente
+
+- **Fatto**: la tenda del velo scende davvero (prima compariva nera di colpo); il cerchio «Apri» torna dritto dopo un
+  aggancio; la linea del metodo si ferma sotto il marquee insieme alle schede; social del piede senza bordo; la testata
+  ferma sotto il marquee che esce scendendo e torna risalendo (`Headroom`); `instant = false` nella pagina `[[...uri]]`,
+  che toglie l'avviso di Next sui `params` fuori da `Suspense` (S4). Un caso nuovo nel browser per ciascuno, tranne i
+  social.
+- **Deviazioni dal piano**: la testata nel D12 e i social nel §3, per richiesta dell'utente; `instant = false` fra le
+  deviazioni di `docs/architecture.md`.
+- **Pattern nuovi**: nessuno.
+- **Debiti**: la parità del `Layout` resta rossa col CMS locale (`generalSettings.url`).
+- **Per la prossima sessione**: Motion interpola due stringhe col modello di quella d'arrivo: `"0 -100%"` → `"0 0"`
+  dà `"0 -50"`, che il CSS scarta, e l'animazione salta alla fine senza errori. I due capi vogliono le stesse unità.
+  Una scena `sticky` sta a `top-(--marquee-height)`, come le schede, o scorre del marquee più di loro.
+
 ## 2026-10-09 · S11 — Rifinitura e consegna
 
 - **Fatto**: menu, nome del sito, menu mobile e filtri con `prefetch`, e il velo che ripassa il clic al `<Link>`;

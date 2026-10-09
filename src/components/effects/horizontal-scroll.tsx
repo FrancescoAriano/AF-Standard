@@ -14,7 +14,7 @@ type Props = {
 
 /**
  * Una sezione che, scorrendo in giù, scorre di lato: la guida «Horizontal Scroll» di Olivier Larose, con `useScroll` di
- * Motion. La striscia resta ferma sullo schermo (`sticky`, sotto il marquee) e passa da destra a sinistra, un pixel di
+ * Motion. La striscia resta ferma sullo schermo (`sticky`, sotto la testata) e passa da destra a sinistra, un pixel di
  * lato per ogni pixel in giù, poi la pagina riprende. Quanto scorre lo misura il browser (`ResizeObserver`), e la
  * sezione è alta uno schermo più quella distanza. Prima del JavaScript, senza e con «riduci movimento» è una striscia
  * che si scorre di lato a mano, col mouse, col tocco e con la tastiera
@@ -56,7 +56,7 @@ export function HorizontalScroll({ children, className = "", label }: Props) {
         aria-label={moving ? undefined : (label ?? undefined)}
         className={
           moving
-            ? "sticky top-(--marquee-height) flex h-[calc(100vh-var(--marquee-height))] items-center overflow-clip"
+            ? "sticky top-(--header-bottom) flex h-[calc(100vh-var(--header-bottom))] items-center overflow-clip"
             : "overflow-x-auto"
         }
       >

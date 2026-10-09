@@ -3,8 +3,6 @@ import { getTranslations } from "next-intl/server";
 import type { PageNode } from "@/app/[locale]/[[...uri]]/query";
 import type { LayoutQuery } from "@/app/[locale]/query";
 import { DisperseLink } from "@/components/effects/disperse-link";
-import { ScrollMask } from "@/components/effects/scroll-mask";
-import { FadeImage } from "@/components/fade-image";
 import { SiteForm } from "@/components/form/site-form";
 import { Hero } from "@/components/hero";
 
@@ -13,13 +11,13 @@ import { imageProps, linkProps } from "./props";
 type Props = { page: PageNode; details: LayoutQuery["details"] };
 
 /**
- * Il template Contatti: l'apertura, i moduli «contatti» e «preventivo» accanto ai recapiti dell'anagrafica, e la sede,
- * col suo indirizzo e la sua foto, che si apre da un arco mentre la pagina scende
+ * Il template Contatti: l'apertura, con la foto che uscendo dallo schermo scende più piano della pagina, i moduli
+ * «contatti» e «preventivo», e accanto i recapiti dell'anagrafica e la sede, che da `lg` stanno fermi nella loro corsia
+ * mentre i moduli scorrono
  */
 export async function ContactTemplate({ page, details }: Props) {
   const t = await getTranslations("contact");
   const office = page.sede;
-  const officeImage = imageProps(office?.immagine ?? null);
 
   return (
     <article className="grid gap-16 pb-16">
@@ -29,14 +27,16 @@ export async function ContactTemplate({ page, details }: Props) {
           subtitle={page.hero?.sottotitolo ?? null}
           image={imageProps(page.hero?.immagine ?? null)}
           cta={linkProps(page.hero?.cta ?? null)}
+          parallax
         />
         <div className="grid gap-16 lg:grid-cols-3">
           <div className="grid gap-16 lg:col-span-2">
             <SiteForm form="contatti" />
             <SiteForm form="preventivo" />
           </div>
-          {(details.email || details.phone) && (
-            <section className="grid content-start gap-6">
+          {(details.email || details.phone || office?.titolo || office?.testo) && (
+            // Ferma sotto la testata, con un po' d'aria
+            <section className="grid content-start gap-6 lg:sticky lg:top-[calc(var(--header-bottom)+3.75rem)] lg:self-start">
               <h2 className="text-2xl">{t("title")}</h2>
               <dl className="grid gap-4">
                 {details.email && (
@@ -56,23 +56,16 @@ export async function ContactTemplate({ page, details }: Props) {
                   </div>
                 )}
               </dl>
+              {(office?.titolo || office?.testo) && (
+                <div className="grid gap-1">
+                  {office.titolo && <h3 className="text-sm uppercase tracking-widest">{office.titolo}</h3>}
+                  {office.testo && <p className="text-lg text-pretty">{office.testo}</p>}
+                </div>
+              )}
             </section>
           )}
         </div>
       </div>
-      {(office?.titolo || office?.testo || officeImage) && (
-        <section className="grid gap-12">
-          <div className="mx-auto grid w-full max-w-5xl gap-4 px-6">
-            {office?.titolo && <h2 className="text-2xl text-balance">{office.titolo}</h2>}
-            {office?.testo && <p className="max-w-2xl text-lg text-pretty">{office.testo}</p>}
-          </div>
-          {officeImage && (
-            <ScrollMask>
-              <FadeImage src={officeImage.src} alt={officeImage.alt} fill sizes="100vw" className="object-cover" />
-            </ScrollMask>
-          )}
-        </section>
-      )}
     </article>
   );
 }

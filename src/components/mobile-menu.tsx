@@ -136,20 +136,23 @@ export function MobileMenu({ name, homeHref, label, items, languages, address, s
             <Link href={homeHref} prefetch className="link mr-auto text-sm font-semibold uppercase tracking-widest">
               {name}
             </Link>
-            <Languages label={languages.label} items={languages.items} />
-            <button
-              ref={closeButton}
-              type="button"
-              onClick={close}
-              aria-label={closeLabel}
-              // Sull'accento il punto del cursore ha il colore della pagina
-              data-cursor-color="page"
-              className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-background"
-            >
-              <X aria-hidden="true" />
-            </button>
+            <div className="flex items-center gap-x-6">
+              <Languages label={languages.label} items={languages.items} />
+              <button
+                ref={closeButton}
+                type="button"
+                onClick={close}
+                aria-label={closeLabel}
+                // Sull'accento il punto del cursore ha il colore della pagina
+                data-cursor-color="page"
+                className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-background"
+              >
+                <X aria-hidden="true" />
+              </button>
+            </div>
           </div>
-          <div className="flex flex-1 flex-col justify-between gap-12 pt-6 pb-10">
+          {/* Le voci stanno al centro dello spazio fra la riga della testata e la sede */}
+          <div className="flex flex-1 flex-col gap-12 pt-6 pb-10">
             {/* A tutta larghezza, perché la fascia arrivi ai bordi; le voci stanno nella colonna della testata */}
             <nav
               aria-label={label}
@@ -157,7 +160,7 @@ export function MobileMenu({ name, homeHref, label, items, languages, address, s
               onPointerLeave={(event) => event.pointerType === "mouse" && still() && band.set(null)}
               // Nella fascia d'accento il punto del cursore ha il colore della pagina
               data-cursor-color="page"
-              className="relative"
+              className="relative my-auto"
             >
               <ul ref={list} className="relative">
                 {items.map(({ label, href, current }, index) => (

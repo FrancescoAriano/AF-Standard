@@ -323,6 +323,16 @@
       "/en/blog/how-we-work/"
     ]
   },
+  "sede": {
+    "titolo": "Come and see us",
+    "testo": "Via Roma 1, Milan, five minutes from the station: Monday to Friday, 9 am to 6 pm",
+    "immagine": {
+      "src": "https://picsum.photos/seed/demo-sede/1600/1067",
+      "alt": "The entrance of the office",
+      "width": 1600,
+      "height": 1067
+    }
+  },
   "invito": {
     "titolo": "Shall we work together?",
     "nascosto": "We reply within a day",

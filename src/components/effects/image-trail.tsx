@@ -13,9 +13,22 @@ function pictures(box: HTMLElement | null) {
   return [...(box?.querySelectorAll<HTMLElement>("[data-trail]") ?? [])];
 }
 
+/** Un'immagine compare subito; quando sparisce, si dissolve (la transizione della sua classe) */
+function show(picture: HTMLElement) {
+  picture.style.transitionDuration = "0s";
+  picture.style.opacity = "1";
+  picture.style.visibility = "visible";
+}
+
+function fade(picture: HTMLElement) {
+  picture.style.transitionDuration = "";
+  picture.style.opacity = "";
+  picture.style.visibility = "";
+}
+
 /** La scia sparisce */
 function hide(box: HTMLElement | null) {
-  for (const picture of pictures(box)) picture.style.visibility = "";
+  for (const picture of pictures(box)) fade(picture);
 }
 
 type Props = {
@@ -29,9 +42,9 @@ type Props = {
 /**
  * Un riquadro dove la freccia del mouse lascia una scia di immagini: la guida «Mouse Image Gallery» di Olivier Larose.
  * Ogni 120 pixel di strada ne compare una sotto la freccia, sopra le altre, e quando sono più di otto sparisce la più
- * vecchia; le immagini tornano in giro, e quando la freccia esce dal riquadro la scia sparisce. Le immagini si caricano
- * al primo movimento del mouse, e il riquadro le taglia ai bordi. Col tocco, con «riduci movimento» e senza JavaScript
- * il riquadro mostra solo `children`
+ * vecchia; le immagini tornano in giro, e quando la freccia esce dal riquadro la scia sparisce. Compaiono di colpo e
+ * spariscono in dissolvenza. Le immagini si caricano al primo movimento del mouse, e il riquadro le taglia ai bordi.
+ * Col tocco, con «riduci movimento» e senza JavaScript il riquadro mostra solo `children`
  */
 export function ImageTrail({ images, children, className = "" }: Props) {
   const ref = useRef<HTMLDivElement>(null);
@@ -60,14 +73,14 @@ export function ImageTrail({ images, children, className = "" }: Props) {
     distance.current = 0;
     // Via la più vecchia; con otto immagini o meno restano tutte, e quella che torna si sposta
     const oldest = shown.current >= KEEP && all.length > KEEP ? all[(shown.current - KEEP) % all.length] : null;
-    if (oldest) oldest.style.visibility = "";
+    if (oldest) fade(oldest);
     const picture = all[shown.current % all.length];
     if (!picture) return;
     const box = event.currentTarget.getBoundingClientRect();
     picture.style.left = `${x - box.left}px`;
     picture.style.top = `${y - box.top}px`;
     picture.style.zIndex = `${shown.current}`;
-    picture.style.visibility = "visible";
+    show(picture);
     shown.current += 1;
   }
 
@@ -86,7 +99,8 @@ export function ImageTrail({ images, children, className = "" }: Props) {
             <div
               key={index}
               data-trail
-              className="invisible absolute aspect-3/4 w-[clamp(8rem,14vw,14rem)] -translate-1/2 bg-current/5"
+              // Sparendo si dissolve in 0,5 s, e resta visibile finché non è trasparente
+              className="invisible absolute aspect-3/4 w-[clamp(8rem,14vw,14rem)] -translate-1/2 bg-current/5 opacity-0 transition-[opacity,visibility] duration-500 ease-out"
             >
               <Image src={src} alt="" fill sizes="14rem" className="object-cover" />
             </div>

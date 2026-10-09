@@ -11,10 +11,10 @@ const PATH =
 /**
  * Una linea spessa che si disegna scorrendo, dietro il contenuto: la guida «SVG Path On Scroll» di Olivier Larose, con
  * un `<path>` e `pathLength` di Motion al posto del canvas. La linea sta ferma sullo schermo (`sticky`) per tutta la
- * scena, che può essere alta più schermi, e si disegna da quando la scena entra dal basso a quando il suo fondo arriva
- * in fondo allo schermo. Copre lo schermo senza deformarsi (`slice`), quindi su uno schermo stretto se ne vede la
- * parte in mezzo; va dal colore del testo all'accento. È decorativa; con «riduci movimento» e senza JavaScript è
- * disegnata tutta
+ * scena, che può essere alta più schermi, sotto la testata come le schede di `StackedCards`, così si fermano insieme; si
+ * disegna da quando la scena entra dal basso a quando il suo fondo arriva in fondo allo schermo. Copre lo schermo senza
+ * deformarsi (`slice`), quindi su uno schermo stretto se ne vede la parte in mezzo; va dal colore del testo
+ * all'accento. È decorativa; con «riduci movimento» e senza JavaScript è disegnata tutta
  */
 export function ScrollPath({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -27,7 +27,7 @@ export function ScrollPath({ children }: { children: ReactNode }) {
         <svg
           viewBox="0 0 200 100"
           preserveAspectRatio="xMidYMid slice"
-          className="sticky top-0 h-screen max-h-full w-full"
+          className="sticky top-(--header-bottom) h-[calc(100vh-var(--header-bottom))] max-h-full w-full"
         >
           <defs>
             <linearGradient id={gradient}>

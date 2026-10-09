@@ -30,7 +30,8 @@ export function TextClip({ text, children }: Props) {
   return (
     <div ref={ref} className="relative h-[300vh] motion-reduce:h-auto noscript:h-auto">
       <div className="sticky top-0 isolate h-screen overflow-hidden bg-current/5">
-        {children}
+        {/* Un riquadro posizionato per l'immagine con `fill`: `next/image` non accetta un genitore `sticky` */}
+        <div className="absolute inset-0">{children}</div>
         <motion.div
           style={{ opacity }}
           className="absolute inset-0 flex items-center justify-center bg-background mix-blend-screen motion-reduce:opacity-100! noscript:opacity-100! dark:mix-blend-multiply"

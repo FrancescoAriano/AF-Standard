@@ -21,6 +21,15 @@ import { loadPagina } from "./load";
 import type { PaginaQuery, Term } from "./query";
 
 /**
+ * Tutta la pagina dipende dall'indirizzo, quindi il guscio comune della rotta è vuoto e Next, in sviluppo, avvisa che
+ * una navigazione col solo guscio non è istantanea. Lo è col prefetch della pagina intera, che hanno i link del menu
+ * (`nav-links.tsx`, provato da `instant.spec.ts`); gli altri aspettano la pagina statica sotto la tenda del velo. La
+ * via dell'avviso, `params` dentro un `<Suspense>`, darebbe alla 404 lo stato 200. Il controllo che resta è
+ * `ensureStatic` del layout, che `instant = false` non allenta
+ */
+export const instant = false;
+
+/**
  * Gli indirizzi della lingua, home compresa, dalla stessa funzione della sitemap: quelli nuovi si generano alla prima
  * visita, e restano (D5)
  */

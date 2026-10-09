@@ -1,7 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-import { ready, tab, uncovered, withoutJavaScript } from "./helpers";
+import { axe, ready, tab, uncovered, withoutJavaScript } from "./helpers";
 
 // Il menu mobile (D12), sotto `lg`: col mouse, con la tastiera e col tocco, sotto il velo e con Activity
 
@@ -182,7 +181,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await ready(page);
       await hamburger(page).click();
       await expect(menu(page)).toBeVisible();
-      const { violations } = await new AxeBuilder({ page }).analyze();
+      const { violations } = await axe(page).analyze();
       expect(violations).toEqual([]);
     });
   });
