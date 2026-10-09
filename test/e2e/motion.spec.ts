@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { ready, settled, uncovered, veil, watchVeil, withoutJavaScript } from "./helpers";
+import { ready, settled, tab, uncovered, veil, watchVeil, withoutJavaScript } from "./helpers";
 
 // Il movimento (D11, D12): il velo fra le pagine, il cursore, le entrate, la galleria; fermo con «riduci movimento» e
 // leggibile senza JavaScript
@@ -167,6 +167,22 @@ test.describe("le entrate", () => {
     await last.scrollIntoViewIfNeeded();
     await expect(last.locator("div").first()).toHaveCSS("opacity", "1");
   });
+
+  test("un blocco che aspetta entra quando la tastiera porta il focus dentro di lui", async ({ page, browserName }) => {
+    await page.goto("/blog/nuova-sede/");
+    await ready(page);
+    // La prima scheda dei correlati, sotto lo schermo, nel suo blocco che aspetta
+    const card = page.getByRole("link", { name: /^Come lavoriamo/ });
+    const block = card.locator("xpath=..");
+    await expect(block).toHaveCSS("opacity", "0");
+    // Col Tab Firefox porta il link solo fino al bordo dello schermo, sotto il decimo che fa entrare il blocco
+    for (let i = 0; i < 60 && !(await card.evaluate((link) => link === document.activeElement)); i++) {
+      await page.keyboard.press(tab(browserName));
+    }
+    await expect(card).toBeFocused();
+    await expect(block).toHaveCSS("opacity", "1");
+  });
+
 });
 
 test.describe("la galleria", () => {

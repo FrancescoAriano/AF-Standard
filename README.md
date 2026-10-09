@@ -39,7 +39,9 @@ npm run test:e2e   # la build senza CMS, nel browser: Chromium, Firefox e WebKit
 
 I test stanno in `test/`: `unit/` gira sempre, `acceptance/` solo con `HELLOCMS_URL` e `HELLOCMS_KEY` nel `.env`, e
 allora vuole `../HelloCMS` acceso. `e2e/` fa la build senza CMS e la avvia sulla porta 3100, con le email verso un SMTP
-finto sulla 2525; la prima volta i browser si scaricano con `npx playwright install`.
+finto sulla 2525; la prima volta i browser si scaricano con `npx playwright install`. La build del test nel browser ha
+il lucchetto di `instant()` (`EXPOSE_TESTING_API=1`, che mette `playwright.config.ts`), per i test delle navigazioni
+istantanee in `test/e2e/instant.spec.ts`: il loro banco di prova è in [`instant-nav.rig.md`](instant-nav.rig.md).
 
 Per provare il webhook in locale:
 
@@ -80,7 +82,10 @@ produzione.
    del progetto, e il test col CMS lo controlla. Con una lingua sola il selettore non c'è.
 3. **Testi**: in `messages/` la descrizione del sito (`site.description`) e il modello del titolo
    (`site.titleTemplate`), il menu (`navigation`), il piede e il suo invito (`footer`), i moduli (`form`, `forms`),
-   l'indirizzo di «Tutti» dei filtri (`archive.filters`) e il nome del marquee (`marquee.label`).
+   l'indirizzo di «Tutti» dei filtri (`archive.filters`) e il nome del marquee (`marquee.label`). Ogni `href` porta a
+   una pagina che c'è: in una landing senza blog «Tutti» e l'invito portano alla home, e il menu può essere vuoto
+   (`{}`), così la testata non ha menu né hamburger. L'informativa, `navigation.footer.privacy`, serve quando
+   un'etichetta di un modulo la cita col tag `<privacy>`.
 4. **Contenuti**, col CMS: un progetto in HelloCMS coi template che la query `Pagina` chiede, o la query
    (`src/app/[locale]/[[...uri]]/query.ts`) e i template (`src/templates/`) cambiati su quelli del cliente; per popup e
    marquee i post type senza indirizzi `popup` e `marquee` di «Demo», coi loro template, o vanno tolti dalla query
@@ -91,20 +96,25 @@ produzione.
    `content/popups.json` e `content/marquees.json`; nel `.env` `HELLOCMS_URL` vuota. Una landing in una lingua sola
    sono `site.json`, `content/en/index.json` e `messages/en.json`.
 6. **Moduli e redirect**: `config/forms.json`, coi testi in `forms.{slug}`, e col CMS ogni modulo anche in Moduli →
-   Gestione, con lo stesso slug; in `config/redirects.json` gli indirizzi del sito vecchio.
+   Gestione, con lo stesso slug; in `config/redirects.json` gli indirizzi del sito vecchio. Senza moduli,
+   `forms.json` e `forms` dei messaggi sono `{}`; un modulo tolto va tolto anche dal template che lo rende (Contatti
+   di «Demo»).
 7. **Marchio e aspetto**: `src/app/icon.png` (512 px), `src/app/apple-icon.png` (180 px) e
    `src/app/[locale]/opengraph-image.png` (1200 × 630); token e carattere in `src/app/globals.css`; in
-   `next.config.ts` via la riga di `picsum.photos`.
-8. **Un post type in più**: un ramo `... on Tipo` nella query `Pagina`, col suo tipo; senza CMS lo schema dei suoi file
-   nel `content.ts` accanto; un template in `src/templates/`, col suo `case` in `render()` di `page.tsx` e in
+   `next.config.ts` via la riga di `picsum.photos`, e senza CMS le immagini di `content/` in `public/media/`.
+8. **Template**: quelli di «Demo» che il sito non usa si tolgono, col loro `case` in `render()` di `page.tsx`. **Un
+   post type in più**: un ramo `... on Tipo` nella query `Pagina`, col suo tipo; senza CMS lo schema dei suoi file nel
+   `content.ts` accanto; un template in `src/templates/`, col suo `case` in `render()` di `page.tsx` e in
    `metadataProps()` di `src/templates/props.ts`. Il compilatore segna i posti che mancano.
-9. **Test**: quelli che parlano di «Demo» si riscrivono sul sito: i casi su `content/` e sul breadcrumb in
-   `test/unit/content.test.ts`, e `test/e2e/`. Col CMS, insieme a `content/` vanno via i casi che la leggono e la
-   parità di `test/acceptance/cms.test.ts`; in `playwright.config.ts` via la `HELLOCMS_URL` vuota, così il test nel
-   browser gira sul CMS, e gli id dei popup da dare già chiusi, che lì vengono da `content/popups.json`, si scrivono a
-   mano; nella CI `HELLOCMS_URL` fra le variabili, `HELLOCMS_KEY` e `HELLOCMS_WEBHOOK_SECRET` fra i
-   segreti del repository. Un componente che nessuna pagina usa più si toglie: `test/unit/components.test.ts` lo
-   segnala. `npm run check` e `npm run test:e2e` dicono cosa manca.
+9. **Test**: quelli che parlano di «Demo» si riscrivono sul sito: in `test/unit/content.test.ts` i casi su `content/`,
+   i calcoli sulle cartelle di prova, che usano le lingue di «Demo», e il breadcrumb; `test/unit/forms.test.ts`, sui
+   moduli di «Demo»; in `test/unit/env.test.ts` i due casi sul modulo «contatti»; in `test/unit/messages.test.ts`
+   «riconosce un href sbagliato», con le lingue di «Demo»; e `test/e2e/`. Col CMS, insieme a `content/` vanno via i
+   casi che la leggono e la parità di `test/acceptance/cms.test.ts`; in `playwright.config.ts` via la `HELLOCMS_URL`
+   vuota, così il test nel browser gira sul CMS, e gli id dei popup da dare già chiusi, che lì vengono da
+   `content/popups.json`, si scrivono a mano; nella CI `HELLOCMS_URL` fra le variabili, `HELLOCMS_KEY` e
+   `HELLOCMS_WEBHOOK_SECRET` fra i segreti del repository. Un componente che nessuna pagina usa più si toglie:
+   `test/unit/components.test.ts` lo segnala. `npm run check` e `npm run test:e2e` dicono cosa manca.
 10. **Deploy**, come sopra, e la **prova**: un messaggio di ogni modulo arriva per email e, col CMS, in Moduli →
     Messaggi; col CMS un contenuto salvato cambia la pagina; `/sitemap.xml` elenca i contenuti con l'indirizzo intero,
     e `/robots.txt` la indica; i redirect rispondono.

@@ -8,6 +8,8 @@ type Props = {
   children: ReactNode;
   /** La disposizione della striscia, come `gap-12 px-6` */
   className?: string;
+  /** Il nome della striscia ferma, che prende il focus: il titolo della sezione */
+  label?: string | null;
 };
 
 /**
@@ -17,7 +19,7 @@ type Props = {
  * sezione è alta uno schermo più quella distanza. Prima del JavaScript, senza e con «riduci movimento» è una striscia
  * che si scorre di lato a mano, col mouse, col tocco e con la tastiera
  */
-export function HorizontalScroll({ children, className = "" }: Props) {
+export function HorizontalScroll({ children, className = "", label }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -50,6 +52,8 @@ export function HorizontalScroll({ children, className = "" }: Props) {
         ref={frame}
         // Ferma, la striscia prende il focus, così si scorre anche con la tastiera
         tabIndex={moving ? undefined : 0}
+        role={moving ? undefined : "region"}
+        aria-label={moving ? undefined : (label ?? undefined)}
         className={
           moving
             ? "sticky top-(--marquee-height) flex h-[calc(100vh-var(--marquee-height))] items-center overflow-clip"

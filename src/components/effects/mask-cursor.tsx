@@ -38,8 +38,9 @@ export function MaskCursor({ children, hidden, className = "" }: Props) {
   const clipPath = useTransform(() => {
     // Prima si leggono tutti i valori, così Motion ricalcola quando uno cambia, anche lo scroll
     const [x, y, r] = [dot.x.get(), dot.y.get(), radius.get(), scrollY.get()];
-    const box = ref.current?.getBoundingClientRect();
-    return box && r > 0 ? `circle(${r}px at ${x - box.left}px ${y - box.top}px)` : "circle(0px)";
+    // Il riquadro si misura solo col cerchio aperto: chiuso, lo scroll non deve leggere il layout a ogni fotogramma
+    const box = r > 0 ? ref.current?.getBoundingClientRect() : undefined;
+    return box ? `circle(${r}px at ${x - box.left}px ${y - box.top}px)` : "circle(0px)";
   });
 
   useEffect(() => {

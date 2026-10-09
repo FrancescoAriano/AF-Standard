@@ -74,7 +74,7 @@ export function Popup({ id, title, text, image, link, closeLabel }: Props) {
       onCancel={() => remember(id)}
       // Il browser lo tiene dentro lo schermo, e lo fa scorrere se è basso, anche con Lenis fermo
       data-lenis-prevent
-      className="m-auto w-lg border-0 bg-background p-0 text-foreground backdrop:bg-black/60"
+      className="m-auto w-lg overscroll-contain border-0 bg-background p-0 text-foreground backdrop:bg-black/60"
     >
       {/* Prima nel documento, così ha il focus; sopra l'immagine, in alto a destra */}
       <button
@@ -89,7 +89,8 @@ export function Popup({ id, title, text, image, link, closeLabel }: Props) {
       </button>
       {image && (
         <div className="relative aspect-3/2 bg-current/5">
-          <Image src={image.src} alt={image.alt} fill sizes="32rem" className="object-cover" />
+          {/* Si scarica subito, anche col dialog chiuso: quando il browser lo apre è già pronta */}
+          <Image src={image.src} alt={image.alt} fill loading="eager" sizes="32rem" className="object-cover" />
         </div>
       )}
       <div className="flex flex-col items-start gap-4 p-6">

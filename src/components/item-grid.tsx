@@ -8,13 +8,15 @@ type Props = {
   items: { href: string; title: string; text: string | null; image: string | null }[];
   /** Il livello dei titoli: `h2` sotto il titolo della pagina, `h3` sotto quello di una sezione */
   heading?: "h2" | "h3";
+  /** Le schede stanno in cima alla pagina: le immagini della prima riga si scaricano subito, la prima prima di tutto */
+  top?: boolean;
 };
 
 /**
  * Le schede dei contenuti, di archivi, termini e relazioni: immagine, titolo e testo, tutte link. Salgono sfalsate per
  * riga, l'immagine compare in dissolvenza, e il cursore sopra la scheda dice «Apri»
  */
-export function ItemGrid({ items, heading: Heading = "h2" }: Props) {
+export function ItemGrid({ items, heading: Heading = "h2", top = false }: Props) {
   return (
     <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
       {items.map(({ href, title, text, image }, index) => (
@@ -27,6 +29,8 @@ export function ItemGrid({ items, heading: Heading = "h2" }: Props) {
                     src={image}
                     alt=""
                     fill
+                    loading={top && index < 3 ? "eager" : "lazy"}
+                    fetchPriority={top && index === 0 ? "high" : "auto"}
                     sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 50vw, 100vw"
                     className="object-cover"
                   />

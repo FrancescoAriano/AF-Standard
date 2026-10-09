@@ -13,10 +13,17 @@ function sources(dir: string): string[] {
     .map((file) => path.join(dir, file));
 }
 
-/** I file di `src/` che un file importa per usarli, non solo per i tipi: con `@/` o con un percorso relativo */
+/**
+ * I file di `src/` che un file importa per usarli, non solo per i tipi: con `@/` o con un percorso relativo, anche con
+ * `import()`, come i componenti di `lazy.ts`
+ */
 function imports(file: string): string[] {
   const code = readFileSync(file, "utf8");
-  return [...code.matchAll(/^import (?!type )[^;]*?from "(@\/|\.{1,2}\/)([^"]+)";/gm)].flatMap(([, prefix, rest]) => {
+  const found = [
+    ...code.matchAll(/^import (?!type )[^;]*?from "(@\/|\.{1,2}\/)([^"]+)";/gm),
+    ...code.matchAll(/\bimport\("(@\/|\.{1,2}\/)([^"]+)"\)/g),
+  ];
+  return found.flatMap(([, prefix, rest]) => {
     const base = prefix === "@/" ? path.join("src", rest ?? "") : path.join(path.dirname(file), prefix ?? "", rest ?? "");
     return [`${base}.tsx`, `${base}.ts`].filter((candidate) => existsSync(candidate));
   });

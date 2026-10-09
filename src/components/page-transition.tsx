@@ -2,7 +2,7 @@
 
 import { animate } from "motion";
 import { TransitionRouter } from "next-transition-router";
-import { type RefObject, useLayoutEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { raiseTopLayer } from "@/lib/top-layer";
 
@@ -22,6 +22,9 @@ const BELOW = "0 100%";
 let covered = false;
 let uncovering: Promise<void> | null = null;
 
+/** L'ultimo link cliccato, che il velo porta a `next/link` quando lo schermo è coperto (`follow`) */
+let clicked: HTMLAnchorElement | null = null;
+
 /**
  * La tenda è aperta e `<html>` ha `data-transition`, che in `globals.css` nasconde la barra di scorrimento al posto
  * del suo spazio (`--scrollbar-gap`, misurato prima di toglierla) e ferma le entrate mentre la tenda copre. Va ridetto
@@ -39,6 +42,30 @@ function veil(curtain: HTMLElement, stage: "leaving" | "entering") {
 
 function still() {
   return matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/**
+ * La pagina cambia col link cliccato, che il velo ripassa a `next/link`: così la navigazione è quella del `<Link>`, col
+ * suo prefetch (`prefetch` del menu) e le sue opzioni, mentre `router.push` del router del velo, `next`, non sa da
+ * quale link arriva. Un link che `next/link` non prende (il testo formattato) e un clic perso passano da `next`
+ */
+function follow(to: string | undefined, next: () => void) {
+  const link = clicked;
+  clicked = null;
+  if (!link?.isConnected || link.getAttribute("href") !== to) return next();
+  // Dopo `next/link`, che ascolta il documento: se non l'ha fermato, il browser caricherebbe la pagina per intero
+  addEventListener(
+    "click",
+    (event) => {
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      next();
+    },
+    { once: true },
+  );
+  link.dataset.transitionIgnore = "true";
+  link.click();
+  delete link.dataset.transitionIgnore;
 }
 
 /** La tenda scende e copre lo schermo, poi la pagina cambia (`next`); se sta ancora scoprendo, prima finisce */
@@ -79,9 +106,16 @@ export function PageTransition() {
   const curtain = useRef<HTMLDivElement>(null);
   // Le stesse funzioni a ogni render: next-transition-router le tiene fra le dipendenze dei suoi effetti
   const [callbacks] = useState(() => ({
-    leave: (next: () => void) => cover(curtain, next),
+    leave: (next: () => void, from?: string, to?: string) => cover(curtain, () => follow(to, next)),
     enter: (next: () => void) => uncover(curtain, next),
   }));
+
+  // Il link del clic, prima che il router del velo lo fermi
+  useEffect(() => {
+    const remember = ({ target }: MouseEvent) => (clicked = target instanceof Element ? target.closest("a") : null);
+    document.addEventListener("click", remember, { capture: true });
+    return () => document.removeEventListener("click", remember, { capture: true });
+  }, []);
 
   // Un layout che nasce, o che Activity rimostra, sotto il velo di un'altra lingua scopre la pagina con la sua tenda;
   // quando Activity lo nasconde, la sua tenda si chiude

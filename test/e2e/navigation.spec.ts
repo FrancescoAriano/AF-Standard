@@ -68,6 +68,22 @@ test("un indirizzo che non c'è risponde 404, con la testata", async ({ page }) 
   await expect(page.getByRole("navigation", { name: "Menu principale" })).toBeVisible();
 });
 
+test("il blog scarica le pagine dei suoi link una volta sola", async ({ page }) => {
+  // Con `optimisticRouting` di Next acceso il router chiede la stessa pagina all'infinito, centinaia di volte al
+  // secondo (`next.config.ts`)
+  const requests = new Map<string, number>();
+  page.on("request", (request) => {
+    const headers = request.headers();
+    if (!headers.rsc) return;
+    const key = `${new URL(request.url()).pathname} ${headers["next-router-segment-prefetch"]}`;
+    requests.set(key, (requests.get(key) ?? 0) + 1);
+  });
+  await page.goto("/blog/");
+  await ready(page);
+  await page.waitForTimeout(2000);
+  expect([...requests].filter(([, count]) => count > 1)).toEqual([]);
+});
+
 const PAGES = [
   "/",
   "/blog/",

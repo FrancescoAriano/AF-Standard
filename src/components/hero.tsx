@@ -35,7 +35,16 @@ export function Hero({ title, subtitle, image, cta }: Props) {
           className="relative aspect-video bg-current/5"
           style={image.width && image.height ? { aspectRatio: `${image.width} / ${image.height}` } : undefined}
         >
-          <Image src={image.src} alt={image.alt} fill preload sizes="(min-width: 64rem) 64rem, 100vw" className="object-cover" />
+          <Image
+            src={image.src}
+            alt={image.alt}
+            fill
+            // L'immagine più grande in cima alla pagina (LCP): si scarica subito, prima del JavaScript
+            loading="eager"
+            fetchPriority="high"
+            sizes="(min-width: 64rem) 64rem, 100vw"
+            className="object-cover"
+          />
         </div>
       )}
     </div>

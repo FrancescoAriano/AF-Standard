@@ -35,13 +35,15 @@ export async function SiteHeader({ uri, translations }: Props) {
         href: translations.find(({ language }) => language.code.toLowerCase() === other)?.uri ?? homePath(other),
       })),
   );
+  // Col tipo scritto, perché una landing può non avere menu, e `{}` non direbbe com'è una voce
+  const menu = Object.values<{ label: string; href: string }>(messages.navigation.header);
 
   return (
     <Header
       name={generalSettings.title ?? ""}
       homeHref={homePath(locale)}
       menuLabel={t("menu")}
-      items={Object.values(messages.navigation.header).map(({ label, href }) => ({ label, href, current: href === uri }))}
+      items={menu.map(({ label, href }) => ({ label, href, current: href === uri }))}
       languages={{ label: t("languages"), items: languages }}
       address={addressProps(officeOf(details))}
       social={socialProps(details.social, messages.footer.social)}

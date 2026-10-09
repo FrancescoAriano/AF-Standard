@@ -54,6 +54,8 @@ export default defineConfig({
       // Vuota vale come assente anche col `.env` del CMS: la build e il server leggono content/
       env: {
         HELLOCMS_URL: "",
+        // Il lucchetto di `instant()` per `instant.spec.ts`: senza, il test passerebbe senza provare niente
+        EXPOSE_TESTING_API: "1",
         SMTP_URL: `smtp://127.0.0.1:${SMTP_PORT}`,
         MAIL_FROM: "Demo <sito@demo.example>",
       },

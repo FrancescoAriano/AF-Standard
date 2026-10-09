@@ -38,7 +38,8 @@ export function Gallery({ images, labels }: Props) {
       modules: [A11y, Keyboard, Navigation, Pagination],
       navigation: { prevEl: previous.current, nextEl: next.current },
       pagination: { type: "progressbar", el: bar.current },
-      keyboard: true,
+      // Le frecce cambiano immagine quando la galleria è sullo schermo; Pagina su e giù restano alla pagina
+      keyboard: { enabled: true, pageUpDown: false },
       a11y: { prevSlideMessage: labels.previous, nextSlideMessage: labels.next },
       speed: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 500,
     });

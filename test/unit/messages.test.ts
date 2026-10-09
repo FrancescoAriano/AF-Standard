@@ -81,6 +81,14 @@ describe("messages/", () => {
     }
   });
 
+  it.each(routing.locales)("%s ha l'informativa del piede, se un'etichetta di un modulo la cita", (locale) => {
+    const message = messages.get(locale);
+    const labels = Object.values(formsTextsSchema.parse(message).forms).flatMap(({ fields }) => Object.values(fields));
+    if (!labels.some((label) => label.includes("<privacy>"))) return;
+    // `site-form.tsx` porta il tag `<privacy>` a `navigation.footer.privacy`
+    expect(hrefsSchema.parse(message).navigation.footer?.privacy).toBeDefined();
+  });
+
   it("nella lingua predefinita le etichette di un modulo non si ripetono, e stanno nei 200 caratteri di submitForm", () => {
     for (const [slug, { fields }] of Object.entries(formsTextsSchema.parse(messages.get(routing.defaultLocale)).forms)) {
       const labels = Object.values(fields).map((label) => label.replaceAll(/<\/?\w+>/g, ""));

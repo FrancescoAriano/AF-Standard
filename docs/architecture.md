@@ -24,6 +24,7 @@ con `@tailwindcss/turbopack`: le impostazioni di `create-next-app` 16.4, col cod
 | `vitest`                | i test di `test/unit/` e `test/acceptance/`                                                   |
 | `@playwright/test`      | il test nel browser di `test/e2e/`, in Chromium, Firefox e WebKit                             |
 | `@axe-core/playwright`  | le violazioni di accessibilità nel test nel browser, in chiaro e in scuro                     |
+| `@next/playwright`      | `instant()`, il lucchetto dei test delle navigazioni istantanee (`test/e2e/instant.spec.ts`)   |
 | `smtp-server`           | l'SMTP finto del test nel browser (`test/e2e/smtp.mts`), coi tipi di `@types/smtp-server`     |
 | `@types/node`           | i tipi di Node 24, il runtime del sito (il template porta quelli di Node 20)                   |
 
@@ -75,7 +76,8 @@ src/
   components/                   header, nav-links, languages, breadcrumb, footer, hero, rich-text, item-grid,
                                 item-list (client: «Mostra altri»), term-links, json-ld; il movimento (D11, D12):
                                 page-transition (il velo), cursor, fill-button, dot-button, swap-button, split-text,
-                                reveal, mask-lines, fade-image, gallery, mobile-menu; popup e marquee (D13)
+                                reveal, mask-lines, fade-image, gallery, mobile-menu; popup e marquee (D13); lazy
+                                (i componenti coi pacchetti pesanti, in file JavaScript loro)
     effects/                    gli effetti di Olivier Larose (D15), uno per file: della Home zoom-parallax,
                                 scroll-text, count-up, hover-gallery, stacked-cards, scroll-path,
                                 perspective-sections, text-parallax, horizontal-scroll, parallax-columns, text-clip,
@@ -107,10 +109,11 @@ test/
                                 menu e destinazioni dei redirect, SubmitForm
   e2e/                          nel browser, sulla build senza CMS: navigazione, 404, moduli, axe-core, SEO, redirect
                                 e header, movimento, menu mobile, popup e marquee, le scene della Home, gli effetti
-                                del piede e delle altre pagine (pages.spec.ts); helpers.ts (gli aiuti comuni),
-                                smtp.mts
-playwright.config.ts            i tre browser, la build sulla porta 3100, l'SMTP finto sulla 2525 e i popup di
-                                content/ già chiusi
+                                del piede e delle altre pagine (pages.spec.ts), le navigazioni istantanee del menu
+                                (instant.spec.ts); helpers.ts (gli aiuti comuni), smtp.mts
+playwright.config.ts            i tre browser, la build sulla porta 3100 col lucchetto di `instant()`, l'SMTP finto
+                                sulla 2525 e i popup di content/ già chiusi
+instant-nav.rig.md              il banco di prova delle skill di Next per le navigazioni istantanee
 ```
 
 Non c'è `src/app/layout.tsx`: il layout radice è quello di `[locale]`, come vuole next-intl con `next/root-params`.
@@ -184,6 +187,17 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
   `ExpandGallery`, `DotButton` e `SwapButton`.
 - **Una sezione della Home**: `src/templates/home/numbers.tsx`. Riceve il suo gruppo della query, non c'è se è vuoto,
   e porta i dati nelle props semplici dell'effetto; `src/templates/home.tsx` mette le sezioni in fila.
+- **Un link del menu**: `src/components/nav-links.tsx`. `prefetch` scarica la pagina intera appena il link è sullo
+  schermo: il prefetch predefinito di Partial Prefetching scarica solo il guscio comune della rotta, che col catch-all
+  è vuoto, perché tutto dipende dall'indirizzo. Le pagine sono statiche, quindi il prefetch viene dai file statici e
+  non costa al server. Così il nome del sito nella testata, le voci del menu mobile e i filtri.
+- **Una navigazione istantanea**: `test/e2e/instant.spec.ts`. Un caso per link: il clic dentro `instant()`, che lascia
+  al router solo ciò che ha scaricato prima, e l'`h1` della pagina nuova; la build del test ha il lucchetto
+  (`EXPOSE_TESTING_API`), e il banco di prova sta in `instant-nav.rig.md`.
+- **Un componente client con un pacchetto pesante**: `src/components/lazy.ts`. `next/dynamic` in un file client gli dà
+  file JavaScript suoi, che scarica solo la pagina che lo rende; senza `loading`, perché un `Suspense` suo metterebbe il
+  suo HTML in fondo al documento, da spostare con JavaScript (illeggibile senza). Da un componente server `next/dynamic`
+  non divide niente.
 - **Una libreria che tocca il DOM**: `src/components/gallery.tsx`. Il server rende il markup che la libreria si
   aspetta, e il browser la monta in un `useEffect` che la distrugge nella pulizia, così Activity la smonta e la
   rimonta con la pagina.
@@ -192,9 +206,9 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
 - **Un dialog**: `src/components/popup.tsx`. Un `<dialog>` modale reso dal server, chiuso; il browser lo apre con
   `showModal()` e subito dopo chiama `raiseTopLayer()`, così tenda e cursore restano sopra; un `useLayoutEffect` di
   pulizia lo chiude quando Activity nasconde chi lo contiene. Il focus lo porta il browser al primo bottone e lo
-  restituisce alla chiusura; `data-lenis-prevent` lo fa scorrere da sé; dissolvenza e pagina ferma sono in
-  `globals.css`, per ogni dialog. Un dialog nuovo azzera i margini del preflight solo se non sta al centro: il popup ha
-  `m-auto`.
+  restituisce alla chiusura; `data-lenis-prevent` lo fa scorrere da sé, e `overscroll-contain` non passa lo scroll alla
+  pagina sotto; dissolvenza e pagina ferma sono in `globals.css`, per ogni dialog. Un dialog nuovo azzera i margini del
+  preflight solo se non sta al centro: il popup ha `m-auto`.
 - **Una scelta che dipende dal giorno**: `today()` di `src/lib/schedule.ts`. Una funzione `"use cache"` che legge la
   data e chiede `cacheLife({ revalidate })` fino alla mezzanotte di Roma: la pagina che la usa resta statica e scade
   con lei. Le date si confrontano come testo `AAAA-MM-GG`.
@@ -287,7 +301,9 @@ Come Yoast (D9), dal nodo della pagina e da `generalSettings`, in `generateMetad
 Un modulo è una voce di `config/forms.json` (D2, D8), con lo slug di Moduli → Gestione del CMS come chiave: i campi
 (`name`, `type`, `required`, `maxLength`, `options`, `autocomplete`) e le email, per nome (`notify` con `to`, `confirm`
 con `toField`). I testi stanno in `messages/`: `forms.{slug}` (titolo, etichette, scelte, bottone, conferma, oggetto e
-testo di ogni email) e `form`, comuni (facoltativo, scegli, invio in corso e fallito, un errore per tipo, «Sì»).
+testo di ogni email) e `form`, comuni (facoltativo, scegli, invio in corso e fallito, un errore per tipo, «Sì»). Il
+tag `<privacy>` delle etichette porta a `navigation.footer.privacy`, che `SiteForm` legge fuori dai tipi, perché un
+sito senza moduli può non avere l'informativa; dove un'etichetta ha il tag, `messages.test.ts` la vuole in ogni lingua.
 
 - **Lo schema di `forms.json`** (`src/lib/config.ts`) vuole per ogni tipo le sole sue chiavi; nomi camelCase senza
   `_`, perché sono chiavi dei testi e `name` degli input, e così non incontrano il campo trappola (`website_url`); nomi
@@ -305,13 +321,14 @@ testo di ogni email) e `form`, comuni (facoltativo, scegli, invio in corso e fal
   `’`, perché per l'ICU uno dritto lo renderebbe testo.
 - **`SiteForm`** (`src/components/form/site-form.tsx`) prepara sul server i campi con etichette, scelte ed errori nella
   lingua della pagina, e lega modulo e lingua a `sendForm`. **`FormFields`** (`form-fields.tsx`) è il form nel browser,
-  con `useActionState`: `noValidate`, lo schema di `src/lib/form-schema.ts` all'invio e poi a ogni modifica, l'errore
-  sotto il campo con `aria-describedby` e `aria-invalid`, il focus sul primo da correggere; `required`, `type`,
-  `maxlength` e `autocomplete` restano per lettori di schermo e tastiere. Invia da `onSubmit` con `startTransition`,
-  perché l'`action` di React dopo l'invio svuoterebbe il form, e se le email non partono i valori resterebbero persi.
-  La conferma prende il posto del form, col focus; quando Next nasconde la pagina (Activity) un `useLayoutEffect` di
-  pulizia cambia la chiave del form, che torna vuoto. Gli id vengono da `useId()`, unici anche fra pagine nascoste.
-  Senza JavaScript il form va al server, che rimanda la pagina con errori e valori nello stesso posto.
+  in file JavaScript suoi con Zod (`lazy.ts`), con `useActionState`: `noValidate`, lo schema di `src/lib/form-schema.ts`
+  all'invio e poi a ogni modifica, l'errore sotto il campo con `aria-describedby` e `aria-invalid`, il focus sul primo
+  da correggere; `required`, `type`, `maxlength` e `autocomplete` restano per lettori di schermo e tastiere. Invia da
+  `onSubmit` con `startTransition`, perché l'`action` di React dopo l'invio svuoterebbe il form, e se le email non
+  partono i valori resterebbero persi. La conferma prende il posto del form, col focus; quando Next nasconde la pagina
+  (Activity) un `useLayoutEffect` di pulizia cambia la chiave del form, che torna vuoto. Gli id vengono da `useId()`,
+  unici anche fra pagine nascoste. Senza JavaScript il form va al server, che rimanda la pagina con errori e valori
+  nello stesso posto.
 - **Lo schema dei valori** va nel bundle del browser: Zod mini importato a namespace, e da `config.ts` solo tipi, così
   `forms.json` con i suoi indirizzi resta sul server (`forms.test.ts` lo controlla). Ogni campo porta gli errori già
   scritti nella sua lingua, quindi il browser non formatta testi. Le regole sono quelle dell'HTML: valori senza spazi
@@ -343,8 +360,9 @@ testo di ogni email) e `form`, comuni (facoltativo, scegli, invio in corso e fal
   il menu segna la pagina aperta con `aria-current="page"` già nell'HTML, e le traduzioni del nodo, quindi ogni altra
   lingua porta alla traduzione o, senza (un archivio), alla sua home. Nome del sito, sede e social del menu mobile
   vengono da `loadLayout()`, già in cache. Sotto `lg` il menu sta nel menu mobile; senza JavaScript, che il menu
-  mobile vuole, sta nella testata anche lì (`noscript:`). La 404 rende la stessa testata, con le altre lingue verso le loro home; la pagina d'errore, un componente
-  client, ne è senza.
+  mobile vuole, sta nella testata anche lì (`noscript:`). Un menu vuoto, come in una landing, toglie menu e hamburger.
+  La 404 rende la stessa testata, con le altre lingue verso le loro home; la pagina d'errore, un componente client, ne è
+  senza.
 - **Il breadcrumb** (D14) lo rende la pagina, in cima al `<main>`, tranne in home: la home di `breadcrumb.home`, i
   passi di `trailProps()` (`src/templates/props.ts`) e la pagina aperta, con `aria-current="page"`, e gli stessi passi
   nel JSON-LD `BreadcrumbList`. Una pagina prende gli antenati da `ancestors`; ogni altro nodo il nodo di
@@ -355,7 +373,9 @@ testo di ogni email) e `form`, comuni (facoltativo, scegli, invio in corso e fal
   `archive.filters.post.href`, perché l'API non dà l'archivio a partire da un termine. Le categorie sono il campo
   radice `categories` di `Pagina` (`hideEmpty`, nella lingua di `$language`), chiesto da ogni pagina perché la query
   è una sola; la riga sta dove uno dei suoi link è la pagina aperta, cioè sul blog e sulle sue categorie, e il menu
-  della testata e i filtri sono lo stesso componente, `NavLinks`.
+  della testata e i filtri sono lo stesso componente, `NavLinks`: una riga sola che, se non ci sta, scorre di lato,
+  perché andando a capo la sua altezza dipenderebbe dal carattere, e lo scambio fra quello di riserva e Geist farebbe
+  saltare le schede sotto (CLS 0,12 sul blog a 412 px, prima).
 - **«Mostra altri»** (D6) è l'action `loadMore` di `[[...uri]]/actions.ts`, che richiama `Pagina` con `$after`: la
   pagina resta statica e la sua prima pagina di schede è nell'HTML. Senza JavaScript restano le prime 12.
 - **`<main id="content">` sta in ogni pagina**: le pagine che Next tiene nascoste dopo una visita (Activity) hanno il
@@ -386,11 +406,13 @@ pagina invertiti (`bg-foreground text-background`), come il velo, e le pagine di
 l'informativa sulla privacy.
 
 Il testo formattato passa solo da `RichText` (`src/components/rich-text.tsx`), con gli stili scritti lì in Tailwind
-(titoli, elenchi, citazioni, link sottolineati): `@tailwindcss/typography` porterebbe colori e misure da riscrivere.
-Le immagini passano da `next/image`, con gli store Vercel Blob e i segnaposto di «Demo» (`picsum.photos/seed/`) fra i
+(titoli, elenchi, citazioni, link sottolineati): `@tailwindcss/typography` porterebbe colori e misure da riscrivere. Le
+immagini passano da `next/image`, con gli store Vercel Blob e i segnaposto di «Demo» (`picsum.photos/seed/`) fra i
 `remotePatterns`; il redirect di picsum lo segue l'ottimizzatore senza ricontrollarlo. Nelle schede l'immagine è
-decorativa (`alt=""`), perché il link ha già il titolo. Le date si scrivono col fuso di Roma, quello del CMS
-(`timeZone` di `src/i18n/request.ts`).
+decorativa (`alt=""`), perché il link ha già il titolo. L'immagine più grande in cima (hero, articolo) ha
+`loading="eager"` e `fetchPriority="high"`, la prima riga delle schede di un archivio `loading="eager"` (la prima anche
+`fetchPriority="high"`), e l'immagine del popup si scarica col dialog ancora chiuso: sono gli LCP delle loro pagine. Le
+date si scrivono col fuso di Roma, quello del CMS (`timeZone` di `src/i18n/request.ts`).
 
 ## Movimento
 
@@ -404,7 +426,10 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   spazio (`scrollbar-gutter: stable`, e `--scrollbar-gap` misurato prima) e ferma con `leaving` le entrate della
   pagina nuova, che partono quando la tenda comincia a scoprirla. Con «riduci movimento» la pagina cambia subito;
   indietro e avanti del browser non hanno velo; «Salta al contenuto» ha `data-transition-ignore`, perché il router non
-  sposterebbe il focus.
+  sposterebbe il focus. Quando la tenda copre, il velo non naviga con `router.push` ma ripassa il clic al link, con
+  `data-transition-ignore` per un attimo: la navigazione è quella di `next/link`, con le opzioni e il prefetch del link
+  (per Next un `router.push` non viene da un link, e sotto il lucchetto di `instant()` avrebbe solo il guscio). Un link
+  che `next/link` non prende, come quelli del testo formattato, passa da `router.push`.
 - **Il velo fra due lingue.** Un link a un'altra lingua cambia il parametro del layout radice, e Activity tiene nascosto
   il layout di prima, con la sua tenda: le tende sono una per layout, lo stato del velo (`covered`, `uncovering`) uno
   per documento. Copre la tenda del layout che se ne va; il layout che arriva, nuovo o rimostrato da Activity, scopre
@@ -430,14 +455,16 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   comparendo) in `@theme` di `globals.css`, tolte da `motion-reduce:animate-none`. `SplitText` è un componente server:
   rende il titolo con `aria-label` e le parole nascoste ai lettori di schermo, sfalsate di 0,06 s; entra col primo
   disegno, anche senza JavaScript. `Reveal` è client solo per far aspettare un blocco che nasce sotto lo schermo: lo
-  mette in `data-waiting` (fermo e trasparente) finché non sale di un decimo dello schermo. `FadeImage` fa lo stesso con
-  le immagini: aspetta caricamento e metà sullo schermo, poi compare in 0,2 s. Activity rimostra una pagina con le
-  animazioni CSS che ripartono, e gli effetti rifanno l'attesa.
+  mette in `data-waiting` (fermo e trasparente) finché non sale di un decimo dello schermo, o finché il focus non entra
+  in lui (col Tab Firefox porta un link solo fino al bordo dello schermo). `FadeImage` fa lo stesso con le immagini:
+  aspetta caricamento e metà sullo schermo, poi compare in 0,2 s. Activity rimostra una pagina con le animazioni CSS che
+  ripartono, e gli effetti rifanno l'attesa.
 - **La galleria** (`src/components/gallery.tsx`) è il core di Swiper (`A11y`, `Keyboard`, `Navigation`, `Pagination` a
-  barra) montato in un `useEffect` sul markup che il server ha già reso: `<Swiper>` di `swiper/react` crea l'istanza
-  durante il render, e il `Date.now()` del costruttore ferma il prerender con Cache Components. Le frecce sono
-  `FillButton` con le icone di lucide; senza JavaScript la galleria scorre in orizzontale (`noscript:overflow-x-auto!`,
-  col `!` perché il CSS di Swiper non sta in un layer) e le frecce non ci sono.
+  barra; le frecce cambiano immagine quando la galleria è sullo schermo, Pagina su e giù restano alla pagina), sta in
+  file JavaScript suoi (`lazy.ts`) ed è montata in un `useEffect` sul markup che il server ha già reso: `<Swiper>` di
+  `swiper/react` crea l'istanza durante il render, e il `Date.now()` del costruttore ferma il prerender con Cache
+  Components. Le frecce sono `FillButton` con le icone di lucide; senza JavaScript la galleria scorre in orizzontale
+  (`noscript:overflow-x-auto!`, col `!` perché il CSS di Swiper non sta in un layer) e le frecce non ci sono.
 - **Lenis** (`<ReactLenis root>` nel layout) segue le ancore e, dopo un clic su un link, ferma lo slancio; con «riduci
   movimento» segue la rotella uno a uno da sé (`respectReducedMotion`). Con un `<dialog>` modale aperto `globals.css`
   toglie lo scorrimento a `<html>` (`html:has(dialog:modal)`), e Lenis si ferma da sé (`autoToggle`); i dialog hanno
@@ -486,11 +513,12 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     sale e si raddrizza; inclinate e rimpicciolite, le due scene restano dentro lo schermo;
   - `TextParallax` (parole): ogni riga ripete quattro volte il testo con la sua immagine in una pillola, parte da un
     punto diverso (`-left-[40%]`…) e scorre di 10vw da una parte o dall'altra; ferma parte dall'inizio, nella colonna;
-  - `HorizontalScroll` (lavori): il server rende una striscia che si scorre a mano (`overflow-x-auto`, col focus), ed è
-    lo stato fermo; nel browser `ResizeObserver` misura quanto la striscia esce dallo schermo, e la scena diventa alta
-    uno schermo più quella distanza, con la striscia `sticky` sotto il marquee. La misura arriva un fotogramma dopo
-    l'idratazione, e il browser sposta lo scroll della stessa misura (scroll anchoring): chi guarda non vede salti, ma
-    per lo scroll è un salto (vedi `ScrollVelocity`). I pannelli non hanno link (`ponytail:`);
+  - `HorizontalScroll` (lavori): il server rende una striscia che si scorre a mano (`overflow-x-auto`, col focus, una
+    regione col nome del titolo), ed è lo stato fermo; nel browser `ResizeObserver` misura quanto la striscia esce dallo
+    schermo, e la scena diventa alta uno schermo più quella distanza, con la striscia `sticky` sotto il marquee. La
+    misura arriva un fotogramma dopo l'idratazione, e il browser sposta lo scroll della stessa misura (scroll
+    anchoring): chi guarda non vede salti, ma per lo scroll è un salto (vedi `ScrollVelocity`). I pannelli non hanno
+    link (`ponytail:`);
   - `ParallaxColumns` (galleria): quattro colonne, due sotto `sm`, alte quanto la scena, che scendono di 2–3,3 schermi;
     le immagini sono alte e strette, quindi `sizes` è in `vh`, dall'altezza di un'immagine, perché una foto orizzontale
     si taglia ai lati. Ferma, le colonne diventano `display: contents` e le immagini una griglia, tutte, anche sotto `sm`;
@@ -561,6 +589,8 @@ i `.nft.json` della build), senza `outputFileTracingIncludes`.
 test col CMS gira quando `HELLOCMS_URL` e `HELLOCMS_KEY` ci sono, e si salta senza. `npm run test:e2e` è Playwright
 (`playwright.config.ts`): fa la build senza CMS (`HELLOCMS_URL` vuota vince sul `.env`) e la avvia sulla 3100, con
 l'SMTP finto di `test/e2e/smtp.mts` sulla 2525, che rifiuta gli indirizzi di `rifiuta.example`; prova i tre browser.
+La build ha il lucchetto di `instant()` (`EXPOSE_TESTING_API=1` accende `experimental.exposeTestingApiInProductionBuild`
+in `next.config.ts`), che una build di Vercel non ha mai.
 I test cercano gli elementi per ruolo ed etichetta; in WebKit su macOS Tab salta i link, come Safari, e si usa
 Option+Tab (`tab()` di `test/e2e/helpers.ts`). Prima di un clic su ciò che è appena entrato si aspetta `settled()`,
 che ignora le animazioni legate allo scroll; i casi della Home che scorrono aspettano anche la striscia dei lavori
@@ -571,6 +601,18 @@ quindi i casi senza JavaScript partono senza memoria (`withoutJavaScript`). axe-
 metà dissolvenza, e salterebbe i blocchi che aspettano trasparenti sotto lo schermo. La CI (`.github/workflows/ci.yml`) fa `check`, poi installa i browser e fa `test:e2e`, che contiene la
 build senza CMS. Passa ai passi `HELLOCMS_URL` dalle variabili del repository, `HELLOCMS_KEY` e
 `HELLOCMS_WEBHOOK_SECRET` dai segreti: nel modello sono vuote, un sito col CMS le imposta.
+
+## Prestazioni
+
+Ogni pagina è statica e la scarica la CDN; il JavaScript è quello della rotta, una sola per tutte le pagine, meno i
+componenti di `lazy.ts`. Misurato su `next start` (S11), compresso: 231 KB su Home, blog e Privacy, 248 su Contatti
+(Zod), 257 su un articolo con galleria (Swiper); prima di `lazy.ts` erano 272 su tutte. Il grosso è React con Next
+(circa 160 KB) e Motion (75), che servono al layout in ogni pagina.
+
+Lighthouse su mobile, con la limitazione applicata (`--throttling-method=devtools`): LCP fra 1,6 e 1,8 s, CLS 0,002,
+accessibilità 100, su Home, blog, articolo, Contatti e Privacy. La stima simulata di Lighthouse (Lantern) in locale dà
+3–4 s: il JavaScript arriva prima del primo disegno, e la stima lo mette sul percorso critico. SEO 83 perché «Demo» non
+ha l'indirizzo del sito, e canonici e hreflang restano percorsi.
 
 ## Deviazioni dalle impostazioni predefinite
 
@@ -589,6 +631,9 @@ build senza CMS. Passa ai passi `HELLOCMS_URL` dalle variabili del repository, `
 | `opengraph-image.png` in `[locale]/`         | in `app/` non avrebbe il `metadataBase` del layout, e il suo indirizzo resterebbe `localhost` |
 | `headers()` e `poweredByHeader: false`       | gli header di D5: `nosniff`, `frame-ancestors 'none'`, niente `X-Powered-By`              |
 | il core di Swiper e non `swiper/react`       | `<Swiper>` legge `Date.now()` nel render, e Cache Components ferma il prerender (Movimento) |
+| `experimental.optimisticRouting: false`      | acceso, il router di Next 16.4.0 col catch-all `[[...uri]]` ripete il prefetch di una pagina all'infinito, centinaia di volte al secondo (come vercel/next.js#97135); `navigation.spec.ts` lo prova, e dice quando si può riaccendere |
+| `experimental.exposeTestingApiInProductionBuild` | solo con `EXPOSE_TESTING_API=1`, nella build del test nel browser, per `instant()`        |
+| `prefetch` sui link del menu                 | il prefetch predefinito scarica solo il guscio comune della rotta, vuoto col catch-all    |
 
 ## Deviazioni dalle WCAG e da `AGENTS.md`
 

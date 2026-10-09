@@ -23,21 +23,26 @@ type Props = {
 
 /**
  * La testata: il nome del sito verso la home, il menu di un livello solo con la pagina aperta, e le altre lingue. Sotto
- * `lg` il menu sta nel menu mobile, con la sede e i social
+ * `lg` il menu sta nel menu mobile, con la sede e i social. Senza voci, come in una landing, niente menu né hamburger
  */
 export function Header({ name, homeHref, menuLabel, items, languages, ...mobile }: Props) {
   return (
     // La stessa riga del menu mobile, con le stesse misure: la X prende il posto dell'hamburger
     <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-12 gap-y-4 px-6 py-6">
-      <Link href={homeHref} className="link mr-auto text-sm font-semibold uppercase tracking-widest">
+      {/* La pagina intera prima del clic, come le voci del menu (`NavLinks`) */}
+      <Link href={homeHref} prefetch className="link mr-auto text-sm font-semibold uppercase tracking-widest">
         {name}
       </Link>
       {/* Senza JavaScript il menu mobile non si apre: il menu sta nella testata anche sotto `lg` */}
-      <div className="hidden lg:block noscript:block">
-        <NavLinks label={menuLabel} items={items} />
-      </div>
+      {items.length > 0 && (
+        <div className="hidden lg:block noscript:block">
+          <NavLinks label={menuLabel} items={items} />
+        </div>
+      )}
       <Languages label={languages.label} items={languages.items} />
-      <MobileMenu name={name} homeHref={homeHref} label={menuLabel} items={items} languages={languages} {...mobile} />
+      {items.length > 0 && (
+        <MobileMenu name={name} homeHref={homeHref} label={menuLabel} items={items} languages={languages} {...mobile} />
+      )}
     </header>
   );
 }

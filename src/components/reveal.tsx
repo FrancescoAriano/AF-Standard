@@ -11,7 +11,7 @@ type Props = {
 
 /**
  * Fa aspettare un elemento che nasce sotto lo schermo: lo segna con `data-waiting` finché non sale di un decimo dello
- * schermo. Chi lo usa, finché aspetta, toglie l'entrata e lo tiene nascosto in CSS, così l'entrata riparte da capo
+ * schermo, o finché il focus non entra in lui. Chi lo usa, finché aspetta, toglie l'entrata e lo tiene nascosto in CSS, così l'entrata riparte da capo
  * quando arriva. Uno già sullo schermo non aspetta. Vale anche quando Activity rimostra la pagina: le sue entrate
  * ripartono, e quelle sotto lo schermo tornano ad aspettare
  */
@@ -20,18 +20,25 @@ export function useWaiting(ref: RefObject<HTMLElement | null>) {
     const element = ref.current;
     if (!element || element.getBoundingClientRect().top < innerHeight) return;
     element.dataset.waiting = "";
+    function enter() {
+      delete element?.dataset.waiting;
+      observer.disconnect();
+      element?.removeEventListener("focusin", enter);
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        delete element.dataset.waiting;
-        observer.disconnect();
+        if (entry?.isIntersecting) enter();
       },
       // Entra quando è salito di un decimo dello schermo
       { rootMargin: "0px 0px -10% 0px" },
     );
     observer.observe(element);
+    // O quando la tastiera porta il focus dentro di lui: Firefox scorre solo fino al bordo dello schermo, e il focus
+    // resterebbe su un link trasparente
+    element.addEventListener("focusin", enter);
     return () => {
       observer.disconnect();
+      element.removeEventListener("focusin", enter);
       delete element.dataset.waiting;
     };
   }, [ref]);

@@ -1,6 +1,6 @@
 # HelloStandard — piano di ricostruzione
 
-Stato: **v1** (2026-10-09): decisioni chiuse con l'utente; completate S1, S2, S3, S4, S5, S6, S7, S8, S9 e S10. Il
+Stato: **v1** (2026-10-09): decisioni chiuse con l'utente; completate tutte le fasi, da S1 a S11. Il
 CMS che il sito legge sta in `../HelloCMS/docs/plan.md` (decisioni) e in `../HelloCMS/docs/frontend.md` (l'API).
 
 ## 0. Come si usa
@@ -565,7 +565,7 @@ errore. La CI del modello fa `check`, la build senza CMS e i test nel browser.
 S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → S10 → S11
 ```
 
-Stato: completate S1, S2, S3, S4, S5, S6, S7, S8, S9 e S10.
+Stato: completate tutte, da S1 a S11.
 
 ### S1 — Fondamenta
 
@@ -778,6 +778,18 @@ Stato: completate S1, S2, S3, S4, S5, S6, S7, S8, S9 e S10.
   buttata.
 - **Completa quando**: su mobile simulato Home, Blog e un articolo hanno LCP sotto 2,5 s e CLS sotto 0,1, e Lighthouse
   dà 100 in accessibilità; i test `instant()` sono verdi; la landing di prova parte con i soli passi del README.
+- **Completata** (2026-10-09). Deviazioni: i link del menu (testata, menu mobile, filtri) hanno `prefetch`, perché il
+  prefetch predefinito scarica solo il guscio comune della rotta, vuoto col catch-all; il velo ripassa il clic al
+  `<Link>` invece di `router.push`, che per Next non viene da un link; `experimental.optimisticRouting` è spento, perché
+  col catch-all il router di Next 16.4.0 ripeteva il prefetch di una pagina all'infinito (migliaia di richieste dal
+  blog, già prima di S11), e un test nel browser dice quando si può riaccendere; Swiper e Zod stanno in file loro
+  (`lazy.ts`), gli effetti della Home no (8 KB, `ponytail:`), perché con un `Suspense` loro l'HTML non si leggerebbe
+  senza JavaScript e senza la pagina aspetterebbe più file per idratarsi; per scelta dell'utente i filtri e il menu
+  restano su una riga che scorre di lato, perché andando a capo con il carattere di riserva davano CLS 0,12 sul blog;
+  LCP e CLS sono misurati con la limitazione applicata (`--throttling-method=devtools`), perché la stima simulata di
+  Lighthouse in locale mette tutto il JavaScript sul percorso critico (3–4 s); il README corretto dalla landing di
+  prova: href dei messaggi verso pagine che ci sono, moduli e template da togliere, test legati a «Demo» elencati, e
+  nel modello la testata senza menu vuoto e l'informativa del modulo fuori dai tipi.
 
 ---
 

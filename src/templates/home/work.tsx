@@ -9,7 +9,7 @@ export function WorkSection({ work }: { work: PageNode["lavori"] }) {
   if (!work?.elenco?.length) return null;
   return (
     <section className="py-24">
-      <HorizontalScroll className="items-center gap-12 px-6 sm:gap-16">
+      <HorizontalScroll label={work.titolo} className="items-center gap-12 px-6 sm:gap-16">
         {work.titolo && <h2 className="w-[70vw] text-4xl text-balance sm:w-[30vw] sm:text-6xl">{work.titolo}</h2>}
         {work.elenco.map(({ titolo, testo, immagine }, index) => {
           const image = imageProps(immagine);

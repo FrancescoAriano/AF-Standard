@@ -5,9 +5,9 @@ import type { PostNode } from "@/app/[locale]/[[...uri]]/query";
 import { ElasticLine } from "@/components/effects/elastic-line";
 import { ParallaxImage } from "@/components/effects/parallax-image";
 import { ScrollProgress } from "@/components/effects/scroll-progress";
-import { Gallery } from "@/components/gallery";
 import { ItemGrid } from "@/components/item-grid";
 import { JsonLd } from "@/components/json-ld";
+import { Gallery } from "@/components/lazy";
 import { Reveal } from "@/components/reveal";
 import { RichText } from "@/components/rich-text";
 import { SplitText } from "@/components/split-text";
@@ -44,7 +44,16 @@ export async function ArticleTemplate({ post }: { post: PostNode }) {
           className="aspect-video bg-current/5"
           style={image.width && image.height ? { aspectRatio: `${image.width} / ${image.height}` } : undefined}
         >
-          <Image src={image.src} alt={image.alt} fill preload sizes="(min-width: 64rem) 64rem, 100vw" className="object-cover" />
+          <Image
+            src={image.src}
+            alt={image.alt}
+            fill
+            // L'immagine più grande in cima alla pagina (LCP): si scarica subito, prima del JavaScript
+            loading="eager"
+            fetchPriority="high"
+            sizes="(min-width: 64rem) 64rem, 100vw"
+            className="object-cover"
+          />
         </ParallaxImage>
       )}
       {post.articolo.testo && (

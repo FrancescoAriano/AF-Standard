@@ -17,6 +17,25 @@ Modello:
 
 ---
 
+## 2026-10-09 · S11 — Rifinitura e consegna
+
+- **Fatto**: menu, nome del sito, menu mobile e filtri con `prefetch`, e il velo che ripassa il clic al `<Link>`;
+  `instant.spec.ts` (cinque navigazioni) e `instant-nav.rig.md`; Swiper e Zod in `lazy.ts` (Home, blog e Privacy da 272
+  a 231 KB compressi); immagini in cima con priorità; focus che fa entrare `Reveal`, e la rassegna di accessibilità;
+  testata senza menu vuoto e informativa fuori dai tipi, trovati dalla landing inglese del README, poi buttata. Provato:
+  Lighthouse mobile (devtools) LCP 1,6–1,8 s, CLS 0,002, accessibilità 100 su cinque pagine; 353 casi nel browser;
+  rosso senza la correzione per `instant()`, il giro di prefetch e il focus.
+- **Deviazioni dal piano**: `optimisticRouting: false`, contro un giro di prefetch senza fine di Next che c'era già;
+  filtri che scorrono di lato (scelta dell'utente, per il CLS); effetti della Home nei file comuni. Le altre nel §5.
+- **Pattern nuovi**: link del menu → `nav-links.tsx`; navigazione istantanea → `instant.spec.ts`; componente con un
+  pacchetto pesante → `lazy.ts`.
+- **Debiti**: `ponytail:` in `lazy.ts`; i tre vecchi rivisti e tenuti; la parità del `Layout` col CMS locale. Della
+  rassegna restano: `_blank` senza «nuova scheda», stampa dei blocchi che aspettano, parole lunghe in `SplitText`,
+  `translate="no"` e `themeColor`, hover di social e X, apostrofi dritti nei messaggi.
+- **Per la prossima sessione**: sotto `instant()` conta il `<Link>` da cui parte la navigazione (`router.push` ha solo
+  il guscio). `next/dynamic` in un file client: senza `loading` la pagina aspetta i suoi file, con `loading` il suo HTML
+  va in fondo al documento. Lighthouse in locale con `--throttling-method=devtools`: la stima simulata sbaglia.
+
 ## 2026-10-09 · S10 — Gli effetti delle altre pagine
 
 - **Fatto**: il piede che si scopre, coi colori invertiti, recapiti in `DisperseLink`, social tondi con `stick`,

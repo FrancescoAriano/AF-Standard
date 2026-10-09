@@ -52,7 +52,7 @@ export function ItemList({ items: first, cursor: firstCursor, loadAction, labels
 
   return (
     <div ref={list} className="grid gap-12">
-      <ItemGrid items={items} />
+      <ItemGrid items={items} top />
       <p role="status" className={status.error ? "text-sm" : "sr-only"}>
         {status.text}
       </p>

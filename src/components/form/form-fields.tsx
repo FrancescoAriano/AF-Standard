@@ -32,7 +32,8 @@ type Props = {
   texts: Record<"submit" | "sent" | "sending" | "failed" | "optional" | "choose" | "trap", string>;
 };
 
-const control = "w-full rounded border border-current/60 bg-transparent px-3 py-2 aria-invalid:border-accent";
+// Il fondo della pagina e non trasparente: in scuro, su Windows, l'elenco di un `<select>` resterebbe chiaro su chiaro
+const control = "w-full rounded border border-current/60 bg-background px-3 py-2 aria-invalid:border-accent";
 
 /**
  * Il modulo nel browser, come i form di shadcn (D8): senza i fumetti del browser (`noValidate`), con lo schema del

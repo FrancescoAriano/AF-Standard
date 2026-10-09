@@ -53,7 +53,8 @@ export function MobileMenu({ name, homeHref, label, items, languages, address, s
     // Prima si leggono tutti i valori, così Motion ricalcola quando uno cambia
     const [mode, middle, y] = [band.get(), center.get(), dot.y.get()];
     const element = list.current;
-    const entries = element ? [...element.querySelectorAll("li")] : [];
+    // Le voci si cercano solo se la fascia c'è: il punto si muove in tutto il sito, anche col menu chiuso
+    const entries = mode && element ? [...element.querySelectorAll("li")] : [];
     if (!mode || !element || !entries.length) return "inset(0 0 100% 0)";
     const at = mode === "item" ? middle : y - element.getBoundingClientRect().top;
     // Alta come la voce che copre; fuori dall'elenco è ritagliata via
@@ -126,12 +127,13 @@ export function MobileMenu({ name, homeHref, label, items, languages, address, s
         // Scorre da sé, se lo schermo è basso, anche con Lenis fermo. Sotto il marquee, così la sua riga sta dove sta
         // quella della testata
         data-lenis-prevent
-        className="inset-x-0 top-(--marquee-height) bottom-0 m-0 h-auto max-h-none w-full max-w-none overflow-y-auto border-0 bg-background p-0 text-foreground backdrop:bg-transparent"
+        className="inset-x-0 top-(--marquee-height) bottom-0 m-0 h-auto max-h-none w-full max-w-none overflow-y-auto overscroll-contain border-0 bg-background p-0 text-foreground backdrop:bg-transparent"
       >
         <div className="flex min-h-full flex-col">
           {/* La riga della testata (`header.tsx`), con le sue misure: la X prende il posto dell'hamburger */}
           <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-12 gap-y-4 px-6 py-6">
-            <Link href={homeHref} className="link mr-auto text-sm font-semibold uppercase tracking-widest">
+            {/* La pagina intera prima del clic, come le voci del menu (`NavLinks`) */}
+            <Link href={homeHref} prefetch className="link mr-auto text-sm font-semibold uppercase tracking-widest">
               {name}
             </Link>
             <Languages label={languages.label} items={languages.items} />
@@ -162,10 +164,11 @@ export function MobileMenu({ name, homeHref, label, items, languages, address, s
                   <li key={href}>
                     <Link
                       href={href}
+                      prefetch
                       aria-current={current ? "page" : undefined}
                       onFocus={focus}
                       onBlur={blur}
-                      className="block outline-none aria-[current=page]:text-accent"
+                      className="block outline-hidden aria-[current=page]:text-accent"
                     >
                       <Entry label={label} index={index} />
                     </Link>
@@ -218,7 +221,7 @@ function Entry({ label, index, band = false }: { label: string; index: number; b
       <span aria-hidden="true" className={`w-6 shrink-0 text-sm tabular-nums ${band ? "" : "opacity-70"}`}>
         {String(index + 1).padStart(2, "0")}
       </span>
-      <span className="text-4xl leading-none font-semibold tracking-tight uppercase sm:text-6xl">{label}</span>
+      <span className="min-w-0 text-4xl leading-none font-semibold tracking-tight wrap-break-word uppercase sm:text-6xl">{label}</span>
     </span>
   );
 }
