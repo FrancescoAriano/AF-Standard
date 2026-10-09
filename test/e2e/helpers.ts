@@ -64,6 +64,23 @@ export async function settled(page: Page) {
   );
 }
 
+/**
+ * Di quanto la pagina è più larga dello schermo, nel punto peggiore: la scorre tutta a mezzo schermo per volta, perché
+ * le scene si muovono e si misurano mentre arrivano. 0 se niente la allarga
+ */
+export async function widest(page: Page): Promise<number> {
+  return page.evaluate(async () => {
+    const html = document.documentElement;
+    let widest = 0;
+    for (let top = 0; top < html.scrollHeight; top += innerHeight / 2) {
+      scrollTo({ top, behavior: "instant" });
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      widest = Math.max(widest, html.scrollWidth - html.clientWidth);
+    }
+    return widest;
+  });
+}
+
 /** Il tasto che porta al link dopo: in WebKit su macOS, come in Safari, Tab salta i link e serve Option+Tab */
 export function tab(browserName: string) {
   return browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";

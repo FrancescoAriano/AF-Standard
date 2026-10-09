@@ -53,11 +53,11 @@ const NETWORKS = [
   "whatsapp",
 ] as const satisfies (keyof Details["social"])[];
 
-/** I social dell'anagrafica che ci sono, in quest'ordine, coi nomi di `footer.social` */
+/** I social dell'anagrafica che ci sono, in quest'ordine, coi nomi di `footer.social` e il loro, per l'icona */
 export function socialProps(social: Details["social"], labels: Record<(typeof NETWORKS)[number], string>) {
   return NETWORKS.flatMap((network) => {
     const href = social[network];
-    return href ? [{ label: labels[network], href }] : [];
+    return href ? [{ network, label: labels[network], href }] : [];
   });
 }
 

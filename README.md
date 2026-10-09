@@ -79,8 +79,8 @@ produzione.
    chiavi; i tipi delle chiavi vengono dal file della predefinita, che `src/global.ts` importa. Col CMS sono le lingue
    del progetto, e il test col CMS lo controlla. Con una lingua sola il selettore non c'è.
 3. **Testi**: in `messages/` la descrizione del sito (`site.description`) e il modello del titolo
-   (`site.titleTemplate`), il menu (`navigation`), il piede, i moduli (`form`, `forms`), l'indirizzo di «Tutti» dei
-   filtri (`archive.filters`) e il nome del marquee (`marquee.label`).
+   (`site.titleTemplate`), il menu (`navigation`), il piede e il suo invito (`footer`), i moduli (`form`, `forms`),
+   l'indirizzo di «Tutti» dei filtri (`archive.filters`) e il nome del marquee (`marquee.label`).
 4. **Contenuti**, col CMS: un progetto in HelloCMS coi template che la query `Pagina` chiede, o la query
    (`src/app/[locale]/[[...uri]]/query.ts`) e i template (`src/templates/`) cambiati su quelli del cliente; per popup e
    marquee i post type senza indirizzi `popup` e `marquee` di «Demo», coi loro template, o vanno tolti dalla query
@@ -103,7 +103,8 @@ produzione.
    parità di `test/acceptance/cms.test.ts`; in `playwright.config.ts` via la `HELLOCMS_URL` vuota, così il test nel
    browser gira sul CMS, e gli id dei popup da dare già chiusi, che lì vengono da `content/popups.json`, si scrivono a
    mano; nella CI `HELLOCMS_URL` fra le variabili, `HELLOCMS_KEY` e `HELLOCMS_WEBHOOK_SECRET` fra i
-   segreti del repository. `npm run check` e `npm run test:e2e` dicono cosa manca.
+   segreti del repository. Un componente che nessuna pagina usa più si toglie: `test/unit/components.test.ts` lo
+   segnala. `npm run check` e `npm run test:e2e` dicono cosa manca.
 10. **Deploy**, come sopra, e la **prova**: un messaggio di ogni modulo arriva per email e, col CMS, in Moduli →
     Messaggi; col CMS un contenuto salvato cambia la pagina; `/sitemap.xml` elenca i contenuti con l'indirizzo intero,
     e `/robots.txt` la indica; i redirect rispondono.

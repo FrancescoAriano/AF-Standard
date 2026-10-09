@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { ready, settled, tab, withoutJavaScript } from "./helpers";
+import { ready, settled, tab, widest, withoutJavaScript } from "./helpers";
 
 // La Home (§3 del piano), dalla sezione 1 alla 14: ogni scena risponde allo scroll o al mouse, è ferma con «riduci
 // movimento», si legge senza JavaScript e non allarga la pagina
@@ -438,17 +438,6 @@ test("niente allarga la pagina, da 320 a 1920 px", async ({ page }) => {
   // La stessa pagina a ogni larghezza: le scene si misurano sullo schermo, e lo rimisurano quando cambia
   for (const width of [320, 768, 1280, 1920]) {
     await page.setViewportSize({ width, height: 800 });
-    // Lo scarto più largo, scorrendo tutta la pagina a mezzo schermo per volta
-    const widest = await page.evaluate(async () => {
-      const html = document.documentElement;
-      let widest = 0;
-      for (let top = 0; top < html.scrollHeight; top += innerHeight / 2) {
-        scrollTo({ top, behavior: "instant" });
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        widest = Math.max(widest, html.scrollWidth - html.clientWidth);
-      }
-      return widest;
-    });
-    expect(widest, `a ${width} px`).toBe(0);
+    expect(await widest(page), `a ${width} px`).toBe(0);
   }
 });

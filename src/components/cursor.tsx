@@ -18,13 +18,20 @@ const PULL = 0.1;
 const HOLD = 3;
 const MAGNET = { type: "spring", stiffness: 350, damping: 5, mass: 0.5 } as const;
 
+const ACCENT = "bg-accent text-background";
+/** Agganciato, il punto si fonde con l'elemento, così la sua icona si vede: scura sul chiaro, chiara sullo scuro */
+const BLEND = "mix-blend-multiply dark:mix-blend-screen";
+
 /**
  * I toni del punto, per nome: una sezione ne sceglie uno con `data-cursor-color`, e il punto lo prende quando la
  * freccia ci entra; senza, o con un nome che qui non c'è, è d'accento. Dove lo sfondo è d'accento il punto ha il
- * colore della pagina (`page`). Un sito con sezioni dei suoi colori aggiunge qui i loro toni
+ * colore della pagina (`page`); dove i colori della pagina sono invertiti, come nel piede, resta d'accento ma
+ * agganciato si fonde al contrario (`inverse`). Un sito con sezioni dei suoi colori aggiunge qui i loro toni
  */
-const TONES: Partial<Record<string, string>> = { page: "bg-background text-accent" };
-const ACCENT = "bg-accent text-background";
+const TONES: Partial<Record<string, { dot: string; blend?: string }>> = {
+  page: { dot: "bg-background text-accent" },
+  inverse: { dot: ACCENT, blend: "mix-blend-screen dark:mix-blend-multiply" },
+};
 
 type Props = {
   /** Il testo del cerchio per ogni valore di `data-cursor`, come `{ open: "Apri" }` */
@@ -134,6 +141,7 @@ export function Cursor({ labels }: Props) {
 
   const label = target === null ? undefined : labels[target];
   const scale = stuck !== null ? stuck / SIZE : label ? 1 : target === null ? DOT : 0;
+  const look = (tone && TONES[tone]) || { dot: ACCENT };
 
   return (
     <motion.div
@@ -142,8 +150,7 @@ export function Cursor({ labels }: Props) {
       data-top-layer
       aria-hidden="true"
       style={{ x: dot.x, y: dot.y }}
-      // Agganciato, il punto si fonde con l'elemento, così la sua icona si vede: scura sul chiaro, chiara sullo scuro
-      className={`pointer-events-none fixed inset-auto top-0 left-0 m-0 hidden overflow-visible border-0 bg-transparent p-0 pointer-fine:motion-safe:block ${stuck === null ? "" : "mix-blend-multiply dark:mix-blend-screen"}`}
+      className={`pointer-events-none fixed inset-auto top-0 left-0 m-0 hidden overflow-visible border-0 bg-transparent p-0 pointer-fine:motion-safe:block ${stuck === null ? "" : (look.blend ?? BLEND)}`}
     >
       {/* Girano e si allungano intorno al punto, che sta nel loro angolo in alto a sinistra */}
       <motion.div style={{ rotate }} className="origin-top-left">
@@ -154,7 +161,7 @@ export function Cursor({ labels }: Props) {
             // Cambia in scala, non in misura: il testo cresce col cerchio
             animate={{ scale, opacity: visible ? 1 : 0 }}
             transition={GROW}
-            className={`flex size-20 -translate-1/2 items-center justify-center rounded-full text-xs font-medium uppercase transition-colors duration-300 ease-out-quint ${(tone && TONES[tone]) || ACCENT}`}
+            className={`flex size-20 -translate-1/2 items-center justify-center rounded-full text-xs font-medium uppercase transition-colors duration-300 ease-out-quint ${look.dot}`}
           >
             {label}
           </motion.div>

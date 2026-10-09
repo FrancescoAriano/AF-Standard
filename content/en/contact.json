@@ -14,5 +14,15 @@
       "width": 1600,
       "height": 1067
     }
+  },
+  "sede": {
+    "titolo": "Our office",
+    "testo": "Via Roma 1, Milan. Monday to Friday, 9 am to 6 pm",
+    "immagine": {
+      "src": "https://picsum.photos/seed/demo-sede/1600/1067",
+      "alt": "The entrance of the office",
+      "width": 1600,
+      "height": 1067
+    }
   }
 }

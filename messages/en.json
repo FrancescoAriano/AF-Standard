@@ -34,6 +34,7 @@
     }
   },
   "footer": {
+    "invite": { "label": "Let's talk about your work", "href": "/en/contact/" },
     "vatNumber": "VAT no. {vatNumber}",
     "social": {
       "facebook": "Facebook",

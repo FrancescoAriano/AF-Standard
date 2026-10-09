@@ -10,3 +10,10 @@ declare module "next-intl" {
     Messages: typeof messages;
   }
 }
+
+// Le variabili CSS in `style`, come `{ "--x": "1em" }`: i tipi di React conoscono solo le proprietà
+declare module "react" {
+  interface CSSProperties {
+    [variable: `--${string}`]: string | number;
+  }
+}

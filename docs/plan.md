@@ -1,7 +1,7 @@
 # HelloStandard — piano di ricostruzione
 
-Stato: **v1** (2026-10-09): decisioni chiuse con l'utente; completate S1, S2, S3, S4, S5, S6, S7, S8 e S9. Il CMS che il sito legge
-sta in `../HelloCMS/docs/plan.md` (decisioni) e in `../HelloCMS/docs/frontend.md` (l'API).
+Stato: **v1** (2026-10-09): decisioni chiuse con l'utente; completate S1, S2, S3, S4, S5, S6, S7, S8, S9 e S10. Il
+CMS che il sito legge sta in `../HelloCMS/docs/plan.md` (decisioni) e in `../HelloCMS/docs/frontend.md` (l'API).
 
 ## 0. Come si usa
 
@@ -565,7 +565,7 @@ errore. La CI del modello fa `check`, la build senza CMS e i test nel browser.
 S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → S10 → S11
 ```
 
-Stato: completate S1, S2, S3, S4, S5, S6, S7, S8 e S9.
+Stato: completate S1, S2, S3, S4, S5, S6, S7, S8, S9 e S10.
 
 ### S1 — Fondamenta
 
@@ -754,6 +754,18 @@ Stato: completate S1, S2, S3, S4, S5, S6, S7, S8 e S9.
   `ScrollMask` e `DisperseLink`; nella Privacy `ScrollProgress`; la 404; un test che vuole ogni file di
   `src/components/` usato da un template o dal layout.
 - **Completa quando**: come S8, per ogni componente nuovo; nessun componente resta senza una sezione.
+- **Completata** (2026-10-09). Deviazioni: `StickyFooter` è in CSS, `sticky` in cima e in fondo, con la pagina in uno
+  strato `relative z-10` opaco, e un piede più alto dello schermo si scopre dall'alto (nel prototipo la sua cima restava
+  fuori); il focus della tastiera lo scopre, perché il browser non scorre verso un link che crede sullo schermo;
+  l'invito (`TextPath`) sta fuori dal piede fermo, in un `<aside>` sopra di lui, perché Motion misura con `offsetTop` e
+  dentro un `sticky` non vedrebbe lo scroll, e il suo indirizzo è `footer.invite` dei messaggi; il piede ha i colori
+  invertiti, e il cursore il tono `inverse`, che agganciato si fonde al contrario; le icone dei social vengono da
+  `@fortawesome/free-brands-svg-icons`, un pacchetto in più, perché lucide 1 non ha più i marchi e `simple-icons` non ha
+  LinkedIn; `ScrollMask` apre la foto da un arco, senza le ombre del prototipo, e `sede` entra in `Pagina` e nei file di
+  Contatti; `ParallaxImage` si muove solo mentre l'immagine esce in alto, così l'idratazione non la sposta;
+  `ScrollProgress` segue lo scroll anche con «riduci movimento»; `ImageTrail` carica le immagini al primo movimento, e
+  la scia sparisce quando il mouse esce; `DisperseLink` calcola le mosse con una formula e ha il nome nell'`aria-label`;
+  il test del cursore usa i social del piede e la visione della Home, non più un elemento aggiunto.
 
 ### S11 — Rifinitura e consegna
 

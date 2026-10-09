@@ -53,6 +53,20 @@ export const PAGINA = /* GraphQL */ `
         contenuto {
           testo
         }
+        sede {
+          titolo
+          testo
+          immagine {
+            node {
+              sourceUrl
+              altText
+              mediaDetails {
+                width
+                height
+              }
+            }
+          }
+        }
         collage {
           immagini {
             nodes {
@@ -446,6 +460,8 @@ export type PageNode = {
     cta: Link | null;
   } | null;
   contenuto: { testo: string | null } | null;
+  /** Del template Contatti */
+  sede: { titolo: string | null; testo: string | null; immagine: Image | null } | null;
   // Le sezioni della Home (§3 del piano): un ripetitore è una lista di righe, `null` se vuoto
   collage: { immagini: { nodes: Image["node"][] } | null } | null;
   manifesto: { testo: string | null } | null;

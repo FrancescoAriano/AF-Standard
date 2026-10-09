@@ -34,6 +34,7 @@
     }
   },
   "footer": {
+    "invite": { "label": "Parliamo del vostro lavoro", "href": "/contatti/" },
     "vatNumber": "P. IVA {vatNumber}",
     "social": {
       "facebook": "Facebook",

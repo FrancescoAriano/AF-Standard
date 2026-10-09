@@ -1,58 +1,114 @@
+import {
+  faFacebook,
+  faInstagram,
+  faLinkedin,
+  faTelegram,
+  faTiktok,
+  faWhatsapp,
+  faXTwitter,
+  faYoutube,
+} from "@fortawesome/free-brands-svg-icons";
 import Link from "next/link";
 
+import { DisperseLink } from "./effects/disperse-link";
+import { ElasticLine } from "./effects/elastic-line";
+import { FitText } from "./effects/fit-text";
+
+/** Le icone dei social, quelle di Font Awesome, per nome */
+const ICONS = {
+  facebook: faFacebook,
+  instagram: faInstagram,
+  linkedin: faLinkedin,
+  x: faXTwitter,
+  youtube: faYoutube,
+  telegram: faTelegram,
+  tiktok: faTiktok,
+  whatsapp: faWhatsapp,
+};
+
 type Props = {
+  /** Il nome del sito, a tutta larghezza */
   name: string;
+  /** Chi è, accanto alla sede, come «Demo Srl» */
+  legalName: string;
   /** Già con la sua etichetta, come «P. IVA 01234567890» */
   vatNumber: string | null;
   address: string | null;
   email: string | null;
   phone: string | null;
-  social: { label: string; href: string }[];
+  social: { network: keyof typeof ICONS; label: string; href: string }[];
   /** Le pagine di servizio, come l'informativa sulla privacy */
   links: { label: string; href: string }[];
 };
 
-/** Il piede: chi è il sito, come raggiungerlo e le pagine di servizio */
-export function Footer({ name, vatNumber, address, email, phone, social, links }: Props) {
+/**
+ * Il piede, coi colori della pagina invertiti: email e telefono grandi, che si sparpagliano sotto il mouse, chi è il
+ * sito e la sua sede, i social tondi a cui il punto del cursore si aggancia, le pagine di servizio, e in fondo il nome
+ * del sito a tutta larghezza, dopo una linea che il mouse piega. Il punto ha il tono `inverse` di `cursor.tsx`
+ */
+export function Footer({ name, legalName, vatNumber, address, email, phone, social, links }: Props) {
   return (
-    <footer className="mx-auto flex w-full max-w-5xl flex-wrap justify-between gap-8 border-t border-current/10 px-6 py-12 text-sm">
-      <address className="flex flex-col gap-1 not-italic">
-        <span className="font-semibold uppercase tracking-widest">{name}</span>
-        {address && <span>{address}</span>}
-        {vatNumber && <span>{vatNumber}</span>}
-        {email && (
-          <a href={`mailto:${email}`} className="link self-start">
-            {email}
-          </a>
-        )}
-        {phone && (
-          <a href={`tel:${phone.replaceAll(" ", "")}`} className="link self-start">
-            {phone}
-          </a>
-        )}
-      </address>
-      {links.length > 0 && (
-        <ul className="flex flex-wrap gap-x-6 gap-y-2 uppercase tracking-widest">
-          {links.map(({ label, href }) => (
-            <li key={href}>
-              <Link href={href} className="link">
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      {social.length > 0 && (
-        <ul className="flex flex-wrap gap-x-6 gap-y-2 uppercase tracking-widest">
-          {social.map(({ label, href }) => (
-            <li key={href}>
-              <a href={href} className="link">
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
+    // Tagliato ai bordi: le lettere del nome, con l'interlinea stretta, escono dalla loro riga e allungherebbero la pagina
+    <footer data-cursor-color="inverse" className="overflow-clip bg-foreground pt-16 text-background">
+      <div className="mx-auto grid max-w-5xl gap-12 px-6 pb-12 md:grid-cols-[2fr_1fr]">
+        <address className="grid content-start justify-items-start gap-4 not-italic">
+          {email && (
+            <DisperseLink href={`mailto:${email}`} className="text-2xl sm:text-4xl">
+              {email}
+            </DisperseLink>
+          )}
+          {phone && (
+            <DisperseLink href={`tel:${phone.replaceAll(" ", "")}`} className="text-2xl sm:text-4xl">
+              {phone}
+            </DisperseLink>
+          )}
+          <p className="mt-4 text-sm">
+            <span className="block font-semibold uppercase tracking-widest">{legalName}</span>
+            {address && <span className="block">{address}</span>}
+            {vatNumber && <span className="block">{vatNumber}</span>}
+          </p>
+        </address>
+        <div className="grid content-start gap-8">
+          {social.length > 0 && (
+            <ul className="flex flex-wrap gap-2">
+              {social.map(({ network, label, href }) => {
+                const [width, height, , , path] = ICONS[network].icon;
+                return (
+                  <li key={href}>
+                    <a
+                      href={href}
+                      aria-label={label}
+                      data-cursor="stick"
+                      className="flex size-12 items-center justify-center rounded-full border border-current/30"
+                    >
+                      <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} className="size-5 fill-current">
+                        {[path].flat().map((d) => (
+                          <path key={d} d={d} />
+                        ))}
+                      </svg>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {links.length > 0 && (
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm uppercase tracking-widest">
+              {links.map(({ label, href }) => (
+                <li key={href}>
+                  <Link href={href} className="link">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+      <ElasticLine className="mx-6 opacity-30" />
+      <p className="px-6 pt-8 pb-6 text-[20vw] leading-[0.8] font-semibold tracking-tight uppercase">
+        <FitText text={name} />
+      </p>
     </footer>
   );
 }

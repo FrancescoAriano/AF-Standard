@@ -104,30 +104,30 @@ test.describe("il cursore", () => {
     await expect.poll(radius).toBeGreaterThan(20);
   });
 
-  test("si aggancia a un elemento con `stick`, e prende il tono della sezione", async ({ page }) => {
+  test("si aggancia ai social del piede, e sui suoi colori invertiti si fonde al contrario", async ({ page }) => {
     await page.goto("/privacy/");
     await ready(page);
-    // Una sezione d'accento col tono `page`, e dentro un elemento tondo da 48 px, col centro in (350, 300)
-    await page.evaluate(() => {
-      const section = document.createElement("section");
-      section.dataset.cursorColor = "page";
-      section.style.cssText = "position:fixed;inset:200px auto auto 200px;width:300px;height:200px;background:var(--accent)";
-      const stick = document.createElement("a");
-      stick.href = "#";
-      stick.dataset.cursor = "stick";
-      stick.style.cssText = "position:absolute;inset:76px auto auto 126px;width:48px;height:48px;border-radius:50%";
-      section.append(stick);
-      document.body.append(section);
-    });
-    const stick = page.locator("[data-cursor=stick]");
-    // Sull'elemento, a destra del suo centro
-    await page.mouse.move(340, 300, { steps: 5 });
-    await page.mouse.move(365, 300, { steps: 5 });
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    const stick = page.getByRole("contentinfo").getByRole("link", { name: "Instagram" });
+    // Sull'elemento fermo, e poi a destra del suo centro
+    await stick.hover();
+    const box = await stick.boundingBox();
+    const [x, y] = [(box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2];
+    await page.mouse.move(x + 15, y, { steps: 5 });
     // Il punto è grande quanto l'elemento, e l'elemento va verso la freccia
     await expect.poll(async () => (await dot(page).boundingBox())?.height ?? 0).toBeGreaterThan(40);
     const shift = () => stick.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).e);
     await expect.poll(shift).toBeGreaterThan(0);
-    // Il tono `page` ha il colore della pagina, sullo sfondo d'accento
+    // Il tono `inverse` del piede: sul fondo scuro il punto si schiarisce, e l'icona chiara resta chiara
+    await expect(page.locator("[data-top-layer]").filter({ has: dot(page) })).toHaveCSS("mix-blend-mode", "screen");
+  });
+
+  test("sul fondo d'accento della visione ha il colore della pagina", async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    const accent = page.locator("section").filter({ hasText: "La nostra visione" }).locator("[data-cursor-color=page]");
+    await accent.evaluate((element) => scrollTo({ top: scrollY + element.getBoundingClientRect().top, behavior: "instant" }));
+    await page.mouse.move(20, 300, { steps: 5 });
     const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     await expect(dot(page)).toHaveCSS("background-color", background);
   });

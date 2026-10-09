@@ -2,10 +2,13 @@ import { Analytics } from "@vercel/analytics/next";
 import { ReactLenis } from "lenis/react";
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import Link from "next/link";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
 import { Cursor } from "@/components/cursor";
+import { StickyFooter } from "@/components/effects/sticky-footer";
+import { TextPath } from "@/components/effects/text-path";
 import { Footer } from "@/components/footer";
 import { JsonLd } from "@/components/json-ld";
 import { Marquee } from "@/components/marquee";
@@ -79,20 +82,35 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
           {t("site.skipToContent")}
         </a>
         {marquee && <Marquee label={t("marquee.label")} text={marquee.text} link={marquee.link} />}
-        {/*
-          Testata e <main id="content"> li rende la pagina, che ha le traduzioni del nodo (D6). Al browser vanno solo i
-          testi dei componenti client: qui quelli della pagina d'errore (D7)
-        */}
-        <NextIntlClientProvider messages={{ site: { error: messages.site.error } }}>{children}</NextIntlClientProvider>
-        <Footer
-          name={details.legalName ?? name}
-          vatNumber={details.vatNumber && t("footer.vatNumber", { vatNumber: details.vatNumber })}
-          address={addressProps(office)}
-          email={details.email}
-          phone={details.phone}
-          social={social}
-          links={Object.values(messages.navigation.footer)}
-        />
+        {/* La pagina sta sopra il piede, che si scopre da sotto di lei (`StickyFooter`): è opaca e sta più in alto */}
+        <div className="relative z-10 flex flex-1 flex-col bg-background">
+          {/*
+            Testata e <main id="content"> li rende la pagina, che ha le traduzioni del nodo (D6). Al browser vanno solo
+            i testi dei componenti client: qui quelli della pagina d'errore (D7)
+          */}
+          <NextIntlClientProvider messages={{ site: { error: messages.site.error } }}>{children}</NextIntlClientProvider>
+          {/* L'invito a scrivere, fuori dal piede fermo: la sua curva segue lo scroll */}
+          <aside aria-label={t("footer.invite.label")}>
+            <Link
+              href={messages.footer.invite.href}
+              className="block py-16 font-semibold transition-colors duration-300 ease-out-quint hover:text-accent focus-visible:text-accent"
+            >
+              <TextPath text={t("footer.invite.label")} />
+            </Link>
+          </aside>
+        </div>
+        <StickyFooter>
+          <Footer
+            name={name}
+            legalName={details.legalName ?? name}
+            vatNumber={details.vatNumber && t("footer.vatNumber", { vatNumber: details.vatNumber })}
+            address={addressProps(office)}
+            email={details.email}
+            phone={details.phone}
+            social={social}
+            links={Object.values(messages.navigation.footer)}
+          />
+        </StickyFooter>
         <JsonLd
           data={{
             "@type": "Organization",

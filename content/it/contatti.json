@@ -18,5 +18,15 @@
       "width": 1600,
       "height": 1067
     }
+  },
+  "sede": {
+    "titolo": "La sede",
+    "testo": "Via Roma 1, Milano. Dal lunedì al venerdì, dalle 9 alle 18",
+    "immagine": {
+      "src": "https://picsum.photos/seed/demo-sede/1600/1067",
+      "alt": "L'ingresso della sede",
+      "width": 1600,
+      "height": 1067
+    }
   }
 }

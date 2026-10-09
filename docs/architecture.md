@@ -20,6 +20,7 @@ con `@tailwindcss/turbopack`: le impostazioni di `create-next-app` 16.4, col cod
 | `lenis`                 | lo scorrimento morbido, che segue le ancore e rispetta «riduci movimento» (D12)               |
 | `swiper`                | la galleria degli articoli, col suo core montato in un effetto (Movimento, sotto)              |
 | `lucide-react`          | le icone: le frecce della galleria, l'hamburger e le X di menu e popup                        |
+| `@fortawesome/free-brands-svg-icons` | le icone dei social del piede, rese sul server: lucide 1 non ha i marchi, `simple-icons` non ha LinkedIn |
 | `vitest`                | i test di `test/unit/` e `test/acceptance/`                                                   |
 | `@playwright/test`      | il test nel browser di `test/e2e/`, in Chromium, Firefox e WebKit                             |
 | `@axe-core/playwright`  | le violazioni di accessibilità nel test nel browser, in chiaro e in scuro                     |
@@ -30,9 +31,10 @@ con `@tailwindcss/turbopack`: le impostazioni di `create-next-app` 16.4, col cod
 
 ```text
 messages/{lingua}.json          i testi dell'interfaccia, i menu (`navigation.header` e `.footer`), l'indirizzo di
-                                «Tutti» dei filtri (`archive.filters.post`), i testi dei moduli (`form`, `forms`), la
-                                descrizione del sito e il modello del titolo (`site.titleTemplate`), i bottoni del menu
-                                mobile e del popup, il nome del marquee (D2)
+                                «Tutti» dei filtri (`archive.filters.post`), l'invito del piede col suo indirizzo
+                                (`footer.invite`), i testi dei moduli (`form`, `forms`), la descrizione del sito e il
+                                modello del titolo (`site.titleTemplate`), i bottoni del menu mobile e del popup, il
+                                nome del marquee (D2)
 config/forms.json               i moduli per slug: campi ed email, senza testi (D2, D8)
 config/redirects.json           i redirect, nel formato di `redirects()` di Next (D2)
 content/
@@ -41,7 +43,8 @@ content/
   {lingua}/…                    un file per indirizzo: `it/index.json` è `/`, `en/blog/new-office.json` è
                                 `/en/blog/new-office/`
 src/
-  global.ts                     i tipi di next-intl: lingue di routing.ts, chiavi di messages/it.json
+  global.ts                     i tipi di next-intl (lingue di routing.ts, chiavi di messages/it.json) e le variabili
+                                CSS in `style`
   instrumentation.ts            all'avvio chiama validateEnv()
   proxy.ts                      la barra finale, poi il proxy di next-intl
   i18n/routing.ts               lingue, predefinita, prefisso; homePath(), uriOf(), localeOf(), parentOf()
@@ -52,9 +55,9 @@ src/
     query.ts · load.ts          la query Uris (Q12): gli indirizzi del sito, per generateStaticParams e la sitemap
     sitemap.ts · robots.ts      la sitemap dagli indirizzi di Uris, e robots.txt che la indica (D9)
     [locale]/
-      layout.tsx                il layout radice: <html lang>, «Salta al contenuto», marquee e popup del giorno, piede
-                                coi link di servizio, metadati comuni, JSON-LD `Organization`, velo, cursore, Lenis,
-                                `<Analytics />`
+      layout.tsx                il layout radice: <html lang>, «Salta al contenuto», marquee e popup del giorno, la
+                                pagina e l'invito a scrivere in uno strato sopra il piede, che si scopre da sotto di
+                                loro, metadati comuni, JSON-LD `Organization`, velo, cursore, Lenis, `<Analytics />`
       opengraph-image.png       l'immagine di condivisione del sito (qui e non in app/: vedi SEO)
       query.ts · load.ts · content.ts   la query Layout di una lingua (nome, anagrafica, popup e marquee), dal CMS o
                                 da content/
@@ -63,19 +66,22 @@ src/
                                 home compresa; la pagina rende testata, breadcrumb e <main>; actions.ts: «Mostra altri»
       not-found.tsx · error.tsx
     api/revalidate/route.ts     il webhook del CMS (D5)
-  templates/                    home, page (Pagina), contact (Contatti), article (Articolo), archive (archivi e
-                                termini, coi filtri); props.ts dai tipi delle query alle props dei componenti: passi
-                                del breadcrumb, immagini delle gallerie, sede e social dell'anagrafica, popup e marquee
+  templates/                    home, page (Pagina), contact (Contatti, con la sede), article (Articolo), archive
+                                (archivi e termini, coi filtri); props.ts dai tipi delle query alle props dei
+                                componenti: passi del breadcrumb, immagini delle gallerie, sede e social
+                                dell'anagrafica, popup e marquee
     home/                       le sezioni della Home, una per file, dall'alto: hero, collage, manifesto, numbers,
                                 services, method, vision, words, work, gallery, brand, clients, blog, invite
   components/                   header, nav-links, languages, breadcrumb, footer, hero, rich-text, item-grid,
                                 item-list (client: «Mostra altri»), term-links, json-ld; il movimento (D11, D12):
                                 page-transition (il velo), cursor, fill-button, dot-button, swap-button, split-text,
                                 reveal, mask-lines, fade-image, gallery, mobile-menu; popup e marquee (D13)
-    effects/                    gli effetti di Olivier Larose (D15), uno per file: zoom-parallax, scroll-text,
-                                count-up, hover-gallery, stacked-cards, scroll-path, perspective-sections,
-                                text-parallax, horizontal-scroll, parallax-columns, text-clip, scroll-velocity,
-                                expand-gallery, mask-cursor
+    effects/                    gli effetti di Olivier Larose (D15), uno per file: della Home zoom-parallax,
+                                scroll-text, count-up, hover-gallery, stacked-cards, scroll-path,
+                                perspective-sections, text-parallax, horizontal-scroll, parallax-columns, text-clip,
+                                scroll-velocity, expand-gallery, mask-cursor; del piede sticky-footer, text-path,
+                                elastic-line, disperse-link, fit-text; delle altre pagine scroll-progress,
+                                parallax-image, image-trail, scroll-mask
     form/                       site-form (sul server: campi e testi del modulo), form-fields (il form nel browser)
   lib/
     env.ts                      gli schemi dell'ambiente, usesCms(), cmsEnv(), mailEnv(), validateEnv()
@@ -95,12 +101,14 @@ src/
                                 mezzanotte (D13)
 test/
   unit/                         messaggi, query e scelta della fonte, ambiente, webhook, content/ e i suoi calcoli,
-                                config/ (moduli e redirect), moduli, il giorno di popup e marquee
+                                config/ (moduli e redirect), moduli, il giorno di popup e marquee, ogni componente
+                                usato da una rotta o da un template (components.test.ts)
   acceptance/cms.test.ts        contro il CMS vero: Layout di ogni lingua, lingue, Uris, parità di ogni indirizzo,
                                 menu e destinazioni dei redirect, SubmitForm
   e2e/                          nel browser, sulla build senza CMS: navigazione, 404, moduli, axe-core, SEO, redirect
-                                e header, movimento, menu mobile, popup e marquee, le scene della Home; helpers.ts (gli
-                                aiuti comuni), smtp.mts
+                                e header, movimento, menu mobile, popup e marquee, le scene della Home, gli effetti
+                                del piede e delle altre pagine (pages.spec.ts); helpers.ts (gli aiuti comuni),
+                                smtp.mts
 playwright.config.ts            i tre browser, la build sulla porta 3100, l'SMTP finto sulla 2525 e i popup di
                                 content/ già chiusi
 ```
@@ -170,6 +178,10 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
   pagina anche fermo, perché è lo scroll. Una riga più larga dello schermo, tagliata con `overflow: clip`, vuole
   `min-w-0` in una griglia o in un flex: `clip` non fa di lei un contenitore di scorrimento, e la sua larghezza minima
   resterebbe quella del contenuto (`text-parallax.tsx`, `scroll-velocity.tsx`).
+- **Un effetto in CSS**: `src/components/effects/disperse-link.tsx`. Un componente server: ciò che cambia da un
+  elemento all'altro sta in variabili CSS di `style` (i tipi in `src/global.ts`), gli stati nelle varianti di Tailwind
+  (`group-hover`, `group-focus-visible`, `motion-reduce:`), e al browser non va JavaScript. Così, oltre a lui,
+  `ExpandGallery`, `DotButton` e `SwapButton`.
 - **Una sezione della Home**: `src/templates/home/numbers.tsx`. Riceve il suo gruppo della query, non c'è se è vuoto,
   e porta i dati nelle props semplici dell'effetto; `src/templates/home.tsx` mette le sezioni in fila.
 - **Una libreria che tocca il DOM**: `src/components/gallery.tsx`. Il server rende il markup che la libreria si
@@ -369,8 +381,9 @@ menu, lingue, breadcrumb, termini, piede, recapiti, titoli delle schede; quelli 
 
 I campi dei moduli hanno angoli di 4 px (`rounded`) e il bordo `border-current/60`; un errore colora il bordo e il
 testo sotto il campo con l'accento, l'unico colore degli stati. `color-scheme: light dark` fa seguire il tema ai
-controlli nativi (data, selezione, spunta), e la spunta ha l'accento (`accent-accent`). Il piede ha le pagine di
-servizio di `navigation.footer`, l'informativa sulla privacy.
+controlli nativi (data, selezione, spunta), e la spunta ha l'accento (`accent-accent`). Il piede ha i colori della
+pagina invertiti (`bg-foreground text-background`), come il velo, e le pagine di servizio di `navigation.footer`,
+l'informativa sulla privacy.
 
 Il testo formattato passa solo da `RichText` (`src/components/rich-text.tsx`), con gli stili scritti lì in Tailwind
 (titoli, elenchi, citazioni, link sottolineati): `@tailwindcss/typography` porterebbe colori e misure da riscrivere.
@@ -405,9 +418,11 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
 - **Il cursore** (`src/components/cursor.tsx`) è un punto d'accento che segue la freccia con la molla di
   `src/lib/pointer.ts`; si vede solo con `pointer-fine:` e `motion-safe:`. Legge gli attributi più vicini alla freccia:
   `data-cursor="open"` è il cerchio con «Apri» (`cursor.open` dei messaggi, passato dal layout), un valore vuoto lo fa
-  sparire (`FillButton`), `stick` lo aggancia all'elemento col magnete della guida «Sticky Cursor»; `data-cursor-color`
-  sceglie un tono di `TONES` (`page` dove lo sfondo è d'accento). Mentre il velo si muove resta un punto. Il punto si
-  muove anche quando non si vede, perché `FillButton` lo legge.
+  sparire (`FillButton`), `stick` lo aggancia all'elemento col magnete della guida «Sticky Cursor» (i social del
+  piede); `data-cursor-color` sceglie un tono di `TONES`: `page` dove lo sfondo è d'accento, `inverse` sui colori
+  invertiti del piede, dove il punto agganciato si fonde con l'elemento al contrario (`screen` in chiaro, `multiply` in
+  scuro), così l'icona si vede. Mentre il velo si muove resta un punto. Il punto si muove anche quando non si vede,
+  perché `FillButton` lo legge.
 - **`FillButton`** (`src/components/fill-button.tsx`) copre la pillola con un cerchio d'accento centrato sul punto del
   cursore (`clip-path` calcolato da `useTransform` sui motion value di `pointer.ts`), in 0,3 s come il cursore; col
   focus della tastiera nasce dal centro, col tocco niente, con «riduci movimento» il colore arriva subito.
@@ -494,6 +509,42 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     strato col testo nascosto, piccolo intorno ai figli e grande sopra; il riquadro è largo quanto lo schermo e alto
     quanto il più lungo dei due testi (una copia invisibile del nascosto nella stessa cella), e il testo nascosto lo
     legge il lettore di schermo. Accanto, `DotButton` e `SwapButton`, in CSS.
+- **Il piede** (`src/components/footer.tsx`) si scopre da sotto la pagina, come se stesse fermo dietro di lei:
+  - `StickyFooter` è in CSS, `sticky` in cima e in fondo insieme. Finché la pagina lo copre sta fermo in fondo allo
+    schermo; più alto dello schermo (un telefono basso) vince la cima, quindi si scopre dall'alto e poi scorre col
+    resto (provato nei tre browser). Il layout mette la pagina e l'invito in uno strato `relative z-10` con lo sfondo,
+    che lo copre; con `-z-1` sul piede i clic arriverebbero al `<body>`, che gli sta sopra anche trasparente. Il focus
+    della tastiera su un suo link coperto non fa scorrere il browser, che lo crede sullo schermo: lo scopre lui, col
+    solo JavaScript del piede (WCAG 2.4.11); col mouse no, perché la pagina si sposterebbe sotto la freccia. Il piede
+    taglia ciò che esce dai suoi bordi (`overflow-clip`): le lettere del nome, con l'interlinea stretta, allungherebbero
+    la pagina;
+  - l'invito a scrivere, verso Contatti, è `TextPath`: tre copie del testo su una curva SVG (`<textPath>`), che avanzano
+    di due quinti di curva mentre il blocco sale dal fondo dello schermo, larga almeno 48rem perché le lettere si
+    leggano. Sta fuori dal piede fermo, nello strato della pagina: Motion misura la posizione con `offsetTop`, che per
+    un `sticky` è quella ferma, quindi dentro il piede l'invito non vedrebbe lo scroll. È un `<aside>` col suo nome,
+    perché fra `<main>` e `<footer>` nessun contenuto resti fuori da un landmark;
+  - email e telefono sono `DisperseLink`: col mouse o col focus le lettere si sparpagliano in 0,75 s, in CSS; le mosse
+    vengono da una formula sull'indice, le prime e le ultime più lontano. Il nome lo legge l'`aria-label`; con «riduci
+    movimento» il testo si sottolinea. Lo stesso link sta nei recapiti di Contatti e nel ritorno della 404;
+  - i social sono tondi, con le icone di Font Awesome, e `data-cursor="stick"`;
+  - `ElasticLine` divide i recapiti dal nome: una curva quadratica che la freccia prende a 20 px e tiene fino a 80,
+    ascoltando la finestra, e che lasciata vibra con una molla, in un secondo e mezzo; c'è anche fra il testo e i
+    correlati di un articolo;
+  - `FitText` fa il nome del sito largo quanto la sua riga: misura prima del primo disegno (`useLayoutEffect`), perché
+    il piede cambierebbe altezza dopo l'idratazione, e scala il carattere a ogni cambio del blocco o della riga
+    (`ResizeObserver`); senza JavaScript va a capo.
+- **Le altre pagine**:
+  - `ScrollProgress` (articoli e template Pagina): la barra d'accento sotto il marquee, `scaleX` dallo scroll della
+    pagina; con «riduci movimento» lo segue lo stesso, perché dice dove si è, come la barra di scorrimento;
+  - `ParallaxImage` (l'immagine in evidenza di un articolo): l'immagine, più alta della cornice del 30%, scende del 15%
+    mentre la cornice esce in alto. Prima sta ferma, quindi l'HTML del server è già giusto e l'idratazione non la
+    sposta;
+  - `ImageTrail` (il titolo di blog e termini): ogni 120 px di strada del mouse compare sotto la freccia l'immagine di
+    un articolo elencato, al più otto; le immagini si caricano al primo movimento, e la scia sparisce quando la freccia
+    esce o Activity nasconde la pagina. Solo col mouse e senza «riduci movimento»;
+  - `ScrollMask` (la sede di Contatti): la foto dietro un arco SVG in `mask-image`, che cresce dal centro sempre più in
+    fretta (`mask-size`) in una scena alta due schermi e mezzo, finché il suo corpo dritto copre lo schermo. Ferma è la
+    foto intera, alta uno schermo.
 
 ## Ambiente e controlli
 

@@ -70,10 +70,10 @@ describe("content/ (D4)", () => {
     expect(readLayout("it")).toMatchObject({ popups: { nodes: [] }, marquees: { nodes: [] } });
   });
 
-  it("ogni link interno, di menu, filtri, popup, marquee e redirect compresi, porta a un file", () => {
+  it("ogni link interno, di menu, filtri, invito, popup, marquee e redirect compresi, porta a un file", () => {
     const menus = routing.locales.map((locale) => {
-      const { navigation, archive } = JSON.parse(readFileSync(`messages/${locale}.json`, "utf8"));
-      return { navigation, archive };
+      const { navigation, archive, footer } = JSON.parse(readFileSync(`messages/${locale}.json`, "utf8"));
+      return { navigation, archive, invite: footer.invite };
     });
     const notices = ["popups.json", "marquees.json"].map((file) => readContent(file, z.unknown()));
     // Una destinazione coi parametri, come `/blog/:slug/`, non è un indirizzo solo

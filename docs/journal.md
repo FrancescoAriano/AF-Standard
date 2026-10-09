@@ -17,6 +17,23 @@ Modello:
 
 ---
 
+## 2026-10-09 · S10 — Gli effetti delle altre pagine
+
+- **Fatto**: il piede che si scopre, coi colori invertiti, recapiti in `DisperseLink`, social tondi con `stick`,
+  `ElasticLine` e il nome in `FitText`; l'invito in `TextPath`; `ScrollProgress` e `ParallaxImage` negli articoli,
+  `ImageTrail` nel blog, `ScrollMask` sulla `sede` di Contatti (in `Pagina` e nei file), la 404 in `DisperseLink`;
+  `test/unit/components.test.ts`, `pages.spec.ts`; il focus della tastiera scopre il piede. Provato: parità di
+  Contatti; build senza CMS; 332 casi nel browser nei tre browser, a vista a 390 e 1440 px, in chiaro e in scuro.
+- **Deviazioni dal piano**: piede in CSS con la pagina in uno strato sopra; invito fuori dal piede; tono `inverse`;
+  icone da Font Awesome. Le altre nel §5 del piano.
+- **Pattern nuovi**: effetto in CSS → `src/components/effects/disperse-link.tsx`.
+- **Debiti**: la parità del `Layout` resta rossa col CMS locale (`generalSettings.url`); `ParallaxImage` è pensata per
+  un'immagine in cima alla pagina; negli ultimi due giri «Mostra altri» è stato rosso una volta in Firefox, e non si è
+  ripetuto in 15 prove da solo né sotto carico.
+- **Per la prossima sessione**: Motion misura gli elementi con `offsetTop`, quindi un effetto di scroll dentro un
+  `sticky` fermo non vede lo scroll. Un elemento con `z-index` negativo sta sotto il `<body>` anche per i clic. La
+  viewport di «Desktop Chrome» è 1280 × 720: un caso che dipende dall'altezza la fissa.
+
 ## 2026-10-09 · S9 — La Home, seconda parte
 
 - **Fatto**: `parole`, `lavori`, `galleria`, `marchio`, `clienti`, `dalBlog` e `invito` in `Pagina`, nei tipi, in

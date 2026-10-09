@@ -20,10 +20,12 @@ function keys(value: unknown, prefix = ""): string[] {
   return Object.entries(value).flatMap(([key, child]) => keys(child, prefix ? `${prefix}.${key}` : key));
 }
 
-const linksSchema = z.record(z.string(), z.object({ label: z.string().min(1), href: z.string() }));
+const linkSchema = z.object({ label: z.string().min(1), href: z.string() });
+const linksSchema = z.record(z.string(), linkSchema);
 const hrefsSchema = z.object({
   navigation: z.record(z.string(), linksSchema),
   archive: z.object({ filters: linksSchema }),
+  footer: z.object({ invite: linkSchema }),
 });
 
 /** I testi dei moduli, con le chiavi che vengono da `config/forms.json` */
@@ -58,9 +60,9 @@ describe("messages/", () => {
     expect(keys(messages.get(locale)).sort()).toEqual(defaults);
   });
 
-  it.each(routing.locales)("gli href del menu e dei filtri di %s sono della sua lingua", (locale) => {
-    const { navigation, archive } = hrefsSchema.parse(messages.get(locale));
-    const hrefs = [...Object.values(navigation), archive.filters].flatMap((links) =>
+  it.each(routing.locales)("gli href del menu, dei filtri e dell'invito di %s sono della sua lingua", (locale) => {
+    const { navigation, archive, footer } = hrefsSchema.parse(messages.get(locale));
+    const hrefs = [...Object.values(navigation), archive.filters, { invite: footer.invite }].flatMap((links) =>
       Object.values(links).map(({ href }) => href),
     );
     expect(hrefs.filter((href) => !isHref(href, locale))).toEqual([]);
