@@ -233,6 +233,7 @@ export const PAGINA = /* GraphQL */ `
       ... on Post {
         title
         dateGmt
+        modifiedGmt
         seo {
           title
           metaDesc
@@ -489,6 +490,7 @@ export type PostNode = {
   __typename: "Post";
   title: string;
   dateGmt: string;
+  modifiedGmt: string;
   seo: { title: string | null; metaDesc: string | null };
   translations: Translation[];
   featuredImage: Image | null;

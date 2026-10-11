@@ -200,6 +200,8 @@ function node(uri: string, after: string | null): PaginaQuery["nodeByUri"] {
         __typename: "Post",
         title: file.title,
         dateGmt: file.date,
+        // Un file non sa quando è cambiato: vale la pubblicazione
+        modifiedGmt: file.date,
         seo: file.seo,
         translations: file.translations,
         featuredImage: file.featuredImage,

@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { loadUris } from "@/app/load";
 import { Breadcrumb } from "@/components/breadcrumb";
+import { JsonLd } from "@/components/json-ld";
 import { homePath, localeOf, uriOf } from "@/i18n/routing";
 import { pageMetadata } from "@/lib/metadata";
 import { ArchiveTemplate } from "@/templates/archive";
@@ -14,6 +15,7 @@ import { HomeTemplate } from "@/templates/home";
 import { PageTemplate } from "@/templates/page";
 import { metadataProps, trailProps } from "@/templates/props";
 
+import shareImage from "../../share-image.png";
 import { loadLayout } from "../load";
 import { SiteHeader } from "../site-header";
 import { loadMore } from "./actions";
@@ -37,8 +39,8 @@ export async function generateStaticParams() {
   const [locale, uris] = await Promise.all([getLocale(), loadUris()]);
   const home = homePath(locale);
   return uris
-    .filter((uri) => localeOf(uri) === locale)
-    .map((uri) => ({ uri: uri.slice(home.length, -1).split("/").filter(Boolean) }));
+    .filter(({ uri }) => localeOf(uri) === locale)
+    .map(({ uri }) => ({ uri: uri.slice(home.length, -1).split("/").filter(Boolean) }));
 }
 
 /** L'indirizzo del CMS e la sua query: una richiesta sola, in cache, per `generateMetadata` e la pagina */
@@ -49,14 +51,24 @@ async function loadNode(params: PageProps<"/[locale]/[[...uri]]">["params"]) {
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/[[...uri]]">): Promise<Metadata> {
-  const { uri, nodeByUri: node } = await loadNode(params);
+  const { locale, uri, nodeByUri: node } = await loadNode(params);
   // Da qui, e non solo dalla pagina: così Next usa i metadati di `not-found.tsx`
   if (!node) notFound();
-  return pageMetadata(metadataProps(uri, node));
+  const name = (await loadLayout(locale)).generalSettings.title ?? "";
+  return pageMetadata(metadataProps(uri, node), { name, image: { ...shareImage, alt: name } });
 }
 
+/** Chi pubblica il sito, per i dati strutturati dell'articolo */
+type Site = { name: string; url: string | null };
+
 /** Il template dal tipo del nodo e, per le pagine, dal loro template (D6) */
-async function render(locale: Locale, uri: string, node: NonNullable<PaginaQuery["nodeByUri"]>, categories: Term[]) {
+async function render(
+  locale: Locale,
+  uri: string,
+  node: NonNullable<PaginaQuery["nodeByUri"]>,
+  categories: Term[],
+  site: Site,
+) {
   switch (node.__typename) {
     case "Page":
       switch (node.template.templateName) {
@@ -68,7 +80,7 @@ async function render(locale: Locale, uri: string, node: NonNullable<PaginaQuery
           return <PageTemplate page={node} />;
       }
     case "Post":
-      return <ArticleTemplate post={node} />;
+      return <ArticleTemplate post={node} site={site} />;
     case "ContentType":
     case "Category":
     case "Tag":
@@ -87,6 +99,7 @@ export default async function Pagina({ params }: PageProps<"/[locale]/[[...uri]]
   if (!node) notFound();
   const [t, { generalSettings }] = await Promise.all([getTranslations("breadcrumb"), loadLayout(locale)]);
   const home = homePath(locale);
+  const site = { name: generalSettings.title ?? "", url: generalSettings.url };
 
   return (
     <>
@@ -97,14 +110,17 @@ export default async function Pagina({ params }: PageProps<"/[locale]/[[...uri]]
         pagina aperta viene per prima, quindi «Salta al contenuto» arriva alla sua
       */}
       <main id="content" tabIndex={-1} className="flex-1 outline-none">
-        {uri !== home && (
+        {/* La home dice ai motori il nome del sito (`WebSite`), le altre pagine dove stanno */}
+        {uri === home ? (
+          <JsonLd data={{ "@type": "WebSite", name: site.name, url: site.url, inLanguage: locale }} />
+        ) : (
           <Breadcrumb
             label={t("label")}
             items={[{ name: t("home"), href: home }, ...trailProps(uri, node, genitore)]}
             url={generalSettings.url}
           />
         )}
-        {await render(locale, uri, node, categories.nodes)}
+        {await render(locale, uri, node, categories.nodes, site)}
       </main>
     </>
   );

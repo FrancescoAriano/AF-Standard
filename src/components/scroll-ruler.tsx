@@ -16,8 +16,6 @@ const DIGITS = [..."0123456789"];
 const GAP = 192;
 /** Le tacche della panoramica, alta quanto lo schermo: una ogni centesimo, lunga e col numero ogni cinque */
 const OVERVIEW = Array.from({ length: 101 }, (_, at) => ({ at, long: at % 5 === 0 }));
-/** Dove c'è il righello: da `xl` e col mouse, le condizioni con cui `globals.css` nasconde la barra del browser */
-const MEDIA = "(width >= 80rem) and (pointer: fine)";
 /** La larghezza del nastro (`w-14`), e dal bordo destro dello schermo a dove finiscono i titoli in riga, in pixel */
 const TAPE = 56;
 const RIGHT = 72;
@@ -115,8 +113,8 @@ function write(glyph: Glyph, pose: Pose, clickable: boolean) {
 }
 
 /**
- * Il righello al posto della barra di scorrimento, come quello di getartcraft.com: da `xl`, col mouse e con JavaScript
- * (`globals.css` nasconde la barra alle stesse condizioni). Niente fondo: tacche e testi si invertono su ciò che sta
+ * Il righello al posto della barra di scorrimento, come quello di getartcraft.com: da `xl`, col mouse e con JavaScript,
+ * dove lo rende `ScrollRuler` di `lazy.ts` (`globals.css` nasconde la barra alle stesse condizioni). Niente fondo: tacche e testi si invertono su ciò che sta
  * sotto (`mix-blend-difference`), neri sul chiaro e bianchi sullo scuro.
  *
  * - Il nastro, alto quanto la pagina, si sposta con lei: una tacca ogni centesimo della pagina, lunga e col numero ogni
@@ -136,8 +134,6 @@ function write(glyph: Glyph, pose: Pose, clickable: boolean) {
  * movimento» i titoli cambiano posto interi, senza volare, la pagina non scatta e non scorre da sé
  */
 export function ScrollRuler() {
-  // Il righello nasce nel browser, dove si vede: niente HTML del server, e niente da idratare in un telefono
-  const [shown, setShown] = useState(false);
   // Ciò che lo scroll e il mouse muovono, scritto direttamente: una variabile sul contenitore la erediterebbero tutte le
   // tacche, e il browser le ricalcolerebbe a ogni fotogramma
   const tape = useRef<HTMLDivElement>(null);
@@ -158,17 +154,8 @@ export function ScrollRuler() {
   const lenis = useLenis();
   const { scrollY } = useScroll();
 
-  useEffect(() => {
-    const query = matchMedia(MEDIA);
-    const update = () => setShown(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-
   // I titoli della pagina aperta, rimisurati quando la pagina cambia indirizzo o altezza
   useEffect(() => {
-    if (!shown) return;
     function measure() {
       const headings = [...document.querySelectorAll<HTMLElement>("main h2")].filter((heading) => heading.checkVisibility());
       const found = headings.map((heading) => ({ label: heading.textContent ?? "", top: pageTop(heading) }));
@@ -187,13 +174,13 @@ export function ScrollRuler() {
     const observer = new ResizeObserver(measure);
     observer.observe(document.body);
     return () => observer.disconnect();
-  }, [shown, pathname]);
+  }, [pathname]);
 
   // Lo scroll e la panoramica spostano nastro, indicatore e lettere, senza ridisegnare. La percentuale la segue
   // `Percent`, che ridisegna solo sé stesso
   useEffect(() => {
     const layer = titles.current;
-    if (!shown || !layer) return;
+    if (!layer) return;
     let rows: Row[] = [];
     // Le misure, prese qui e non a ogni fotogramma, dove una lettura dopo una scrittura farebbe ricalcolare al browser
     // la pagina intera: l'altezza della pagina, la larghezza dei titoli, e dove stanno il titolo aperto e la fila in
@@ -311,12 +298,12 @@ export function ScrollRuler() {
       for (const stop of stops) stop();
       removeEventListener("resize", measure);
     };
-  }, [shown, marks, end, reduced, scrollY, overview]);
+  }, [marks, end, reduced, scrollY, overview]);
 
   // Fermi a metà del passaggio di un titolo verso l'alto, la pagina va al capo più vicino: dopo la rotella, non dopo i
   // tasti o la presa, e con «riduci movimento» mai
   useEffect(() => {
-    if (!shown || !lenis || reduced) return;
+    if (!lenis || reduced) return;
     let timer: number | undefined;
     function settle() {
       if (!lenis) return;
@@ -339,7 +326,7 @@ export function ScrollRuler() {
       stop();
       clearTimeout(timer);
     };
-  }, [shown, lenis, reduced, marks]);
+  }, [lenis, reduced, marks]);
 
   function scrollPage(top: number, immediate: boolean) {
     if (lenis) lenis.scrollTo(top, { immediate: immediate || still() });
@@ -366,7 +353,6 @@ export function ScrollRuler() {
   // Le tacche cambiano con l'altezza della pagina, non con lo scroll né col mouse
   const ticks = useMemo(() => ticksOf(height).map(({ at, long }) => <Tick key={at} at={at} long={long} />), [height]);
   const overviewTicks = useMemo(() => OVERVIEW.map(({ at, long }) => <Tick key={at} at={at} long={long} />), []);
-  if (!shown) return null;
 
   return (
     // Senza riquadro (`contents`): porta lo stato e il mouse. Le parti che si invertono stanno ognuna al primo livello

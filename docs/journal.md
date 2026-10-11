@@ -17,6 +17,23 @@ Modello:
 
 ---
 
+## 2026-10-10 · Dopo S11 — Le linee guida di Vercel, col solo piano Hobby, e la SEO
+
+- **Fatto**: dall'analisi sulle guide di Vercel e di Next, per scelta dell'utente e con ciò che il piano Hobby dà
+  gratis: l'indirizzo del sito ripiega su quello di produzione di Vercel; sitemap con l'ultima modifica, termini a
+  pagine e archivi dei menu; Open Graph intero in ogni pagina, con `share-image.png` importata; `WebSite`, logo in
+  `Organization`, `Article` più ricco; CSP intera senza nonce, `Referrer-Policy`, `Permissions-Policy`, HSTS, `noindex`
+  sulle anteprime; `/it/…` con un 308; Speed Insights; `fra1`, Node 24 in `engines`, immagini in cache un mese;
+  `global-error.tsx`; `theme-color` e `translate="no"`; il righello che un telefono non scarica; i tetti di Hobby nel
+  README. Casi nuovi nel browser per ognuno.
+- **Deviazioni dal piano**: D5, D8, D9 e D16 con le scelte dell'utente; il blog a pagine nel §6.
+- **Pattern nuovi**: componente solo di certi schermi → `ScrollRuler` di `src/components/lazy.ts`.
+- **Debiti**: la parità del `Layout` col CMS locale; `global-error.tsx` senza test, che vorrebbe un layout rotto apposta.
+- **Per la prossima sessione**: scartati: Motion con `LazyMotion` e `m`, che toglie 3 KB per pagina su 271 toccando 21
+  file, perché `animate` e gli hook di scroll portano con sé il motore; Skew Protection, del piano Pro. Il blog a pagine
+  ribalterebbe D6. Vercel riserva Hobby all'uso personale, non commerciale, e un sito per un cliente pagante è
+  commerciale: va deciso prima della produzione. Le quote di Hobby sono per account, divise fra i suoi siti.
+
 ## 2026-10-09 · Dopo S11 — Verifica prima del commit
 
 - **Fatto**: i controlli di S11 rifatti sulle sette prove dell'utente: `check` verde, tranne la parità del `Layout`

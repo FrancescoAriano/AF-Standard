@@ -1,6 +1,7 @@
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ReactLenis } from "lenis/react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import Link from "next/link";
 import { NextIntlClientProvider } from "next-intl";
@@ -11,13 +12,16 @@ import { StickyFooter } from "@/components/effects/sticky-footer";
 import { TextPath } from "@/components/effects/text-path";
 import { Footer } from "@/components/footer";
 import { JsonLd } from "@/components/json-ld";
+import { ScrollRuler } from "@/components/lazy";
 import { Marquee } from "@/components/marquee";
 import { PageTransition } from "@/components/page-transition";
 import { Popup } from "@/components/popup";
-import { ScrollRuler } from "@/components/scroll-ruler";
 import { routing } from "@/i18n/routing";
+import { siteMetadata } from "@/lib/metadata";
 import { today } from "@/lib/schedule";
 import { addressProps, marqueeProps, officeOf, popupProps, socialProps } from "@/templates/props";
+
+import shareImage from "../share-image.png";
 
 import { loadLayout } from "./load";
 
@@ -37,19 +41,29 @@ export function generateStaticParams() {
 }
 
 /**
- * Ciò che vale per ogni pagina (D9): l'indirizzo del sito, che fa interi canonici e hreflang, il nome come titolo
- * della pagina senza titolo e nel modello degli altri, e la descrizione delle pagine che non ne hanno una. Senza
- * indirizzo, come in «Demo», canonici e hreflang restano percorsi
+ * Ciò che vale per ogni pagina (D9): indirizzo del sito, titolo, descrizione e condivisione (`siteMetadata()`). Senza
+ * indirizzo, come «Demo» fuori da Vercel, canonici e hreflang restano percorsi
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const [{ generalSettings }, t] = await Promise.all([loadLayout(await getLocale()), getTranslations("site")]);
+  const locale = await getLocale();
+  const [{ generalSettings }, t] = await Promise.all([loadLayout(locale), getTranslations("site")]);
   const name = generalSettings.title ?? "";
-  return {
-    metadataBase: generalSettings.url,
-    title: { default: name, template: t("titleTemplate", { name }) },
+  return siteMetadata({
+    url: generalSettings.url,
+    titleTemplate: t("titleTemplate", { name }),
     description: t("description"),
-  };
+    locale,
+    site: { name, image: { ...shareImage, alt: name } },
+  });
 }
+
+/** Il colore della barra del browser sui telefoni: lo sfondo della pagina, chiaro o scuro (`--background` di D10) */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
+};
 
 export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
   const locale = await getLocale();
@@ -118,6 +132,8 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             name,
             legalName: details.legalName,
             url: generalSettings.url,
+            // Un quadrato di almeno 112 px, come lo vuole Google: l'icona del sito
+            logo: generalSettings.url ? new URL("/icon.png", generalSettings.url).href : "/icon.png",
             email: details.email,
             telephone: details.phone,
             vatID: details.vatNumber,
@@ -152,8 +168,12 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
           modale, che toglie lo scorrimento a `<html>` (`globals.css`), si ferma da sé
         */}
         <ReactLenis root options={{ anchors: true, stopInertiaOnNavigate: true, autoToggle: true }} />
-        {/* Le visite della dashboard del CMS, senza cookie: lo script c'è solo sulle deployment di Vercel */}
+        {/*
+          Le visite della dashboard del CMS e i Core Web Vitals di chi visita, senza cookie: gli script ci sono solo
+          sulle deployment di Vercel
+        */}
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

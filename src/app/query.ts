@@ -1,6 +1,6 @@
 // Gli indirizzi di tutto il sito (Q12 di `../HelloCMS/docs/wp-queries.md`), per `generateStaticParams` del catch-all e
-// per la sitemap: ogni contenuto e ogni termine con dei contenuti, in ogni lingua. I contenuti senza indirizzi, come i
-// popup, hanno `uri` nullo. Aree: posts, taxonomies
+// per la sitemap, in ogni lingua e a pagine di 100: i contenuti con la data dell'ultima modifica, e i termini con dei
+// contenuti. I contenuti senza indirizzi, come i popup, hanno `uri` nullo. Aree: posts; i termini anche taxonomies
 
 export const URIS = /* GraphQL */ `
   query Uris($after: String) {
@@ -11,9 +11,19 @@ export const URIS = /* GraphQL */ `
       }
       nodes {
         uri
+        modifiedGmt
       }
     }
-    terms(first: 100, where: { hideEmpty: true }) {
+  }
+`;
+
+export const TERM_URIS = /* GraphQL */ `
+  query TermUris($after: String) {
+    terms(first: 100, after: $after, where: { hideEmpty: true }) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
       nodes {
         uri
       }
@@ -21,10 +31,12 @@ export const URIS = /* GraphQL */ `
   }
 `;
 
+type PageInfo = { hasNextPage: boolean; endCursor: string | null };
+
 export type UrisQuery = {
-  contentNodes: {
-    pageInfo: { hasNextPage: boolean; endCursor: string | null };
-    nodes: { uri: string | null }[];
-  };
-  terms: { nodes: { uri: string | null }[] };
+  contentNodes: { pageInfo: PageInfo; nodes: { uri: string | null; modifiedGmt: string }[] };
+};
+
+export type TermUrisQuery = {
+  terms: { pageInfo: PageInfo; nodes: { uri: string | null }[] };
 };

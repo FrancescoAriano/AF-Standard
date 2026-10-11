@@ -18,9 +18,9 @@ import { cardProps, galleryProps, imageProps } from "./props";
 /**
  * Il template Articolo: la barra di quanto si è letto, titolo e data, l'immagine in evidenza, che uscendo scende più
  * piano della pagina, il testo, la galleria, categorie e tag, i correlati dopo una linea che il mouse piega, e gli
- * stessi titolo, data e immagine in `Article` per i motori di ricerca
+ * stessi titolo, date, sommario e immagine in `Article` per i motori di ricerca, scritto dall'azienda del sito
  */
-export async function ArticleTemplate({ post }: { post: PostNode }) {
+export async function ArticleTemplate({ post, site }: { post: PostNode; site: { name: string; url: string | null } }) {
   const [t, format] = await Promise.all([getTranslations("article"), getFormatter()]);
   // `dateGmt` è in UTC senza fuso; il giorno si scrive nell'ora di Roma, il fuso di next-intl
   const date = new Date(`${post.dateGmt}Z`);
@@ -84,7 +84,17 @@ export async function ArticleTemplate({ post }: { post: PostNode }) {
         </section>
       )}
       <JsonLd
-        data={{ "@type": "Article", headline: post.title, datePublished: date.toISOString(), image: image?.src }}
+        data={{
+          "@type": "Article",
+          headline: post.title,
+          description: post.seo.metaDesc ?? post.articolo.sommario,
+          datePublished: date.toISOString(),
+          dateModified: new Date(`${post.modifiedGmt}Z`).toISOString(),
+          image: image?.src,
+          // Un sito d'azienda scrive come azienda
+          author: { "@type": "Organization", name: site.name, url: site.url },
+          publisher: { "@type": "Organization", name: site.name, url: site.url },
+        }}
       />
     </article>
   );

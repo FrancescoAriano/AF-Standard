@@ -133,7 +133,12 @@ export function MobileMenu({ name, homeHref, label, items, languages, address, s
           {/* La riga della testata (`header.tsx`), con le sue misure: la X prende il posto dell'hamburger */}
           <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-12 gap-y-4 px-6 py-6">
             {/* La pagina intera prima del clic, come le voci del menu (`NavLinks`) */}
-            <Link href={homeHref} prefetch className="link mr-auto text-sm font-semibold uppercase tracking-widest">
+            <Link
+              href={homeHref}
+              prefetch
+              translate="no"
+              className="link mr-auto text-sm font-semibold uppercase tracking-widest"
+            >
               {name}
             </Link>
             <div className="flex items-center gap-x-6">

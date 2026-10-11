@@ -35,9 +35,11 @@ export function Header({ name, homeHref, menuLabel, items, languages, ...mobile 
       */}
       <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-12 gap-y-4 px-6 py-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         {/* La pagina intera prima del clic, come le voci del menu (`NavLinks`) */}
+        {/* Un nome, che la traduzione automatica del browser non deve tradurre */}
         <Link
           href={homeHref}
           prefetch
+          translate="no"
           className="link mr-auto text-sm font-semibold uppercase tracking-widest lg:justify-self-start"
         >
           {name}

@@ -18,6 +18,13 @@ import { SUBMIT_FORM } from "@/lib/query";
 
 // Fuori da Next `"use cache"` non c'è, e le sue funzioni vanno a vuoto
 vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
+// e nemmeno la richiesta di next-intl: i messaggi di una lingua si leggono dal suo file (i menu di `loadUris()`)
+vi.mock("next-intl/server", async () => {
+  const fs = await import("node:fs");
+  return {
+    getMessages: async ({ locale }: { locale: string }) => JSON.parse(fs.readFileSync(`messages/${locale}.json`, "utf8")),
+  };
+});
 
 const LANGUAGES = `
   query Languages {
@@ -41,9 +48,12 @@ async function both<T>(load: () => Promise<T>): Promise<[T, T]> {
   return [fromCms, fromContent];
 }
 
-/** La risposta senza i cursori, che ogni fonte scrive a modo suo (D4) */
+/**
+ * La risposta senza i cursori, che ogni fonte scrive a modo suo, e senza l'ultima modifica, che il seed del CMS rifà a
+ * ogni giro e un file di `content/` non conosce: lì vale la data di pubblicazione (D4)
+ */
 function withoutCursors(data: unknown): unknown {
-  return JSON.parse(JSON.stringify(data), (key, value) => (key === "endCursor" ? undefined : value));
+  return JSON.parse(JSON.stringify(data), (key, value) => (["endCursor", "modifiedGmt"].includes(key) ? undefined : value));
 }
 
 /** La pagina di schede di un archivio o di un termine */
@@ -77,9 +87,10 @@ describe.skipIf(!process.env.HELLOCMS_URL || !process.env.HELLOCMS_KEY)("HelloCM
     expect(fromContent).toEqual(fromCms);
   });
 
-  it("dà gli indirizzi di Q12, e content/ li ha tutti", async () => {
-    const uris = await loadUris();
+  it("dà gli indirizzi di Q12 e degli archivi dei menu, e content/ li ha tutti", async () => {
+    const uris = (await loadUris()).map(({ uri }) => uri);
     expect(uris).toContain("/");
+    expect(uris).toContain("/blog/");
     expect(uris.filter((uri) => !contentUris().includes(uri))).toEqual([]);
   });
 

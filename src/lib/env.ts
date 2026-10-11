@@ -37,6 +37,16 @@ export function mailEnv(): z.infer<typeof mailSchema> | null {
   return process.env.SMTP_URL ? mailSchema.parse(process.env) : null;
 }
 
+/**
+ * L'indirizzo di produzione che Vercel dà alla build e alle funzioni (`VERCEL_PROJECT_PRODUCTION_URL`, un host senza
+ * protocollo): il dominio del cliente o, prima, `progetto.vercel.app`; fuori da Vercel `null`. Fa da indirizzo del sito
+ * quando il CMS o `content/site.json` non lo hanno, come fa Next per l'immagine di condivisione (D9)
+ */
+export function productionUrl(): string | null {
+  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return host ? `https://${z.hostname().parse(host)}` : null;
+}
+
 function check<Schema extends z.ZodType>(schema: Schema, title: string): void {
   const result = schema.safeParse(process.env);
   if (!result.success) throw new Error(`${title} mancanti o non valide:\n${z.prettifyError(result.error)}`);

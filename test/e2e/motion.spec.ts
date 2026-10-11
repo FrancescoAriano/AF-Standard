@@ -317,6 +317,25 @@ async function passage(page: Page) {
   });
 }
 
+test.describe("il righello su un telefono", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test.skip(({ browserName }) => browserName === "firefox", "Firefox non emula un puntatore grossolano");
+
+  test("non c'è, e i suoi file non si scaricano", async ({ page }) => {
+    const scripts: Promise<string>[] = [];
+    page.on("response", (response) => {
+      if (response.url().endsWith(".js")) scripts.push(response.text());
+    });
+    await page.goto("/privacy/");
+    await ready(page);
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("[data-scroll-ruler]")).toHaveCount(0);
+    const code = await Promise.all(scripts);
+    expect(code.length).toBeGreaterThan(0);
+    expect(code.some((source) => source.includes("data-ruler-title"))).toBe(false);
+  });
+});
+
 test.describe("il righello, fermi a metà del passaggio di un titolo", () => {
   test("la pagina va al capo più vicino", async ({ page }) => {
     await page.goto("/privacy/");

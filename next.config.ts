@@ -3,6 +3,27 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 import { redirects } from "./src/lib/config";
 
+const development = process.env.NODE_ENV === "development";
+
+/**
+ * La Content Security Policy (D5), senza nonce, che vuole pagine dinamiche: tutto dal sito, gli script e gli stili in
+ * linea che Next e Motion scrivono, le immagini anche `data:` (l'arco di `ScrollMask`) e `blob:`. In sviluppo React
+ * vuole `eval`, Next la sua connessione per ricaricare, e Vercel Analytics e Speed Insights i loro script di prova
+ */
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${development ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data:",
+  "font-src 'self'",
+  `connect-src 'self'${development ? " ws: https://va.vercel-scripts.com" : ""}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  // Nessun sito può mostrare questo dentro un suo riquadro
+  "frame-ancestors 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
@@ -23,21 +44,30 @@ const nextConfig: NextConfig = {
   async redirects() {
     return redirects;
   },
-  // Gli header di D5: senza nonce, perché una CSP col nonce vuole pagine dinamiche
+  // Gli header di D5, per ogni risposta
   poweredByHeader: false,
   async headers() {
     return [
       {
         source: "/:path*",
         headers: [
+          { key: "Content-Security-Policy", value: csp },
           { key: "X-Content-Type-Options", value: "nosniff" },
-          // Nessun sito può mostrare questo dentro un suo riquadro
-          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
+          // Due anni, anche per i sottodomini del dominio del sito; Vercel da sé mette sui domini dei clienti solo i due
+          // anni. Senza `preload`, che è un impegno da prendere col cliente
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+          // Vercel nasconde ai motori le anteprime sui suoi indirizzi, non su un dominio del cliente dato a un branch
+          ...(process.env.VERCEL_ENV === "preview" ? [{ key: "X-Robots-Tag", value: "noindex" }] : []),
         ],
       },
     ];
   },
   images: {
+    // Un mese invece di quattro ore: i file del CMS non cambiano sotto lo stesso indirizzo, e su Vercel ogni immagine
+    // rifatta è una trasformazione in più da pagare
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       // I file del CMS, negli store Vercel Blob dei progetti
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },

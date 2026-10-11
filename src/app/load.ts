@@ -1,23 +1,50 @@
+import { getMessages } from "next-intl/server";
+
+import { routing } from "@/i18n/routing";
 import { contentUris } from "@/lib/content";
 import { usesCms } from "@/lib/env";
 import { hellocms } from "@/lib/hellocms";
 
-import { URIS, type UrisQuery } from "./query";
+import { TERM_URIS, type TermUrisQuery, URIS, type UrisQuery } from "./query";
 
-/**
- * Gli indirizzi del sito: dal CMS i contenuti a pagine di 100 e i termini con dei contenuti, senza CMS tutti i file,
- * archivi compresi (D4). Li usano `generateStaticParams` del catch-all e la sitemap
- */
-export async function loadUris(): Promise<string[]> {
-  if (!usesCms()) return contentUris();
+/** Un indirizzo del sito, con la data dell'ultima modifica in UTC quando la fonte la conosce */
+export type SiteUri = { uri: string; modified: string | null };
 
-  const uris = new Set<string>();
+type Connection<Node> = { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: Node[] };
+
+/** Ogni nodo di una connection, una pagina dopo l'altra */
+async function everyNode<Node>(page: (after: string | null) => Promise<Connection<Node>>): Promise<Node[]> {
+  const nodes: Node[] = [];
   let after: string | null = null;
   do {
-    const { contentNodes, terms }: UrisQuery = await hellocms<UrisQuery>(URIS, { after }, ["posts", "taxonomies"]);
-    // ponytail: i termini sono i primi 100, ripetuti a ogni pagina; oltre, si paginano come i contenuti
-    for (const { uri } of [...contentNodes.nodes, ...terms.nodes]) if (uri) uris.add(uri);
-    after = contentNodes.pageInfo.hasNextPage ? contentNodes.pageInfo.endCursor : null;
+    const connection: Connection<Node> = await page(after);
+    nodes.push(...connection.nodes);
+    after = connection.pageInfo.hasNextPage ? connection.pageInfo.endCursor : null;
   } while (after);
-  return [...uris];
+  return nodes;
+}
+
+/**
+ * Gli indirizzi del sito (D4). Dal CMS i contenuti con la loro ultima modifica e i termini con dei contenuti; gli
+ * archivi l'API non li elenca, quindi vengono dalle voci interne dei menu di `messages/`, dove un sito li mette. Senza
+ * CMS tutti i file, archivi compresi, senza data: un file non sa quando è cambiato. Li usano `generateStaticParams` del
+ * catch-all e la sitemap
+ */
+export async function loadUris(): Promise<SiteUri[]> {
+  if (!usesCms()) return contentUris().map((uri) => ({ uri, modified: null }));
+
+  const [contents, terms, menus] = await Promise.all([
+    everyNode(async (after) => (await hellocms<UrisQuery>(URIS, { after }, ["posts"])).contentNodes),
+    everyNode(async (after) => (await hellocms<TermUrisQuery>(TERM_URIS, { after }, ["posts", "taxonomies"])).terms),
+    Promise.all(routing.locales.map((locale) => getMessages({ locale }))),
+  ]);
+  const uris = new Map<string, string | null>();
+  for (const { uri, modifiedGmt } of contents) if (uri) uris.set(uri, modifiedGmt);
+  for (const { uri } of terms) if (uri) uris.set(uri, null);
+  for (const { navigation } of menus) {
+    for (const { href } of Object.values(navigation).flatMap((menu) => Object.values(menu))) {
+      if (href.startsWith("/") && !uris.has(href)) uris.set(href, null);
+    }
+  }
+  return [...uris].map(([uri, modified]) => ({ uri, modified }));
 }

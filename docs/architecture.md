@@ -15,6 +15,7 @@ con `@tailwindcss/turbopack`: le impostazioni di `create-next-app` 16.4, col cod
 | `server-only`           | fa fallire la build se `hellocms.ts`, `content.ts` o `forms.ts` finiscono in un componente client |
 | `nodemailer`            | le email dei moduli dall'SMTP del sito (D8), coi tipi di `@types/nodemailer`                   |
 | `@vercel/analytics`     | `<Analytics />` nel layout: le visite di Vercel Web Analytics, senza cookie (D9)               |
+| `@vercel/speed-insights` | `<SpeedInsights />` nel layout: i Core Web Vitals di chi visita, senza cookie (D9)            |
 | `next-transition-router` | il velo fra le pagine: intercetta i link e lascia animare uscita ed entrata (D11)             |
 | `motion`                | la tenda del velo, il cursore, il bottone che si riempie, lo stato del puntatore e le scene di scroll degli effetti (D12) |
 | `lenis`                 | lo scorrimento morbido, che segue le ancore e rispetta «riduci movimento» (D12)               |
@@ -52,14 +53,17 @@ src/
   i18n/request.ts               la lingua da next/root-params, i suoi messaggi, il fuso di Roma
   app/
     globals.css                 i token del design (D10), la riga dei link, le entrate e lo stato del velo (D11, D12)
-    icon.png · apple-icon.png   le icone del sito, file di Next
-    query.ts · load.ts          la query Uris (Q12): gli indirizzi del sito, per generateStaticParams e la sitemap
-    sitemap.ts · robots.ts      la sitemap dagli indirizzi di Uris, e robots.txt che la indica (D9)
+    icon.png · apple-icon.png   le icone del sito, file di Next; icon.png è anche il logo del JSON-LD
+    share-image.png             l'immagine di condivisione del sito, importata dai metadati (vedi SEO)
+    global-error.tsx            al posto del layout radice quando si rompe lui, coi testi di `site.error`
+    query.ts · load.ts          le query Uris (Q12) e TermUris: gli indirizzi del sito, con l'ultima modifica, e gli
+                                archivi dei menu, per generateStaticParams e la sitemap
+    sitemap.ts · robots.ts      la sitemap dagli indirizzi di loadUris(), e robots.txt che la indica (D9)
     [locale]/
       layout.tsx                il layout radice: <html lang>, «Salta al contenuto», marquee e popup del giorno, la
                                 pagina e l'invito a scrivere in uno strato sopra il piede, che si scopre da sotto di
                                 loro, metadati comuni, JSON-LD `Organization`, velo, cursore, Lenis, `<Analytics />`
-      opengraph-image.png       l'immagine di condivisione del sito (qui e non in app/: vedi SEO)
+                                e `<SpeedInsights />`
       query.ts · load.ts · content.ts   la query Layout di una lingua (nome, anagrafica, popup e marquee), dal CMS o
                                 da content/
       site-header.tsx           la testata: dati del layout, menu, menu mobile e traduzioni del nodo
@@ -77,8 +81,8 @@ src/
                                 item-grid, item-list (client: «Mostra altri»), term-links, json-ld; il movimento (D11,
                                 D12): page-transition (il velo), cursor, fill-button, dot-button, swap-button,
                                 split-text, reveal, mask-lines, fade-image, gallery, mobile-menu, scroll-ruler (il
-                                righello); popup e marquee (D13); lazy (i componenti coi pacchetti pesanti, in file
-                                JavaScript loro)
+                                righello); popup e marquee (D13); lazy (i componenti coi pacchetti pesanti o di
+                                certi schermi, in file JavaScript loro)
     effects/                    gli effetti di Olivier Larose (D15), uno per file: della Home zoom-parallax,
                                 scroll-text, count-up, hover-gallery, stacked-cards, scroll-path,
                                 perspective-sections, text-parallax, horizontal-scroll, parallax-columns, text-clip,
@@ -112,6 +116,7 @@ test/
                                 e header, movimento, menu mobile, popup e marquee, le scene della Home, gli effetti
                                 del piede e delle altre pagine (pages.spec.ts), le navigazioni istantanee del menu
                                 (instant.spec.ts); helpers.ts (gli aiuti comuni), smtp.mts
+vercel.json                     la regione delle funzioni, `fra1`, accanto al CMS
 playwright.config.ts            i tre browser, la build sulla porta 3100 col lucchetto di `instant()`, l'SMTP finto
                                 sulla 2525 e i popup di content/ già chiusi
 instant-nav.rig.md              il banco di prova delle skill di Next per le navigazioni istantanee
@@ -198,7 +203,8 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
 - **Un componente client con un pacchetto pesante**: `src/components/lazy.ts`. `next/dynamic` in un file client gli dà
   file JavaScript suoi, che scarica solo la pagina che lo rende; senza `loading`, perché un `Suspense` suo metterebbe il
   suo HTML in fondo al documento, da spostare con JavaScript (illeggibile senza). Da un componente server `next/dynamic`
-  non divide niente.
+  non divide niente. Un componente che serve solo su certi schermi, come il righello, lo rende lì un altro componente
+  di `lazy.ts`, dopo un `matchMedia`: il server non lo rende, quindi i suoi file li scarica solo chi lo vede.
 - **Una libreria che tocca il DOM**: `src/components/gallery.tsx`. Il server rende il markup che la libreria si
   aspetta, e il browser la monta in un `useEffect` che la distrugge nella pulizia, così Activity la smonta e la
   rimonta con la pagina.
@@ -218,9 +224,10 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
   subito; ciò che senza JavaScript non funziona sparisce con `noscript:hidden`.
 - **I metadati di una pagina**: `generateMetadata` di `[[...uri]]/page.tsx`. `metadataProps()` di
   `src/templates/props.ts` porta il nodo nelle props di `pageMetadata()` (`src/lib/metadata.ts`), che non conosce le
-  query; senza nodo, `notFound()` anche lì, così vale il titolo della 404.
+  query, col nome e l'immagine del sito; senza nodo, `notFound()` anche lì, così vale il titolo della 404.
 - **Dati strutturati**: `<JsonLd data={{ "@type": … }} />` (`src/components/json-ld.tsx`), accanto a ciò che descrive:
-  `Organization` nel layout, `BreadcrumbList` nel breadcrumb, `Article` nel template dell'articolo.
+  `Organization` nel layout, `WebSite` nella pagina della home, `BreadcrumbList` nel breadcrumb, `Article` nel template
+  dell'articolo, a cui la rotta passa nome e indirizzo del sito.
 - **Un template**: `src/templates/article.tsx`. Riceve il suo ramo già letto e non fa richieste (i dati del layout, come
   l'anagrafica in Contatti, glieli passa la rotta); i testi fissi da `getTranslations()`; i tipi delle query diventano
   props con `src/templates/props.ts`.
@@ -252,35 +259,49 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
 
 ## SEO
 
-Come Yoast (D9), dal nodo della pagina e da `generalSettings`, in `generateMetadata` della rotta e del layout.
+Come Yoast (D9), dal nodo della pagina e da `generalSettings`, in `generateMetadata` della rotta e del layout, con le
+funzioni di `src/lib/metadata.ts`, che non conoscono le query.
 
-- **Il layout** dà a ogni pagina il `metadataBase` (l'indirizzo del sito di `generalSettings.url`), il titolo
-  predefinito (il nome del sito) col modello degli altri (`site.titleTemplate`, «%s · Demo») e la descrizione del sito
-  (`site.description`).
+- **Il layout** (`siteMetadata()`) dà a ogni pagina il `metadataBase` (l'indirizzo del sito), il titolo predefinito (il
+  nome del sito) col modello degli altri (`site.titleTemplate`, «%s · Demo»), la descrizione del sito
+  (`site.description`) e una condivisione del sito, che vale dove una pagina non scrive la sua, come la 404. Dà anche
+  `viewport.themeColor`, il colore di fondo chiaro e scuro, che ripete `--background` di `globals.css`.
+- **L'indirizzo del sito** è `generalSettings.url` del CMS o `url` di `content/site.json`; senza, `loadLayout()` mette
+  quello di produzione di Vercel (`productionUrl()` di `src/lib/env.ts`, da `VERCEL_PROJECT_PRODUCTION_URL`), così su
+  Vercel canonici, hreflang, sitemap, `robots.txt` e JSON-LD sono sempre interi, anche nelle anteprime, che rimandano
+  alla produzione. Fuori da Vercel, come «Demo» in locale e nei test, restano percorsi, `robots.txt` non indica la
+  sitemap, e la build segnala il `metadataBase` mancante.
 - **La pagina** (`pageMetadata()`): il titolo della sezione `seo` è già intero, come in Yoast, e passa com'è
   (`absolute`); senza, il titolo del contenuto col modello. La descrizione è `seo.metaDesc`, per l'articolo poi il
   sommario, e senza resta quella del layout: per questo la chiave manca invece di valere `null`, che la toglierebbe.
   Il canonico è l'`uri`; gli hreflang sono la pagina e le sue traduzioni pubblicate, con `x-default` sulla versione
   nella lingua predefinita o, se non c'è, sulla pagina stessa. Un archivio non ha traduzioni, quindi solo sé.
-- **Senza indirizzo del sito**, come «Demo» nel CMS e in `content/site.json`, canonici, hreflang, sitemap e JSON-LD
-  restano percorsi, e `robots.txt` non indica la sitemap; l'immagine di condivisione prende l'indirizzo che Next ricava
-  da Vercel (`VERCEL_PROJECT_PRODUCTION_URL`), o `localhost`, e la build lo segnala. Con l'indirizzo sono interi.
-- **L'immagine di condivisione** del sito è `src/app/[locale]/opengraph-image.png`, servita da Next su
-  `/-/opengraph-image.png`. In `src/app/` il file si risolverebbe nel segmento radice, che non ha layout né
-  `metadataBase`, e l'indirizzo resterebbe `localhost` anche con l'indirizzo del sito. Un articolo condivide la sua
-  immagine in evidenza: il suo `openGraph` prende il posto di quello del layout (Next unisce i metadati per chiave, non
-  in profondità), e titolo e descrizione Next li copia dai metadati della pagina; le altre pagine non scrivono
-  `openGraph`, per non perdere l'immagine del sito.
+- **La condivisione** (Open Graph) è intera in ogni pagina, perché Next unisce i metadati per chiave e non in
+  profondità: un `openGraph` della pagina prende il posto di quello del layout. Ha l'indirizzo, il nome del sito, la
+  lingua come la vuole Open Graph (`it_IT`, da `Intl.Locale`) con quelle delle traduzioni, il tipo (`article` con le due
+  date per un articolo, `website` per il resto) e l'immagine: dell'articolo la sua in evidenza, delle altre pagine
+  quella del sito, `src/app/share-image.png`, importata, col nome del sito come testo alternativo. Non è più il file
+  `opengraph-image.png` di Next: il layout la mette nel suo `openGraph`, ma la pagina, che scrive il suo, la perderebbe.
+  Titolo e descrizione Next li copia dai metadati della pagina, e la card di X dalla condivisione.
 - **La 404** ha il titolo «Questa pagina non c'è · Demo» da `generateMetadata` di `not-found.tsx`, che vale solo se
   anche `generateMetadata` della pagina chiama `notFound()`; lo stato 404 e `noindex` li dà Next.
-- **JSON-LD**: `Organization` (nome, ragione sociale, indirizzo del sito, email, telefono, partita IVA, la sede del
-  piede e i social come `sameAs`), `BreadcrumbList` e `Article` (titolo, data, immagine in evidenza). Un valore `null`
-  resta fuori.
+- **JSON-LD**: `Organization` nel layout (nome, ragione sociale, indirizzo del sito, logo, che è `src/app/icon.png`,
+  email, telefono, partita IVA, la sede del piede e i social come `sameAs`); `WebSite` in home al posto del breadcrumb
+  (nome, indirizzo e lingua, da cui Google prende il nome del sito); `BreadcrumbList`; `Article` (titolo, sommario,
+  pubblicazione e ultima modifica, immagine in evidenza, e l'azienda come autore ed editore, perché un sito d'azienda
+  scrive come azienda). Un valore `null` resta fuori.
 - **`sitemap.ts` e `robots.ts`** sono statici e hanno i tag delle loro query (`posts`, `taxonomies`, `media`, `project`,
   `details`), quindi il webhook li aggiorna come le pagine; leggono il `Layout` della lingua predefinita. La sitemap dà
-  gli indirizzi di `loadUris()`: col CMS quelli di Q12, senza gli archivi; senza CMS ogni file di `content/`.
-- **`<Analytics />`** di `@vercel/analytics/next` nel layout: lo script c'è solo sulle deployment di Vercel, e in
-  locale la sua richiesta risponde 404.
+  gli indirizzi di `loadUris()`: col CMS i contenuti con la loro ultima modifica (`lastModified`), i termini, a pagine
+  come i contenuti (`TermUris`), e gli archivi, che l'API non elenca, dalle voci interne dei menu di `messages/`; senza
+  CMS ogni file di `content/`, senza data, perché un file non sa quando è cambiato. Gli archivi dei menu sono anche fra
+  le pagine che la build genera.
+- **`<Analytics />`** di `@vercel/analytics/next` e **`<SpeedInsights />`** di `@vercel/speed-insights/next` nel
+  layout: le visite e la velocità vissuta da chi visita, senza cookie né `localStorage` (cercati nei due pacchetti).
+  Gli script ci sono solo sulle deployment di Vercel, e in locale le loro richieste rispondono 404. Col piano Hobby,
+  l'unico che il modello presuppone, Web Analytics conta 50.000 visite al mese e Speed Insights 10.000 eventi in 30
+  giorni, condivisi fra i progetti dell'account, e Speed Insights mostra solo il punteggio complessivo; oltre, la
+  raccolta si ferma, senza costi.
 
 ## Redirect e header
 
@@ -294,8 +315,19 @@ Come Yoast (D9), dal nodo della pagina e da `generalSettings`, in `generateMetad
   CommonJS, che legge TypeScript e JSON), quindi un file sbagliato ferma `check` e la build.
 - I redirect vengono prima del proxy, e Next confronta la partenza per intero: `/vecchia/` risponde subito, `/vecchia`
   prende prima la barra dal proxy. Per questo le partenze finiscono con la barra.
-- Gli header di D5 valgono per ogni risposta (`/:path*`): `X-Content-Type-Options: nosniff` e
-  `Content-Security-Policy: frame-ancestors 'none'`; `poweredByHeader: false` toglie `X-Powered-By`.
+- Gli header di D5 valgono per ogni risposta (`/:path*`), e `poweredByHeader: false` toglie `X-Powered-By`:
+  - `Content-Security-Policy` intera ma senza nonce, che vorrebbe pagine dinamiche: tutto dal sito (`'self'`), gli
+    script e gli stili in linea che Next e Motion scrivono (`'unsafe-inline'`), le immagini anche `data:` (l'arco di
+    `ScrollMask`) e `blob:`, nessun `<object>`, `base-uri` e `form-action` del sito, `frame-ancestors 'none'`. In
+    sviluppo anche `'unsafe-eval'` per React, `ws:` per il ricaricamento di Next e gli script di prova di Vercel
+    Analytics e Speed Insights. Le immagini esterne passano da `next/image`, quindi dal sito; un sito che aggiunge un
+    servizio esterno lo aggiunge qui. Il test nel browser raccoglie le violazioni su Home, articolo, Contatti e blog;
+  - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`
+    senza fotocamera, microfono, posizione né Topics;
+  - `Strict-Transport-Security` di due anni coi sottodomini: Vercel da sé lo mette, sui domini dei clienti, senza i
+    sottodomini; `preload` no, perché è un impegno col cliente su tutto il suo dominio;
+  - sulle build d'anteprima (`VERCEL_ENV=preview`) `X-Robots-Tag: noindex`, che Vercel mette da sé solo sui suoi
+    indirizzi e non su un dominio del cliente dato a un branch.
 
 ## Moduli
 
@@ -348,7 +380,8 @@ sito senza moduli può non avere l'informativa; dove un'etichetta ha il tag, `me
 ## Indirizzi
 
 - Gli indirizzi sono quelli del CMS: la lingua predefinita senza prefisso (`localePrefix: "as-needed"`), sempre con la
-  barra finale. `/it/…` porta con un 307 allo stesso indirizzo senza prefisso (next-intl).
+  barra finale. `/it/…` porta allo stesso indirizzo senza prefisso: next-intl risponde 307, e `src/proxy.ts` ne fa un
+  308, perché la lingua non si sceglie dal browser e il rimando non cambia mai.
 - `trailingSlash` e `skipTrailingSlashRedirect`: la barra la aggiunge `src/proxy.ts`, con un 308, solo sulle pagine.
   Il suo matcher, quello della guida di next-intl, lascia fuori `/api`, `/_next`, `/_vercel` e i file, così
   `/api/revalidate` risponde senza redirect, che il CMS non segue.
@@ -459,12 +492,13 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   React smonta e rimonta l'effetto per prova (Strict Mode), e la pagina nuova comparirebbe di colpo. Passando all'altro
   layout React riprende `<html>` e gli toglie gli attributi che non sono suoi, quindi `data-transition` si riscrive a
   ogni metà.
-- **Il righello** (`src/components/scroll-ruler.tsx`, D12) sta al posto della barra di scorrimento da `xl` e col
-  mouse: `globals.css` nasconde la barra del browser alle stesse condizioni, con JavaScript (`scripting: enabled`), e il
-  componente nasce solo nel browser e solo lì (`matchMedia`), così non pesa sull'HTML né su un telefono, dove resta la
-  barra. Ha quattro parti, senza fondo: tacche e testi sono bianchi in `mix-blend-difference`, quindi neri sul chiaro e
-  bianchi sullo scuro. Ognuna sta al primo livello della pagina (il contenitore è `contents`), perché un contenitore
-  con un suo contesto le invertirebbe su di lui.
+- **Il righello** (`src/components/scroll-ruler.tsx`, D12) sta al posto della barra di scorrimento da `xl` e col mouse:
+  `globals.css` nasconde la barra del browser alle stesse condizioni, con JavaScript (`scripting: enabled`), e
+  `ScrollRuler` di `lazy.ts` lo rende solo nel browser e solo lì (`matchMedia`), in file JavaScript suoi: non pesa
+  sull'HTML, e un telefono, dove resta la barra, non lo scarica (lo prova `motion.spec.ts`). Ha quattro parti, senza
+  fondo: tacche e testi sono bianchi in `mix-blend-difference`, quindi neri sul chiaro e bianchi sullo scuro. Ognuna sta
+  al primo livello della pagina (il contenitore è `contents`), perché un contenitore con un suo contesto le invertirebbe
+  su di lui.
   - Il nastro è fisso, alto quanto la pagina, e lo scroll lo sposta di quanto è scorsa (`translate3d`), nello stesso
     fotogramma delle lettere che gli stanno accanto. Le tacche stanno in centesimi della sua altezza, col passo dei
     numeri scelto perché stiano ad almeno 120 px. L'indicatore, fisso, sta sullo schermo alto quanto la pagina è
@@ -674,7 +708,11 @@ Le variabili sono in `.env.example`, e `validateEnv()` le controlla all'avvio: c
 (`hcms_…`) e `HELLOCMS_WEBHOOK_SECRET`; senza CMS deve esserci `content/site.json`, e ogni modulo vuole un avviso; in
 produzione, o con `SMTP_URL`, servono `SMTP_URL` (`smtp://` o `smtps://`) e `MAIL_FROM`. Se mancano il server non si
 prepara: risponde 500 a tutto e scrive nei log le variabili che mancano. `validateEnv()` non gira nella build, che
-quindi non vuole l'SMTP; `npm start` in locale sì.
+quindi non vuole l'SMTP; `npm start` in locale sì. Di quelle che Vercel dà da sé il sito legge
+`VERCEL_PROJECT_PRODUCTION_URL`, l'indirizzo di produzione quando manca quello del sito (`productionUrl()`, che ne
+valida l'host), e in `next.config.ts` `VERCEL_ENV`, per il `noindex` delle anteprime. Node è il 24 anche su Vercel
+(`engines` di `package.json`; in locale un Node diverso dà solo un avviso di npm), e le funzioni stanno in `fra1`
+(`vercel.json`), la regione del CMS: rigenerazioni, moduli, «Mostra altri» e webhook gli parlano.
 
 Su Vercel le funzioni hanno i file di `content/`: Next li traccia da sé dalle letture di `src/lib/content.ts` (lo dicono
 i `.nft.json` della build), senza `outputFileTracingIncludes`.
@@ -701,14 +739,16 @@ modello sono vuote, un sito col CMS le imposta.
 
 Ogni pagina è statica e la scarica la CDN; il JavaScript è quello della rotta, una sola per tutte le pagine, meno i
 componenti di `lazy.ts`. Misurato su `next start`, come somma compressa (gzip) degli script che l'HTML della pagina
-cita: 271 KB su Home, blog e Privacy, 288 su Contatti (Zod), 297 su un articolo con galleria (Swiper). Il grosso è
-React con Next e Motion, che servono al layout in ogni pagina; il righello ne vale 3.
+cita: 270 KB su Home, blog e Privacy, 287 su Contatti (Zod), 296 su un articolo con galleria (Swiper). Il grosso è
+React con Next e Motion, che servono al layout in ogni pagina; il righello (3 KB) lo scarica solo uno schermo da `xl`.
+Motion con `LazyMotion` e `m` ne toglierebbe 3: `animate` e gli hook di scroll si portano dietro il motore.
 
-Lighthouse su mobile, con la limitazione applicata (`--throttling-method=devtools`): LCP 1,6 s su Home, articolo e
-Privacy, 1,8 sul blog, 2,2 su Contatti (la foto in cima, più alta della cornice per la parallasse); CLS 0,003;
-accessibilità 100 ovunque. La prima misura dopo `next start` trova l'ottimizzatore delle immagini a freddo, e si ripete. La stima simulata di Lighthouse (Lantern) in locale dà
-3–4 s: il JavaScript arriva prima del primo disegno, e la stima lo mette sul percorso critico. SEO 83 perché «Demo» non
-ha l'indirizzo del sito, e canonici e hreflang restano percorsi.
+Lighthouse su mobile, con la limitazione applicata (`--throttling-method=devtools`): LCP 1,5 s sulla Home, 1,6 su blog,
+articolo e Privacy, 2,2 su Contatti (la foto in cima, più alta della cornice per la parallasse); CLS 0,003;
+accessibilità 100 ovunque. La prima misura dopo `next start`, o con la macchina carica, va ripetuta. La stima
+simulata di Lighthouse (Lantern) in locale dà 3–4 s: il JavaScript arriva prima del primo disegno, e la stima lo mette
+sul percorso critico. SEO 83 in locale perché senza l'indirizzo del sito, e fuori da Vercel, canonici e hreflang
+restano percorsi.
 
 ## Deviazioni dalle impostazioni predefinite
 
@@ -724,8 +764,11 @@ ha l'indirizzo del sito, e canonici e hreflang restano percorsi.
 | `server-only` vuoto nei test                 | fuori dai React Server Components lancerebbe; Next fa lo stesso con `react-server`         |
 | `smtp-server` fra i pacchetti di sviluppo    | il test nel browser prova le email dei moduli, partite e rifiutate, sulla build di produzione |
 | `color-scheme: light dark` in `globals.css`  | senza, in scuro i controlli nativi dei moduli restano chiari                               |
-| `opengraph-image.png` in `[locale]/`         | in `app/` non avrebbe il `metadataBase` del layout, e il suo indirizzo resterebbe `localhost` |
-| `headers()` e `poweredByHeader: false`       | gli header di D5: `nosniff`, `frame-ancestors 'none'`, niente `X-Powered-By`              |
+| `share-image.png` importata, non `opengraph-image.png` | ogni pagina scrive un `openGraph` intero, che prende il posto di quello del layout col file di Next (SEO) |
+| `headers()` e `poweredByHeader: false`       | gli header di D5: CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS coi sottodomini, `noindex` sulle anteprime, niente `X-Powered-By` |
+| `images.minimumCacheTTL` di un mese          | i file del CMS hanno un indirizzo nuovo a ogni caricamento, e su Vercel ogni immagine rifatta dopo le 4 ore predefinite è una trasformazione da pagare |
+| `vercel.json` con `regions: ["fra1"]`        | la regione predefinita è Washington (`iad1`); le funzioni parlano col CMS, che sta a Francoforte. Una regione sola, quella che il piano Hobby ammette |
+| `engines.node` a `24.x`                      | Vercel sceglie Node da qui, invece che dalle impostazioni del progetto, che in un progetto vecchio possono dire 20 o 22 |
 | il core di Swiper e non `swiper/react`       | `<Swiper>` legge `Date.now()` nel render, e Cache Components ferma il prerender (Movimento) |
 | `experimental.optimisticRouting: false`      | acceso, il router di Next 16.4.0 col catch-all `[[...uri]]` ripete il prefetch di una pagina all'infinito, centinaia di volte al secondo (come vercel/next.js#97135); `navigation.spec.ts` lo prova, e dice quando si può riaccendere |
 | `experimental.exposeTestingApiInProductionBuild` | solo con `EXPOSE_TESTING_API=1`, nella build del test nel browser, per `instant()`        |
@@ -733,6 +776,10 @@ ha l'indirizzo del sito, e canonici e hreflang restano percorsi.
 | `instant = false` nella pagina `[[...uri]]`  | tutta la pagina dipende dall'indirizzo, quindi il guscio comune è vuoto e Next in sviluppo avvisa che la navigazione non è istantanea; la via dell'avviso, `params` dentro un `<Suspense>`, darebbe alla 404 lo stato 200. Le navigazioni del menu sono istantanee col `prefetch` (`instant.spec.ts`), e `ensureStatic` resta |
 
 ## Deviazioni dalle WCAG e da `AGENTS.md`
+
+- Quando si rompe il layout radice, `global-error.tsx` scarica il file dei messaggi della lingua intero, in un file
+  JavaScript suo: senza next-intl non c'è altro modo di leggere `site.error`, e la regola di D7 (mai tutti i messaggi al
+  browser) vale per i file di ogni pagina, che non lo contengono.
 
 - Senza JavaScript la 404 è una pagina vuota, per un bug di Next su `notFound()` (Indirizzi, sopra): lo stato 404 e
   `noindex` restano.

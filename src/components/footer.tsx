@@ -107,7 +107,10 @@ export function Footer({ name, legalName, vatNumber, address, email, phone, soci
       </div>
       <ElasticLine className="mx-6 opacity-30" />
       {/* Largo quanto la colonna del piede, non quanto lo schermo */}
-      <p className="mx-auto max-w-5xl px-6 pt-8 pb-6 text-[20vw] leading-[0.8] font-semibold tracking-tight uppercase">
+      <p
+        translate="no"
+        className="mx-auto max-w-5xl px-6 pt-8 pb-6 text-[20vw] leading-[0.8] font-semibold tracking-tight uppercase"
+      >
         <FitText text={name} />
       </p>
     </footer>

@@ -44,7 +44,7 @@ Ciò che in WordPress chiede un plugin, qui è un file o una funzione di Next:
 | Logo, favicon, immagine di condivisione | file di Next in `src/app/`                                               |
 | WP Rocket                               | pagine statiche, aggiornate dal webhook del CMS (D5)                     |
 | Smush                                   | `next/image`                                                             |
-| Site Kit                                | Vercel Web Analytics, le stesse visite della dashboard del CMS           |
+| Site Kit                                | Vercel Web Analytics e Speed Insights, senza cookie                      |
 | Akismet                                 | campo trappola nei moduli e regola del Vercel Firewall (D8)              |
 | Slider, effetti, page builder           | i componenti del modello, ognuno al lavoro in una pagina di «Demo» (D15) |
 | Popup e barre di avviso                 | post type senza indirizzi `popups` e `marquees` (D13)                    |
@@ -176,8 +176,11 @@ L'equivalente di «solo SQL scritto a mano» del CMS:
   «Salta al contenuto» arriva alla sua; l'interfaccia di passaggio (menu, popup, conferma di un modulo) si richiude in un
   `useLayoutEffect` di pulizia; ogni effetto toglie i suoi ascoltatori; i test nel browser cercano solo gli elementi
   visibili (`getByRole`).
-- **Header senza nonce**: una CSP col nonce vuole pagine dinamiche. `next.config.ts` mette `nosniff` e
-  `frame-ancestors 'none'` e toglie `X-Powered-By`; una CSP a hash (`experimental.sri`) sta nel §6.
+- **Header senza nonce**: una CSP col nonce vuole pagine dinamiche. **Scelta dell'utente** (2026-10-10, dalle guide di
+  Vercel e di Next): `next.config.ts` mette una CSP intera, tutto dal sito con gli script e gli stili in linea che
+  Next e Motion scrivono, poi `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS coi sottodomini e, sulle build
+  d'anteprima, `X-Robots-Tag: noindex`, e toglie `X-Powered-By`; una CSP a hash (`experimental.sri`), senza gli script
+  in linea, sta nel §6.
 - Il CMS deve rispondere anche dopo la build: le pagine nuove, il webhook e i bot che non leggono lo streaming passano
   da lui.
 
@@ -256,7 +259,8 @@ Dal prototipo, come l'ha voluto l'utente:
   verso la pagina Privacy di «Demo».
 - Le email partono con nodemailer dall'SMTP del sito (`SMTP_URL`, `MAIL_FROM`), in testo; in sviluppo, senza SMTP,
   finiscono in console. Contro lo spam: il campo trappola e una regola del Vercel Firewall sulle POST del sito. Il
-  tetto è un bot che compila solo i campi visibili, la via d'uscita Vercel BotID.
+  tetto è un bot che compila solo i campi visibili, la via d'uscita Vercel BotID, che però vale solo per gli invii
+  fatti da JavaScript: l'invio senza JavaScript lo salterebbe.
 - Dopo l'invio la conferma prende il posto del form, col focus; tornando alla pagina (Activity, D5) il form è di nuovo
   vuoto.
 
@@ -265,13 +269,22 @@ Dal prototipo, come l'ha voluto l'utente:
 - `generateMetadata` di ogni rotta, dal nodo: titolo e descrizione dalla sezione `seo` (il titolo del contenuto se
   manca, e `site.description` dei messaggi per la descrizione), canonico dall'`uri`, `alternates.languages` dalle
   traduzioni pubblicate, con `x-default` sulla lingua predefinita. Il layout dà il `metadataBase` e il modello del
-  titolo, da `generalSettings`.
+  titolo, da `generalSettings`. **Scelta dell'utente** (2026-10-10): senza l'indirizzo del sito vale quello di
+  produzione di Vercel, così canonici, sitemap e JSON-LD non restano percorsi.
 - `src/app/sitemap.ts` (Q12 di `../HelloCMS/docs/wp-queries.md`, a pagine di 100) e `src/app/robots.ts`, statici e
-  aggiornati dal webhook come le pagine.
-- Dati strutturati in JSON-LD: `Organization` dall'anagrafica nel layout, `BreadcrumbList` su ogni pagina tranne la
-  home, `Article` sugli articoli (nuovo rispetto al prototipo).
-- Icone e immagine di condivisione sono file di Next in `src/app/`; un articolo condivide la sua immagine in evidenza.
-- `<Analytics />` di `@vercel/analytics`: le visite che la dashboard del CMS legge, senza cookie.
+  aggiornati dal webhook come le pagine. **Scelta dell'utente** (2026-10-10): coi contenuti la loro ultima modifica,
+  i termini tutti, a pagine, e col CMS gli archivi, che l'API non elenca, dalle voci interne dei menu.
+- Dati strutturati in JSON-LD: `Organization` dall'anagrafica nel layout, col logo; `WebSite` in home;
+  `BreadcrumbList` su ogni pagina tranne la home; `Article` sugli articoli (nuovo rispetto al prototipo), con le due
+  date, il sommario e l'azienda come autore.
+- Le icone sono file di Next in `src/app/`. **Scelta dell'utente** (2026-10-10): ogni pagina condivide un Open Graph
+  intero (indirizzo, tipo, lingua e traduzioni, nome del sito), e un articolo la sua immagine in evidenza e le sue
+  date; perché Next unisce `openGraph` solo al primo livello, l'immagine del sito è un file importato,
+  `src/app/share-image.png`, e non più `opengraph-image.png`.
+- `<Analytics />` di `@vercel/analytics`: le visite che la dashboard del CMS legge, senza cookie. **Scelta
+  dell'utente** (2026-10-10): il modello usa solo ciò che il piano Hobby di Vercel dà gratis, e accanto c'è
+  `<SpeedInsights />` di `@vercel/speed-insights`, la velocità vissuta da chi visita, anche lui senza cookie, che con
+  Hobby mostra un punteggio solo. **Scartata**: Skew Protection, del piano Pro.
 
 ### D10 · Il design
 
@@ -418,10 +431,10 @@ Dal prototipo, scelte dell'utente:
   deviazione col suo motivo in `docs/architecture.md`; prima la piattaforma, poi un pacchetto standard, poi il codice
   scritto a mano; `npm i nome` senza versione.
 - Pacchetti oltre il template, ognuno nella fase che lo usa: `next-intl` e `zod` (S1); `nodemailer` con
-  `@types/nodemailer` (S4); `@vercel/analytics` (S5); `motion`, `next-transition-router`, `lenis`, `swiper` e
-  `lucide-react` (S6). Per i test: `vitest` (S1), `@playwright/test` e `@axe-core/playwright` (S4), `@next/playwright`
-  (S11, sperimentale, per i test `instant()` delle skill di Next). Niente librerie di componenti, perché l'aspetto è di
-  ogni cliente, e niente librerie GraphQL.
+  `@types/nodemailer` (S4); `@vercel/analytics` (S5), e `@vercel/speed-insights` (2026-10-10); `motion`,
+  `next-transition-router`, `lenis`, `swiper` e `lucide-react` (S6). Per i test: `vitest` (S1), `@playwright/test` e
+  `@axe-core/playwright` (S4), `@next/playwright` (S11, sperimentale, per i test `instant()` delle skill di Next).
+  Niente librerie di componenti, perché l'aspetto è di ogni cliente, e niente librerie GraphQL.
 - Le skill del progetto stanno in `.claude/skills/`, registrate in `skills-lock.json`: di Next
   `next-cache-components-optimizer`, `next-partial-prefetching-optimizer` e `next-bundle-optimizer`; di Vercel
   `vercel-react-best-practices`, `vercel-composition-patterns` e `web-design-guidelines`; `ponytail`. La conoscenza di
@@ -506,7 +519,7 @@ testo formattato, in `RichText`), `ScrollProgress`.
 
 **Stack**: Node 24, Next 16.4 (App Router, Cache Components, Partial Prefetching, Turbopack), React 19.3, TypeScript,
 Tailwind 4, next-intl, Zod, nodemailer, Motion, next-transition-router, Lenis, Swiper, lucide-react, Vercel Web
-Analytics; Vitest, Playwright con axe-core. Tutto con le impostazioni predefinite (D16).
+Analytics e Speed Insights; Vitest, Playwright con axe-core. Tutto con le impostazioni predefinite (D16).
 
 ```text
 messages/                          i testi per lingua (D2)
@@ -521,13 +534,13 @@ src/
       layout.tsx                   <html lang>, piede, marquee, popup, velo, cursore, JSON-LD
       query.ts · load.ts · content.ts             la query Layout, dal CMS o da content/ (D4)
       site-header.tsx              la testata coi dati del layout e le traduzioni del nodo (D6)
-      opengraph-image.png          l'immagine di condivisione, sotto il metadataBase del layout (S5)
       [[...uri]]/                  page.tsx, con query.ts · load.ts · content.ts · actions.ts: la query Pagina di ogni
                                    indirizzo, home compresa, e «Mostra altri»
       not-found.tsx · error.tsx
     api/revalidate/route.ts        il webhook del CMS (D5)
     sitemap.ts · robots.ts         con la loro query.ts e load.ts
-    globals.css · icon.png · apple-icon.png
+    global-error.tsx               al posto del layout radice quando si rompe lui
+    globals.css · icon.png · apple-icon.png · share-image.png (l'immagine di condivisione del sito)
   templates/                       un componente per ramo o template; home/ con una sezione per file
   components/                      testata, piede, menu mobile, lingue, cursore, velo, bottoni, entrate, immagini,
                                    galleria, schede, breadcrumb, testo formattato, popup, marquee
@@ -827,7 +840,8 @@ Stato: completate tutte, da S1 a S11.
 | Corpo degli articoli come in WPGraphQL    | `content` ed `excerpt` (L1 del CMS) al posto della sezione `articolo`             |
 | Sottomenu                                 | voci annidate in `navigation`                                                     |
 | Più di 1024 redirect                      | una tabella letta dal proxy                                                       |
-| Antispam oltre il campo trappola          | Vercel BotID nel modulo                                                           |
+| Antispam oltre il campo trappola          | Vercel BotID Basic (gratuito) nel modulo, solo per gli invii da JavaScript        |
+| Il blog a pagine con indirizzi            | `/blog/page/2/` con link veri accanto a «Mostra altri», per un blog grande        |
 | CSP a hash                                | `experimental.sri` di Next, da provare con Turbopack                              |
 | Cache condivisa fra istanze o fuori Vercel | `"use cache: remote"` con `cacheHandlers`                                        |
 | Completamento dei JSON nell'editor        | `z.toJSONSchema()` dagli schemi di `config.ts`, citati con `$schema`              |

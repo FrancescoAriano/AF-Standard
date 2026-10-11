@@ -94,7 +94,7 @@ export function cardsProps(node: ArchiveNode | TermNode) {
  * evidenza; un archivio non ha traduzioni
  */
 export function metadataProps(uri: string, node: Node) {
-  const base = { uri, seoTitle: null, description: null, translations: [], image: null };
+  const base = { uri, seoTitle: null, description: null, translations: [], image: null, article: null };
   const translations = "translations" in node ? node.translations.flatMap(({ uri }) => (uri ? [uri] : [])) : [];
   switch (node.__typename) {
     case "Page":
@@ -107,6 +107,7 @@ export function metadataProps(uri: string, node: Node) {
         description: node.seo.metaDesc ?? node.articolo.sommario,
         translations,
         image: imageProps(node.featuredImage),
+        article: { published: node.dateGmt, modified: node.modifiedGmt },
       };
     case "ContentType":
       return { ...base, title: node.label };

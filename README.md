@@ -53,24 +53,35 @@ curl -X POST http://localhost:3000/api/revalidate \
 ## Deploy su Vercel
 
 1. In Vercel, Add New → Project, e importa il repository: Next si riconosce da sé, e le impostazioni restano quelle
-   proposte.
+   proposte. Node è il 24 (`engines` di `package.json`), e le funzioni stanno a Francoforte accanto al CMS
+   (`regions` di `vercel.json`).
 2. In Settings → Environment Variables, per Production e Preview, le variabili di `.env.example`: col CMS tutte, senza
-   CMS solo `SMTP_URL` e `MAIL_FROM`. Se ne manca una il server non parte, e nei log dice quale.
+   CMS solo `SMTP_URL` e `MAIL_FROM`. `HELLOCMS_KEY`, `HELLOCMS_WEBHOOK_SECRET` e `SMTP_URL`, che ha la password, sono
+   di tipo Secret, che non si rilegge. Se ne manca una il server non parte, e nei log dice quale.
 3. Deploy. La build legge il CMS, o `content/`, e genera ogni pagina; un contenuto nuovo si genera alla prima visita.
    Il CMS deve rispondere anche dopo la build: pagine nuove, webhook e «Mostra altri» passano da lui.
 4. In Analytics, Enable: Vercel Web Analytics conta le visite senza cookie, quindi il sito non vuole un banner. Col CMS
    le stesse visite arrivano nella dashboard del progetto, con un token di Vercel che legge il progetto del sito, il
-   suo Project ID e, se è di un team, il Team ID, in Impostazioni → Avanzate.
+   suo Project ID e, se è di un team, il Team ID, in Impostazioni → Avanzate. In Speed Insights, Enable: com'è
+   vissuta la velocità da chi visita, anche lei senza cookie (col piano Hobby un punteggio solo, non le singole
+   metriche).
 5. In Settings → Domains il dominio del cliente. Poi l'indirizzo intero (`https://www.cliente.it`) va nel CMS in
-   Impostazioni → Generali, o senza CMS in `url` di `content/site.json`: rende interi canonici, hreflang, JSON-LD,
-   immagine di condivisione e sitemap, e porta la sitemap in `robots.txt`. Col CMS è anche l'indirizzo del webhook:
-   senza, il CMS non avvisa il sito. «Aggiorna il sito», nella card del webhook, prova indirizzo e segreto.
+   Impostazioni → Generali, o senza CMS in `url` di `content/site.json`. Senza, canonici, hreflang, JSON-LD,
+   immagine di condivisione e sitemap prendono l'indirizzo di produzione che Vercel conosce, il dominio principale del
+   progetto; col CMS però è anche l'indirizzo del webhook: senza, il CMS non avvisa il sito. «Aggiorna il sito», nella
+   card del webhook, prova indirizzo e segreto.
 6. Contro lo spam dei moduli, in Firewall → Configure → New Rule: **If** Request Method `equals` `POST` e Request
    Path `does not equal` `/api/revalidate`; **Then** Rate Limit, Fixed Window di 60 secondi, chiave IP, 20 richieste. Le
    POST del sito sono i moduli e «Mostra altri», e il webhook del CMS resta fuori. Conviene partire con l'azione Log
-   per qualche giorno.
+   per qualche giorno. Col piano Hobby è l'unica regola di rate limit del progetto.
 
-Le deployment di anteprima di Vercel rispondono con `X-Robots-Tag: noindex`: i motori di ricerca vedono solo la
+Tutto questo vale col piano Hobby, gratuito, che però ha i suoi tetti, condivisi fra i progetti dello stesso account:
+5.000 immagini ottimizzate al mese (oltre, un'immagine nuova mostra solo il suo testo alternativo), 50.000 visite di Web
+Analytics al mese e 10.000 eventi di Speed Insights in 30 giorni (oltre, la raccolta si ferma); e Vercel lo riserva
+all'uso personale, non commerciale ([fair use](https://vercel.com/docs/limits/fair-use-guidelines#commercial-usage)).
+
+Le deployment di anteprima rispondono con `X-Robots-Tag: noindex`: sugli indirizzi di Vercel lo mette Vercel, su un
+dominio del cliente dato a un branch lo mette il sito (`next.config.ts`). I motori di ricerca vedono solo la
 produzione.
 
 ## Un sito nuovo dal modello
@@ -99,9 +110,10 @@ produzione.
    Gestione, con lo stesso slug; in `config/redirects.json` gli indirizzi del sito vecchio. Senza moduli,
    `forms.json` e `forms` dei messaggi sono `{}`; un modulo tolto va tolto anche dal template che lo rende (Contatti
    di «Demo»).
-7. **Marchio e aspetto**: `src/app/icon.png` (512 px), `src/app/apple-icon.png` (180 px) e
-   `src/app/[locale]/opengraph-image.png` (1200 × 630); token e carattere in `src/app/globals.css`; in
-   `next.config.ts` via la riga di `picsum.photos`, e senza CMS le immagini di `content/` in `public/media/`.
+7. **Marchio e aspetto**: `src/app/icon.png` (512 px, anche il logo del JSON-LD), `src/app/apple-icon.png` (180 px)
+   e `src/app/share-image.png` (1200 × 630, col nome del sito, che ne è il testo alternativo); token e carattere in
+   `src/app/globals.css`, e i due colori di fondo anche in `viewport` del layout; in `next.config.ts` via la riga di
+   `picsum.photos`, e senza CMS le immagini di `content/` in `public/media/`.
 8. **Template**: quelli di «Demo» che il sito non usa si tolgono, col loro `case` in `render()` di `page.tsx`. **Un
    post type in più**: un ramo `... on Tipo` nella query `Pagina`, col suo tipo; senza CMS lo schema dei suoi file nel
    `content.ts` accanto; un template in `src/templates/`, col suo `case` in `render()` di `page.tsx` e in

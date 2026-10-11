@@ -13,7 +13,11 @@ export default function proxy(request: NextRequest) {
     url.pathname += "/";
     return NextResponse.redirect(url, 308);
   }
-  return handleI18nRouting(request);
+  const response = handleI18nRouting(request);
+  // next-intl rimanda `/it/…` all'indirizzo senza prefisso con un 307; la lingua non si sceglie dal browser, quindi il
+  // rimando non cambia mai, e un 308 dice ai motori di tenere solo l'indirizzo senza prefisso
+  const location = response.headers.get("location");
+  return response.status === 307 && location ? NextResponse.redirect(new URL(location, request.url), 308) : response;
 }
 
 export const config = {
