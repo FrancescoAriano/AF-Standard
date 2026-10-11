@@ -7,7 +7,7 @@ import { loadUris } from "@/app/load";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { JsonLd } from "@/components/json-ld";
 import { homePath, localeOf, uriOf } from "@/i18n/routing";
-import { pageMetadata } from "@/lib/metadata";
+import { pageMetadata, structuredIds } from "@/lib/metadata";
 import { ArchiveTemplate } from "@/templates/archive";
 import { ArticleTemplate } from "@/templates/article";
 import { ContactTemplate } from "@/templates/contact";
@@ -112,7 +112,16 @@ export default async function Pagina({ params }: PageProps<"/[locale]/[[...uri]]
       <main id="content" tabIndex={-1} className="flex-1 outline-none">
         {/* La home dice ai motori il nome del sito (`WebSite`), le altre pagine dove stanno */}
         {uri === home ? (
-          <JsonLd data={{ "@type": "WebSite", name: site.name, url: site.url, inLanguage: locale }} />
+          <JsonLd
+            data={{
+              "@type": "WebSite",
+              "@id": structuredIds(site.url).website,
+              name: site.name,
+              url: site.url,
+              inLanguage: locale,
+              publisher: { "@id": structuredIds(site.url).organization },
+            }}
+          />
         ) : (
           <Breadcrumb
             label={t("label")}

@@ -16,10 +16,20 @@ import { ScrollRuler } from "@/components/lazy";
 import { Marquee } from "@/components/marquee";
 import { PageTransition } from "@/components/page-transition";
 import { Popup } from "@/components/popup";
+import { WhatsAppButton } from "@/components/whatsapp-button";
 import { routing } from "@/i18n/routing";
-import { siteMetadata } from "@/lib/metadata";
+import { siteMetadata, structuredIds } from "@/lib/metadata";
 import { today } from "@/lib/schedule";
-import { addressProps, marqueeProps, officeOf, popupProps, socialProps } from "@/templates/props";
+import {
+  addressProps,
+  hoursProps,
+  hoursSchema,
+  mapQuery,
+  marqueeProps,
+  officeOf,
+  popupProps,
+  socialProps,
+} from "@/templates/props";
 
 import shareImage from "../share-image.png";
 
@@ -32,6 +42,12 @@ const geist = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
+
+/**
+ * Il tipo di schema.org dell'azienda quando ha una sede con orari o posizione: un sito sceglie il sottotipo che la
+ * descrive, come `Restaurant` o `HealthClub`. Senza orari né posizione è un'`Organization`
+ */
+const LOCAL_BUSINESS = "LocalBusiness";
 
 // Ogni pagina è statica per intero (D5): un dato fuori cache, un cookie o un header fermano la build
 export const ensureStatic = "navigation";
@@ -75,6 +91,9 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   const name = generalSettings.title ?? "";
   const office = officeOf(details);
   const social = socialProps(details.social, messages.footer.social);
+  const ids = structuredIds(generalSettings.url);
+  const geo = office?.latitude != null && office.longitude != null ? office : null;
+  const local = details.openingHours.length > 0 || geo !== null;
   // Il popup e il marquee del giorno (D13), scelti qui e già nell'HTML
   const [popup, marquee] = await Promise.all([
     today(popups.nodes.map(popupProps)),
@@ -113,6 +132,14 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
               <TextPath text={t("footer.invite.label")} />
             </Link>
           </aside>
+          {details.social.whatsapp && (
+            <WhatsAppButton
+              href={details.social.whatsapp}
+              text={t("whatsapp.text")}
+              label={t("whatsapp.label")}
+              newTab={t("form.newTab")}
+            />
+          )}
         </div>
         <StickyFooter>
           <Footer
@@ -120,6 +147,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             legalName={details.legalName ?? name}
             vatNumber={details.vatNumber && t("footer.vatNumber", { vatNumber: details.vatNumber })}
             address={addressProps(office)}
+            hours={hoursProps(details.openingHours, locale)}
             email={details.email}
             phone={details.phone}
             social={social}
@@ -128,7 +156,8 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         </StickyFooter>
         <JsonLd
           data={{
-            "@type": "Organization",
+            "@type": local ? LOCAL_BUSINESS : "Organization",
+            "@id": ids.organization,
             name,
             legalName: details.legalName,
             url: generalSettings.url,
@@ -144,6 +173,9 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
               addressLocality: office.city,
               addressRegion: office.province,
             },
+            geo: geo && { "@type": "GeoCoordinates", latitude: geo.latitude, longitude: geo.longitude },
+            hasMap: geo && `https://www.google.com/maps/search/?api=1&query=${mapQuery(geo)}`,
+            openingHoursSpecification: details.openingHours.length > 0 ? hoursSchema(details.openingHours) : null,
             sameAs: social.map(({ href }) => href),
           }}
         />

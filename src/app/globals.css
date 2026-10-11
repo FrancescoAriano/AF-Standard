@@ -231,3 +231,29 @@ html[data-transition="leaving"] :is(.animate-rise, .animate-enter) {
     --fade-right: 0px;
   }
 }
+
+/*
+ * Una risposta di `Faq` che si apre scendendo: l'altezza va da zero a `auto` (`interpolate-size`) sul contenuto del
+ * `<details>`. Un browser che non conosce `::details-content` la apre di colpo, come con «riduci movimento»
+ */
+@utility accordion {
+  interpolate-size: allow-keywords;
+
+  &::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size 0.3s var(--ease-out-quint),
+      content-visibility 0.3s var(--ease-out-quint) allow-discrete;
+  }
+
+  &[open]::details-content {
+    block-size: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::details-content {
+      transition: none;
+    }
+  }
+}

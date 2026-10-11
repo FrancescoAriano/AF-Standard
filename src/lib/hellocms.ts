@@ -27,6 +27,12 @@ export async function hellocmsMutation<T>(mutation: string, variables: Record<st
   return request<T>(mutation, variables);
 }
 
+/**
+ * Quanto si aspetta il CMS, in millisecondi: oltre, la richiesta fallisce e non resta in cache. Senza, un CMS che non
+ * risponde terrebbe ferme la build, la rigenerazione di una pagina, il webhook e i moduli
+ */
+const TIMEOUT = 10_000;
+
 async function request<T>(query: string, variables: Record<string, unknown>): Promise<T> {
   const { HELLOCMS_URL, HELLOCMS_KEY } = cmsEnv();
   const response = await fetch(`${HELLOCMS_URL}/api/graphql`, {
@@ -38,6 +44,7 @@ async function request<T>(query: string, variables: Record<string, unknown>): Pr
       authorization: `Bearer ${HELLOCMS_KEY}`,
     },
     body: JSON.stringify({ query, variables }),
+    signal: AbortSignal.timeout(TIMEOUT),
   });
 
   // Un 503 può arrivare senza JSON: vale come una risposta senza `data`

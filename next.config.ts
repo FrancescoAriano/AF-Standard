@@ -7,8 +7,9 @@ const development = process.env.NODE_ENV === "development";
 
 /**
  * La Content Security Policy (D5), senza nonce, che vuole pagine dinamiche: tutto dal sito, gli script e gli stili in
- * linea che Next e Motion scrivono, le immagini anche `data:` (l'arco di `ScrollMask`) e `blob:`. In sviluppo React
- * vuole `eval`, Next la sua connessione per ricaricare, e Vercel Analytics e Speed Insights i loro script di prova
+ * linea che Next e Motion scrivono, le immagini anche `data:` (l'arco di `ScrollMask`) e `blob:`, e in un riquadro solo
+ * la mappa di Google, che il visitatore chiede col clic (`OfficeMap`). In sviluppo React vuole `eval`, Next la sua
+ * connessione per ricaricare, e Vercel Analytics e Speed Insights i loro script di prova
  */
 const csp = [
   "default-src 'self'",
@@ -16,6 +17,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self'",
+  "frame-src https://www.google.com",
   `connect-src 'self'${development ? " ws: https://va.vercel-scripts.com" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",

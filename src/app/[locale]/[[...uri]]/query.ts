@@ -67,6 +67,13 @@ export const PAGINA = /* GraphQL */ `
             }
           }
         }
+        domande {
+          titolo
+          elenco {
+            domanda
+            risposta
+          }
+        }
         collage {
           immagini {
             nodes {
@@ -463,6 +470,8 @@ export type PageNode = {
   contenuto: { testo: string | null } | null;
   /** Del template Contatti */
   sede: { titolo: string | null; testo: string | null; immagine: Image | null } | null;
+  /** Del template Contatti: le domande frequenti */
+  domande: { titolo: string | null; elenco: { domanda: string; risposta: string }[] | null } | null;
   // Le sezioni della Home (§3 del piano): un ripetitore è una lista di righe, `null` se vuoto
   collage: { immagini: { nodes: Image["node"][] } | null } | null;
   manifesto: { testo: string | null } | null;

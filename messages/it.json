@@ -30,8 +30,13 @@
       "contact": { "label": "Contatti", "href": "/contatti/" }
     },
     "footer": {
-      "privacy": { "label": "Privacy", "href": "/privacy/" }
+      "privacy": { "label": "Privacy", "href": "/privacy/" },
+      "cookies": { "label": "Cookie policy", "href": "/cookie-policy/" }
     }
+  },
+  "whatsapp": {
+    "label": "Scrivici su WhatsApp",
+    "text": "Ciao, vi scrivo dal sito"
   },
   "footer": {
     "invite": { "label": "Parliamo del vostro lavoro", "href": "/contatti/" },
@@ -66,13 +71,24 @@
     "related": "Leggi anche",
     "gallery": {
       "previous": "Immagine precedente",
-      "next": "Immagine successiva"
+      "next": "Immagine successiva",
+      "open": "Ingrandisci",
+      "lightbox": "Le foto a tutto schermo",
+      "close": "Chiudi",
+      "counter": "Foto {current} di {total}"
     }
   },
   "contact": {
     "title": "Recapiti",
     "email": "Email",
-    "phone": "Telefono"
+    "phone": "Telefono",
+    "hours": "Orari",
+    "map": {
+      "title": "La sede su Google Maps",
+      "notice": "La mappa è di Google: si carica solo se la chiedi, e da quel momento Google riceve il tuo indirizzo IP e può usare i suoi cookie",
+      "show": "Mostra la mappa",
+      "open": "Apri in Google Maps"
+    }
   },
   "form": {
     "optional": "facoltativo",

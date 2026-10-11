@@ -96,16 +96,17 @@ produzione.
    l'indirizzo di «Tutti» dei filtri (`archive.filters`) e il nome del marquee (`marquee.label`). Ogni `href` porta a
    una pagina che c'è: in una landing senza blog «Tutti» e l'invito portano alla home, e il menu può essere vuoto
    (`{}`), così la testata non ha menu né hamburger. L'informativa, `navigation.footer.privacy`, serve quando
-   un'etichetta di un modulo la cita col tag `<privacy>`.
+   un'etichetta di un modulo la cita col tag `<privacy>`; la cookie policy, `navigation.footer.cookies`, quando c'è la
+   mappa di Contatti, che la cita. Il messaggio già scritto di WhatsApp sta in `whatsapp`.
 4. **Contenuti**, col CMS: un progetto in HelloCMS coi template che la query `Pagina` chiede, o la query
    (`src/app/[locale]/[[...uri]]/query.ts`) e i template (`src/templates/`) cambiati su quelli del cliente; per popup e
    marquee i post type senza indirizzi `popup` e `marquee` di «Demo», coi loro template, o vanno tolti dalla query
    `Layout` (`src/app/[locale]/query.ts`) e dal layout, perché un campo che il CMS non ha ferma la query; la chiave
    dell'API e il segreto del webhook nel `.env`; via `content/`.
-5. **Contenuti**, senza CMS: `content/site.json` (nome, `url` e anagrafica) e un file per indirizzo in
-   `content/{lingua}/`, con lo schema del `content.ts` della sua query; popup e marquee, se servono, in
-   `content/popups.json` e `content/marquees.json`; nel `.env` `HELLOCMS_URL` vuota. Una landing in una lingua sola
-   sono `site.json`, `content/en/index.json` e `messages/en.json`.
+5. **Contenuti**, senza CMS: `content/site.json` (nome, `url` e anagrafica, con orari e coordinate se la sede li ha) e
+   un file per indirizzo in `content/{lingua}/`, con lo schema del `content.ts` della sua query; popup e marquee, se
+   servono, in `content/popups.json` e `content/marquees.json`; nel `.env` `HELLOCMS_URL` vuota. Una landing in una
+   lingua sola sono `site.json`, `content/en/index.json` e `messages/en.json`.
 6. **Moduli e redirect**: `config/forms.json`, coi testi in `forms.{slug}`, e col CMS ogni modulo anche in Moduli →
    Gestione, con lo stesso slug; in `config/redirects.json` gli indirizzi del sito vecchio. Senza moduli,
    `forms.json` e `forms` dei messaggi sono `{}`; un modulo tolto va tolto anche dal template che lo rende (Contatti
@@ -114,10 +115,12 @@ produzione.
    e `src/app/share-image.png` (1200 × 630, col nome del sito, che ne è il testo alternativo); token e carattere in
    `src/app/globals.css`, e i due colori di fondo anche in `viewport` del layout; in `next.config.ts` via la riga di
    `picsum.photos`, e senza CMS le immagini di `content/` in `public/media/`.
-8. **Template**: quelli di «Demo» che il sito non usa si tolgono, col loro `case` in `render()` di `page.tsx`. **Un
-   post type in più**: un ramo `... on Tipo` nella query `Pagina`, col suo tipo; senza CMS lo schema dei suoi file nel
-   `content.ts` accanto; un template in `src/templates/`, col suo `case` in `render()` di `page.tsx` e in
-   `metadataProps()` di `src/templates/props.ts`. Il compilatore segna i posti che mancano.
+8. **Template**: quelli di «Demo» che il sito non usa si tolgono, col loro `case` in `render()` di `page.tsx`. Le pagine
+   Privacy e Cookie policy di «Demo» sono un esempio: i testi veri li scrive il sito, per i suoi servizi. Il tipo di
+   schema.org dell'azienda con orari o posizione è `LOCAL_BUSINESS` del layout (`LocalBusiness`, o un sottotipo come
+   `Restaurant`). **Un post type in più**: un ramo `... on Tipo` nella query `Pagina`, col suo tipo; senza CMS lo schema
+   dei suoi file nel `content.ts` accanto; un template in `src/templates/`, col suo `case` in `render()` di `page.tsx` e
+   in `metadataProps()` di `src/templates/props.ts`. Il compilatore segna i posti che mancano.
 9. **Test**: quelli che parlano di «Demo» si riscrivono sul sito: in `test/unit/content.test.ts` i casi su `content/`,
    i calcoli sulle cartelle di prova, che usano le lingue di «Demo», e il breadcrumb; `test/unit/forms.test.ts`, sui
    moduli di «Demo»; in `test/unit/env.test.ts` i due casi sul modulo «contatti»; in `test/unit/messages.test.ts`
@@ -130,3 +133,8 @@ produzione.
 10. **Deploy**, come sopra, e la **prova**: un messaggio di ogni modulo arriva per email e, col CMS, in Moduli →
     Messaggi; col CMS un contenuto salvato cambia la pagina; `/sitemap.xml` elenca i contenuti con l'indirizzo intero,
     e `/robots.txt` la indica; i redirect rispondono.
+11. **Messa online**: il dominio in [Google Search Console](https://search.google.com/search-console), verificato col
+    record DNS che chiede; lì la sitemap (`https://www.cliente.it/sitemap.xml`), e la richiesta d'indicizzazione della
+    home. Con il [Rich Results Test](https://search.google.com/test/rich-results) la home (`LocalBusiness` o
+    `Organization`, `WebSite`) e un articolo (`Article`, `BreadcrumbList`) senza errori. Se l'azienda ha una sede
+    aperta al pubblico, il suo profilo su Google Business Profile, con lo stesso nome, indirizzo e telefono del sito.

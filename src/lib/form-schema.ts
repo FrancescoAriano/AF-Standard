@@ -8,6 +8,13 @@ import type { FormField } from "./config";
 /** Il campo trappola: lo compila solo un bot. I nomi dei campi di `forms.json` non hanno `_`, quindi non lo incontrano */
 export const TRAP = "website_url";
 
+/**
+ * Il campo del tempo di compilazione: i millisecondi fra la comparsa del modulo e l'invio, che scrive il browser. Vuoto
+ * è un invio senza JavaScript; sotto `MIN_ELAPSED`, o senza il campo, è un bot
+ */
+export const ELAPSED = "form_elapsed";
+export const MIN_ELAPSED = 1000;
+
 /** Un campo per lo schema: la definizione di `forms.json`, con gli errori già scritti nella lingua del visitatore */
 export type SchemaField = FormField & { errors: { required: string; invalid?: string; tooLong?: string } };
 

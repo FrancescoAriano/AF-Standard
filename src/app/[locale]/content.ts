@@ -8,7 +8,22 @@ import type { LayoutQuery } from "./query";
 
 // `content/site.json`: nome, indirizzo e anagrafica del sito. Ciò che manca vale `null`, come nel CMS
 const webUrl = z.url().nullable().default(null);
-const office = z.strictObject({ address: text, zip: text, city: text, province: text }).nullable().default(null);
+const coordinate = z.number().nullable().default(null);
+const office = z
+  .strictObject({ address: text, zip: text, city: text, province: text, latitude: coordinate, longitude: coordinate })
+  .nullable()
+  .default(null);
+const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$|^24:00$/);
+/** Le fasce d'apertura come le dà il CMS, una per voce, da lunedì a domenica */
+const openingHours = z
+  .array(
+    z.strictObject({
+      dayOfWeek: z.enum(["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]),
+      opens: time,
+      closes: time,
+    }),
+  )
+  .default([]);
 
 const siteSchema = z.strictObject({
   name: z.string().min(1),
@@ -20,6 +35,7 @@ const siteSchema = z.strictObject({
     phone: text,
     registeredOffice: office,
     operatingOffice: office,
+    openingHours,
     social: z
       .strictObject({
         facebook: webUrl,

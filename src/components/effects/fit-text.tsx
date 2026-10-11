@@ -2,11 +2,39 @@
 
 import { useLayoutEffect, useRef } from "react";
 
+/** La misura a cui il canvas disegna le lettere, in pixel: i loro margini si leggono al centesimo di `em` */
+const PROBE = 200;
+
+/**
+ * Dove comincia e dove finisce l'inchiostro di una lettera, in `em` dalla sua origine: la disegna il canvas, e lo
+ * dicono i suoi pixel. `measureText` lo saprebbe dire (`actualBoundingBoxLeft`), ma WebKit risponde con la scatola
+ * della lettera, quindi coi suoi margini. `null` per una lettera senza inchiostro, come lo spazio
+ */
+function glyphInk(context: CanvasRenderingContext2D, font: string, character: string) {
+  // Una lettera di margine per parte, per l'inchiostro che esce dalla scatola, come nei corsivi. Cambiare la misura
+  // svuota il canvas e ne azzera il carattere
+  context.canvas.width = context.canvas.height = 3 * PROBE;
+  context.font = font;
+  context.textBaseline = "middle";
+  context.fillText(character, PROBE, 1.5 * PROBE);
+  const { data, width } = context.getImageData(0, 0, context.canvas.width, context.canvas.height);
+  let [from, to] = [width, 0];
+  // Il quarto byte di ogni pixel dice quanto è coperto: contano quelli coperti almeno per metà, così il bordo sbaglia
+  // al più di mezzo pixel
+  for (let alpha = 3; alpha < data.length; alpha += 4) {
+    if (data[alpha] < 128) continue;
+    const x = ((alpha - 3) / 4) % width;
+    from = Math.min(from, x);
+    to = Math.max(to, x + 1);
+  }
+  return to > from ? { left: (from - PROBE) / PROBE, right: (to - PROBE) / PROBE } : null;
+}
+
 /**
  * Dove sta l'inchiostro della riga, in pixel dal suo bordo sinistro. Le lettere hanno ai lati un margine loro (side
  * bearing), che a queste misure si vede come uno spazio: la «D» di Geist comincia otto centesimi dopo il suo bordo. I
- * margini della prima e dell'ultima lettera li misura un canvas col carattere della riga; dove sta l'ultima lo dice il
- * testo nella pagina, con la sua spaziatura
+ * margini della prima e dell'ultima lettera li misura il canvas col carattere della riga (`glyphInk`); dove sta
+ * l'ultima lo dice il testo nella pagina, con la sua spaziatura
  */
 function inkOf(line: HTMLElement, context: CanvasRenderingContext2D | null) {
   const node = line.firstChild;
@@ -14,7 +42,8 @@ function inkOf(line: HTMLElement, context: CanvasRenderingContext2D | null) {
   const [first, last] = [characters[0], characters.at(-1)];
   if (!(node instanceof Text) || !context || !first || !last) return { left: 0, width: line.offsetWidth };
   const style = getComputedStyle(line);
-  context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const size = Number.parseFloat(style.fontSize);
+  const font = `${style.fontStyle} ${style.fontWeight} ${PROBE}px ${style.fontFamily}`;
   // Le lettere come si vedono, anche quando le cambia il CSS
   const shown = (character: string) =>
     style.textTransform === "uppercase"
@@ -25,11 +54,11 @@ function inkOf(line: HTMLElement, context: CanvasRenderingContext2D | null) {
   const range = document.createRange();
   range.setStart(node, node.length - last.length);
   range.setEnd(node, node.length);
-  const left = -context.measureText(shown(first)).actualBoundingBoxLeft;
-  const right =
-    range.getBoundingClientRect().left -
-    line.getBoundingClientRect().left +
-    context.measureText(shown(last)).actualBoundingBoxRight;
+  const box = range.getBoundingClientRect();
+  const start = box.left - line.getBoundingClientRect().left;
+  const left = (glyphInk(context, font, shown(first))?.left ?? 0) * size;
+  const end = glyphInk(context, font, shown(last));
+  const right = end ? start + end.right * size : start + box.width;
   return { left, width: right - left };
 }
 
@@ -50,7 +79,8 @@ export function FitText({ text }: { text: string }) {
     const line = ref.current;
     const box = line?.parentElement;
     if (!line || !box) return;
-    const context = document.createElement("canvas").getContext("2d");
+    // Il canvas lo rileggono `glyphInk`, a ogni misura
+    const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
     function fit() {
       if (!line || !box) return;
       // Lo spazio dentro il blocco, senza il suo padding

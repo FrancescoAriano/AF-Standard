@@ -9,8 +9,17 @@
       "address": "Via Roma 1",
       "city": "Milano",
       "zip": "20121",
-      "province": "MI"
+      "province": "MI",
+      "latitude": 45.4642,
+      "longitude": 9.19
     },
+    "openingHours": [
+      { "dayOfWeek": "MONDAY", "opens": "09:00", "closes": "18:00" },
+      { "dayOfWeek": "TUESDAY", "opens": "09:00", "closes": "18:00" },
+      { "dayOfWeek": "WEDNESDAY", "opens": "09:00", "closes": "18:00" },
+      { "dayOfWeek": "THURSDAY", "opens": "09:00", "closes": "18:00" },
+      { "dayOfWeek": "FRIDAY", "opens": "09:00", "closes": "18:00" }
+    ],
     "social": {
       "instagram": "https://instagram.com/demo",
       "facebook": "https://facebook.com/demo",

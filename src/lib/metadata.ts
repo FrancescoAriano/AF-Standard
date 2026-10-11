@@ -103,3 +103,12 @@ export function pageMetadata(
       : { ...shared, type: "website" },
   };
 }
+
+/**
+ * Gli `@id` dei dati strutturati: l'organizzazione e il sito, che una pagina cita invece di ripeterli (`publisher`,
+ * `author`). Interi con l'indirizzo del sito, o percorsi
+ */
+export function structuredIds(url: string | null) {
+  const home = url ? new URL("/", url).href : "/";
+  return { organization: `${home}#organization`, website: `${home}#website` };
+}

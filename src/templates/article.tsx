@@ -12,6 +12,7 @@ import { Reveal } from "@/components/reveal";
 import { RichText } from "@/components/rich-text";
 import { SplitText } from "@/components/split-text";
 import { TermLinks } from "@/components/term-links";
+import { structuredIds } from "@/lib/metadata";
 
 import { cardProps, galleryProps, imageProps } from "./props";
 
@@ -27,6 +28,13 @@ export async function ArticleTemplate({ post, site }: { post: PostNode; site: { 
   const image = imageProps(post.featuredImage);
   const related = post.articolo.correlati?.nodes ?? [];
   const gallery = galleryProps(post.articolo.galleria);
+  // Chi scrive: l'azienda del sito, la stessa dell'`Organization` del layout
+  const organization = {
+    "@type": "Organization",
+    "@id": structuredIds(site.url).organization,
+    name: site.name,
+    url: site.url,
+  };
 
   return (
     <article className="mx-auto grid max-w-5xl gap-12 px-6 py-16">
@@ -65,7 +73,15 @@ export async function ArticleTemplate({ post, site }: { post: PostNode; site: { 
         <Reveal>
           <Gallery
             images={gallery}
-            labels={{ previous: t("gallery.previous"), next: t("gallery.next") }}
+            labels={{
+              previous: t("gallery.previous"),
+              next: t("gallery.next"),
+              open: t("gallery.open"),
+              lightbox: t("gallery.lightbox"),
+              close: t("gallery.close"),
+              // Il modello, coi segnaposto che riempie il browser
+              counter: t("gallery.counter", { current: "{current}", total: "{total}" }),
+            }}
           />
         </Reveal>
       )}
@@ -92,8 +108,8 @@ export async function ArticleTemplate({ post, site }: { post: PostNode; site: { 
           dateModified: new Date(`${post.modifiedGmt}Z`).toISOString(),
           image: image?.src,
           // Un sito d'azienda scrive come azienda
-          author: { "@type": "Organization", name: site.name, url: site.url },
-          publisher: { "@type": "Organization", name: site.name, url: site.url },
+          author: organization,
+          publisher: organization,
         }}
       />
     </article>

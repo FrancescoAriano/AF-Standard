@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { sendForm } from "@/lib/form-action";
-import { fieldErrors, type FormState, TRAP, valuesSchema } from "@/lib/form-schema";
-import { schemaFields } from "@/lib/forms";
+import { ELAPSED, fieldErrors, type FormState, TRAP, valuesSchema } from "@/lib/form-schema";
+import { emailHtml, schemaFields } from "@/lib/forms";
 import { hellocmsMutation } from "@/lib/hellocms";
 import { SUBMIT_FORM } from "@/lib/query";
 
@@ -27,8 +27,10 @@ const CONTACT = {
   privacy: "on",
 };
 
+/** Il modulo come lo manda il browser, compilato in cinque secondi */
 function formData(values: Record<string, string>): FormData {
   const data = new FormData();
+  data.set(ELAPSED, "5000");
   for (const [name, value] of Object.entries(values)) data.set(name, value);
   return data;
 }
@@ -114,6 +116,22 @@ describe("sendForm (D8)", () => {
     expect(hellocmsMutation).not.toHaveBeenCalled();
   });
 
+  it("prima di un secondo, o senza il tempo di compilazione, risponde come a un invio e non manda niente", async () => {
+    vi.stubEnv("HELLOCMS_URL", "http://localhost:3001");
+    const missing = formData(CONTACT);
+    missing.delete(ELAPSED);
+    for (const data of [formData({ ...CONTACT, [ELAPSED]: "300" }), formData({ ...CONTACT, [ELAPSED]: "x" }), missing]) {
+      expect(await sendForm("contatti", "it", IDLE, data)).toEqual({ status: "sent" });
+    }
+    expect(info).not.toHaveBeenCalled();
+    expect(hellocmsMutation).not.toHaveBeenCalled();
+  });
+
+  it("senza JavaScript il tempo di compilazione è vuoto, e il messaggio parte", async () => {
+    expect(await sendForm("contatti", "it", IDLE, formData({ ...CONTACT, [ELAPSED]: "" }))).toEqual({ status: "sent" });
+    expect(info).toHaveBeenCalledTimes(2);
+  });
+
   it("rimanda gli errori accanto ai campi, coi valori, e non manda niente", async () => {
     vi.stubEnv("HELLOCMS_URL", "http://localhost:3001");
     expect(await sendForm("contatti", "it", IDLE, formData({ ...CONTACT, email: "anna@" }))).toEqual({
@@ -182,13 +200,29 @@ describe("sendForm (D8)", () => {
     vi.stubEnv("MAIL_FROM", "Demo <sito@demo.example>");
     expect(await sendForm("contatti", "it", IDLE, formData(CONTACT))).toEqual({ status: "failed", values: CONTACT });
     expect(hellocmsMutation).not.toHaveBeenCalled();
-    expect(error).toHaveBeenCalled();
+    // Nei log il codice dell'errore, non chi ha scritto
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("non sono partite"), expect.objectContaining({ code: "ESOCKET" }));
+    expect(JSON.stringify(error.mock.calls)).not.toContain("anna@");
   });
 
   it("se il CMS non risponde, il visitatore vede la conferma e l'errore va nei log", async () => {
     vi.stubEnv("HELLOCMS_URL", "http://localhost:3001");
     vi.mocked(hellocmsMutation).mockRejectedValueOnce(new Error("HelloCMS ha risposto 503"));
     expect(await sendForm("contatti", "it", IDLE, formData(CONTACT))).toEqual({ status: "sent" });
-    expect(error).toHaveBeenCalledWith(expect.stringContaining("non è arrivato al CMS"), expect.any(Error));
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("non è arrivato al CMS"), "HelloCMS ha risposto 503");
+  });
+});
+
+describe("le email in HTML (D8)", () => {
+  it("hanno l'oggetto come titolo, il testo e i campi, con ciò che ha scritto il visitatore come testo", () => {
+    const html = emailHtml("it", "Un messaggio dal sito", "Un visitatore ha scritto.", [
+      { label: "Messaggio", value: '<script>alert("x")</script>\nseconda riga' },
+    ]);
+    expect(html).toMatch(/^<!doctype html><html lang="it">/);
+    expect(html).toContain("<h1");
+    expect(html).toContain(">Un messaggio dal sito</h1>");
+    expect(html).toContain(">Un visitatore ha scritto.</p>");
+    expect(html).not.toContain("<script>");
+    expect(html).toContain("&#60;script&#62;alert(&#34;x&#34;)&#60;/script&#62;<br>seconda riga");
   });
 });

@@ -30,8 +30,13 @@
       "contact": { "label": "Contact", "href": "/en/contact/" }
     },
     "footer": {
-      "privacy": { "label": "Privacy", "href": "/en/privacy/" }
+      "privacy": { "label": "Privacy", "href": "/en/privacy/" },
+      "cookies": { "label": "Cookie policy", "href": "/en/cookie-policy/" }
     }
+  },
+  "whatsapp": {
+    "label": "Message us on WhatsApp",
+    "text": "Hello, I'm writing from your website"
   },
   "footer": {
     "invite": { "label": "Let's talk about your work", "href": "/en/contact/" },
@@ -66,13 +71,24 @@
     "related": "Read also",
     "gallery": {
       "previous": "Previous image",
-      "next": "Next image"
+      "next": "Next image",
+      "open": "Enlarge",
+      "lightbox": "Full-screen photos",
+      "close": "Close",
+      "counter": "Photo {current} of {total}"
     }
   },
   "contact": {
     "title": "Get in touch",
     "email": "Email",
-    "phone": "Phone"
+    "phone": "Phone",
+    "hours": "Opening hours",
+    "map": {
+      "title": "Our office on Google Maps",
+      "notice": "The map is Google's: it only loads if you ask for it, and from then on Google receives your IP address and may use its cookies",
+      "show": "Show the map",
+      "open": "Open in Google Maps"
+    }
   },
   "form": {
     "optional": "optional",

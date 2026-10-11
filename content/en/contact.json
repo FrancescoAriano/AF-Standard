@@ -17,6 +17,27 @@
   },
   "sede": {
     "titolo": "Our office",
-    "testo": "Via Roma 1, Milan. Monday to Friday, 9 am to 6 pm"
+    "testo": "Via Roma 1, Milan, on the second floor"
+  },
+  "domande": {
+    "titolo": "Frequently asked questions",
+    "elenco": [
+      {
+        "domanda": "How much does a first meeting cost?",
+        "risposta": "Nothing: it is how we find out together whether we can help you"
+      },
+      {
+        "domanda": "How long does a quote take?",
+        "risposta": "Within two working days of the request, in writing and with the working times"
+      },
+      {
+        "domanda": "Do you work outside Milan too?",
+        "risposta": "Yes: meetings can also be held by video call, and we come to you when needed"
+      },
+      {
+        "domanda": "What happens after delivery?",
+        "risposta": "We stay available: support is included for the first six months"
+      }
+    ]
   }
 }

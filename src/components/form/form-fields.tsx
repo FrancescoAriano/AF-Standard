@@ -16,7 +16,15 @@ import {
 import { flushSync } from "react-dom";
 
 import { FillButton } from "@/components/fill-button";
-import { fieldErrors, type FormState, formValues, type SchemaField, TRAP, valuesSchema } from "@/lib/form-schema";
+import {
+  ELAPSED,
+  fieldErrors,
+  type FormState,
+  formValues,
+  type SchemaField,
+  TRAP,
+  valuesSchema,
+} from "@/lib/form-schema";
 
 type Field = SchemaField & {
   /** L'etichetta, anche con un link come quello del consenso */
@@ -54,6 +62,8 @@ function Form({ fields, action, texts, reset }: Props & { reset: () => void }) {
   const [errors, setErrors] = useState<Record<string, string> | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const sent = useRef<HTMLParagraphElement>(null);
+  // Quando il modulo è comparso: anche quando Activity rimostra la pagina, che rifà gli effetti
+  const shown = useRef(0);
   const id = useId();
   const schema = useMemo(() => valuesSchema(fields), [fields]);
 
@@ -65,6 +75,10 @@ function Form({ fields, action, texts, reset }: Props & { reset: () => void }) {
   function focusError() {
     form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
   }
+
+  useEffect(() => {
+    shown.current = Date.now();
+  }, []);
 
   // Dopo la risposta del server: il primo campo da correggere, o la conferma
   useEffect(() => {
@@ -90,6 +104,7 @@ function Form({ fields, action, texts, reset }: Props & { reset: () => void }) {
     }
     setErrors(null);
     const formData = new FormData(event.currentTarget);
+    formData.set(ELAPSED, String(Date.now() - shown.current));
     startTransition(() => formAction(formData));
   }
 
@@ -101,7 +116,7 @@ function Form({ fields, action, texts, reset }: Props & { reset: () => void }) {
     );
   }
 
-  const shown = errors ?? (state.status === "invalid" ? state.errors : {});
+  const visible = errors ?? (state.status === "invalid" ? state.errors : {});
   // Senza JavaScript la pagina torna dal server, e i valori con lei
   const values = state.status === "invalid" || state.status === "failed" ? state.values : {};
 
@@ -119,7 +134,7 @@ function Form({ fields, action, texts, reset }: Props & { reset: () => void }) {
     >
       {fields.map((field) => {
         const fieldId = `${id}-${field.name}`;
-        const error = shown[field.name];
+        const error = visible[field.name];
         const props = {
           id: fieldId,
           name: field.name,
@@ -192,6 +207,8 @@ function Form({ fields, action, texts, reset }: Props & { reset: () => void }) {
         <label htmlFor={`${id}-${TRAP}`}>{texts.trap}</label>
         <input id={`${id}-${TRAP}`} name={TRAP} tabIndex={-1} autoComplete="off" />
       </div>
+      {/* Il tempo di compilazione, che il browser scrive all'invio: senza JavaScript resta vuoto, e il server lo accetta */}
+      <input type="hidden" name={ELAPSED} defaultValue="" />
 
       {state.status === "failed" && (
         <p role="alert" className="text-accent">

@@ -2,6 +2,8 @@ import { globSync } from "node:fs";
 
 import { expect, type Page, test } from "@playwright/test";
 
+import { ready } from "./helpers";
+
 // SEO, redirect e header (D9, D2, D5) sulla build di «Demo» senza CMS. «Demo» non ha l'indirizzo del sito, e fuori da
 // Vercel nemmeno quello di produzione, quindi canonici, hreflang, sitemap e JSON-LD restano percorsi
 
@@ -66,13 +68,26 @@ test("un articolo si condivide con la sua immagine e le sue date, le altre pagin
   await expect(og(page, "locale:alternate")).toHaveAttribute("content", "en_US");
   await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute("content", /^\d{4}-\d\d-\d\dT/);
   const article = await jsonLd(page);
-  expect(Object.keys(article).toSorted()).toEqual(["Article", "BreadcrumbList", "Organization"]);
+  // Con orari e posizione l'azienda è un `LocalBusiness`, che l'articolo cita per `@id`
+  expect(Object.keys(article).toSorted()).toEqual(["Article", "BreadcrumbList", "LocalBusiness"]);
   expect(article.Article).toMatchObject({
     headline: "Come lavoriamo",
     dateModified: expect.stringMatching(/^\d{4}-/),
-    author: { "@type": "Organization", name: "Demo" },
+    author: { "@type": "Organization", "@id": "/#organization", name: "Demo" },
   });
-  expect(article.Organization?.logo).toBe("/icon.png");
+  expect(article.LocalBusiness).toMatchObject({
+    "@id": "/#organization",
+    logo: "/icon.png",
+    geo: { "@type": "GeoCoordinates", latitude: 45.4642, longitude: 9.19 },
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        opens: "09:00",
+        closes: "18:00",
+      },
+    ],
+  });
 
   await page.goto("/en/blog/");
   await expect(og(page, "image")).toHaveAttribute("content", /\/share-image\.\w+\.png$/);
@@ -86,8 +101,13 @@ test("un articolo si condivide con la sua immagine e le sue date, le altre pagin
 test("la home dice ai motori il nome del sito", async ({ page }) => {
   await page.goto("/");
   const home = await jsonLd(page);
-  expect(Object.keys(home).toSorted()).toEqual(["Organization", "WebSite"]);
-  expect(home.WebSite).toMatchObject({ name: "Demo", inLanguage: "it" });
+  expect(Object.keys(home).toSorted()).toEqual(["LocalBusiness", "WebSite"]);
+  expect(home.WebSite).toMatchObject({
+    "@id": "/#website",
+    name: "Demo",
+    inLanguage: "it",
+    publisher: { "@id": "/#organization" },
+  });
   await expect(page.locator('meta[name="theme-color"]')).toHaveCount(2);
 });
 
@@ -152,4 +172,11 @@ test("le pagine rispettano la Content Security Policy, anche nei moduli, nella g
     const violations = await page.evaluate(() => Reflect.get(window, "cspViolations"));
     expect(violations, path).toEqual([]);
   }
+  // La mappa di Google, l'unico riquadro di un altro sito, che risponde con una pagina finta
+  await page.route("https://www.google.com/**", (route) => route.fulfill({ contentType: "text/html", body: "<p>Mappa</p>" }));
+  await page.goto("/contatti/");
+  await ready(page);
+  await page.getByRole("button", { name: "Mostra la mappa" }).click();
+  await expect(page.frameLocator("iframe").getByText("Mappa")).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, "cspViolations"))).toEqual([]);
 });

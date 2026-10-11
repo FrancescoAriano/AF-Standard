@@ -20,12 +20,21 @@ export const LAYOUT = /* GraphQL */ `
         zip
         city
         province
+        latitude
+        longitude
       }
       operatingOffice {
         address
         zip
         city
         province
+        latitude
+        longitude
+      }
+      openingHours {
+        dayOfWeek
+        opens
+        closes
       }
       social {
         facebook
@@ -86,7 +95,14 @@ export type Office = {
   zip: string | null;
   city: string | null;
   province: string | null;
+  latitude: number | null;
+  longitude: number | null;
 };
+
+export type DayOfWeek = "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+
+/** Una fascia d'apertura, `HH:MM`: da lunedì a domenica e nell'ordine del giorno; un giorno senza fasce è chiuso */
+export type OpeningHours = { dayOfWeek: DayOfWeek; opens: string; closes: string };
 
 /** Giorni `AAAA-MM-GG`, compresi, nell'ora di Roma: senza inizio vale da subito, senza fine non scade */
 type Schedule = { inizio: string | null; fine: string | null };
@@ -114,6 +130,7 @@ export type LayoutQuery = {
     phone: string | null;
     registeredOffice: Office | null;
     operatingOffice: Office | null;
+    openingHours: OpeningHours[];
     social: {
       facebook: string | null;
       instagram: string | null;

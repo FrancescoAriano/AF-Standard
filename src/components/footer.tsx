@@ -13,6 +13,7 @@ import Link from "next/link";
 import { DisperseLink } from "./effects/disperse-link";
 import { ElasticLine } from "./effects/elastic-line";
 import { FitText } from "./effects/fit-text";
+import { Hours } from "./hours";
 
 /** Le icone dei social, quelle di Font Awesome, per nome */
 const ICONS = {
@@ -34,6 +35,8 @@ type Props = {
   /** Già con la sua etichetta, come «P. IVA 01234567890» */
   vatNumber: string | null;
   address: string | null;
+  /** Gli orari, una riga per gruppo di giorni, come `{ days: "Lun–ven", hours: "09:00–18:00" }` */
+  hours: { days: string; hours: string }[];
   email: string | null;
   phone: string | null;
   social: { network: keyof typeof ICONS; label: string; href: string }[];
@@ -43,10 +46,10 @@ type Props = {
 
 /**
  * Il piede, coi colori della pagina invertiti: email e telefono grandi, che si sparpagliano sotto il mouse, chi è il
- * sito e la sua sede, i social tondi a cui il punto del cursore si aggancia, le pagine di servizio, e in fondo il nome
+ * sito, la sua sede e i suoi orari, i social tondi a cui il punto del cursore si aggancia, le pagine di servizio, e in fondo il nome
  * del sito a tutta larghezza, dopo una linea che il mouse piega
  */
-export function Footer({ name, legalName, vatNumber, address, email, phone, social, links }: Props) {
+export function Footer({ name, legalName, vatNumber, address, hours, email, phone, social, links }: Props) {
   return (
     // Tagliato ai bordi: le lettere del nome, con l'interlinea stretta, escono dalla loro riga e allungherebbero la pagina
     <footer className="overflow-clip bg-foreground pt-16 text-background">
@@ -67,6 +70,7 @@ export function Footer({ name, legalName, vatNumber, address, email, phone, soci
             {address && <span className="block">{address}</span>}
             {vatNumber && <span className="block">{vatNumber}</span>}
           </p>
+          {hours.length > 0 && <Hours hours={hours} className="text-sm" />}
         </address>
         <div className="grid content-start gap-8">
           {social.length > 0 && (

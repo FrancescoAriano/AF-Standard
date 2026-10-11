@@ -7,7 +7,7 @@ import type {
   ParentNode,
   TermNode,
 } from "@/app/[locale]/[[...uri]]/query";
-import type { LayoutQuery, Marquee, Office, Popup } from "@/app/[locale]/query";
+import type { DayOfWeek, LayoutQuery, Marquee, Office, OpeningHours, Popup } from "@/app/[locale]/query";
 import { parentOf } from "@/i18n/routing";
 
 // Dai tipi delle query alle props semplici dei componenti, che non conoscono il CMS
@@ -40,6 +40,59 @@ export function addressProps(office: Office | null): string | null {
   if (!office) return null;
   const city = [office.zip, office.city, office.province && `(${office.province})`].filter(Boolean).join(" ");
   return [office.address, city].filter(Boolean).join(", ") || null;
+}
+
+/** Dove sta la sede per Google Maps: le coordinate, o senza l'indirizzo */
+export function mapQuery(office: Office | null): string | null {
+  if (office?.latitude != null && office.longitude != null) return `${office.latitude},${office.longitude}`;
+  return addressProps(office);
+}
+
+const WEEK = [
+  "MONDAY",
+  "TUESDAY",
+  "WEDNESDAY",
+  "THURSDAY",
+  "FRIDAY",
+  "SATURDAY",
+  "SUNDAY",
+] as const satisfies DayOfWeek[];
+
+/**
+ * Gli orari da leggere, una riga per ogni gruppo di giorni di fila con le stesse fasce, come «Lun–ven» e
+ * «09:00–13:00, 15:00–19:00»: i giorni nella lingua della pagina, e quelli chiusi fuori
+ */
+export function hoursProps(hours: OpeningHours[], locale: string) {
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
+  // Il primo gennaio 2024 è un lunedì
+  const day = (index: number) => weekday.format(Date.UTC(2024, 0, 1 + index));
+  const ranges = WEEK.map((name) =>
+    hours
+      .filter(({ dayOfWeek }) => dayOfWeek === name)
+      .map(({ opens, closes }) => `${opens}–${closes}`)
+      .join(", "),
+  );
+  const rows: { days: string; hours: string }[] = [];
+  for (let start = 0, end = 1; start < WEEK.length; end++) {
+    if (end < WEEK.length && ranges[end] === ranges[start]) continue;
+    const open = ranges[start];
+    const days = end - 1 > start ? `${day(start)}–${day(end - 1)}` : day(start);
+    // Con l'iniziale maiuscola, come una voce di un elenco: «Lun–ven»
+    if (open) rows.push({ days: days.charAt(0).toLocaleUpperCase(locale) + days.slice(1), hours: open });
+    start = end;
+  }
+  return rows;
+}
+
+/** Gli orari per schema.org: i giorni con la stessa fascia in una voce, coi nomi inglesi di schema.org */
+export function hoursSchema(hours: OpeningHours[]) {
+  const ranges = Map.groupBy(hours, ({ opens, closes }) => `${opens} ${closes}`);
+  return [...ranges.values()].map((same) => ({
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: same.map(({ dayOfWeek }) => dayOfWeek.charAt(0) + dayOfWeek.slice(1).toLowerCase()),
+    opens: same[0]?.opens,
+    closes: same[0]?.closes,
+  }));
 }
 
 const NETWORKS = [

@@ -21,6 +21,27 @@
   },
   "sede": {
     "titolo": "La sede",
-    "testo": "Via Roma 1, Milano. Dal lunedì al venerdì, dalle 9 alle 18"
+    "testo": "Via Roma 1, Milano, al secondo piano"
+  },
+  "domande": {
+    "titolo": "Domande frequenti",
+    "elenco": [
+      {
+        "domanda": "Quanto costa un primo incontro?",
+        "risposta": "Niente: è il modo per capire insieme se possiamo esservi utili"
+      },
+      {
+        "domanda": "In quanto tempo arriva un preventivo?",
+        "risposta": "Entro due giorni lavorativi dalla richiesta, per iscritto e con i tempi di lavoro"
+      },
+      {
+        "domanda": "Lavorate anche fuori Milano?",
+        "risposta": "Sì: gli incontri si fanno anche in videochiamata, e veniamo da voi quando serve"
+      },
+      {
+        "domanda": "Cosa succede dopo la consegna?",
+        "risposta": "Restiamo a disposizione: l'assistenza è compresa per i primi sei mesi"
+      }
+    ]
   }
 }

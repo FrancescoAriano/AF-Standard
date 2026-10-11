@@ -40,7 +40,7 @@ messages/{lingua}.json          i testi dell'interfaccia, i menu (`navigation.he
 config/forms.json               i moduli per slug: campi ed email, senza testi (D2, D8)
 config/redirects.json           i redirect, nel formato di `redirects()` di Next (D2)
 content/
-  site.json                     senza CMS: nome, indirizzo e anagrafica del sito (D4)
+  site.json                     senza CMS: nome, indirizzo e anagrafica del sito, con orari e coordinate (D4)
   popups.json · marquees.json   senza CMS: popup e marquee, con la lingua su ogni voce; facoltativi (D13)
   {lingua}/…                    un file per indirizzo: `it/index.json` è `/`, `en/blog/new-office.json` è
                                 `/en/blog/new-office/`
@@ -80,9 +80,10 @@ src/
   components/                   header (ferma in cima), nav-links, languages, breadcrumb, footer, hero, rich-text,
                                 item-grid, item-list (client: «Mostra altri»), term-links, json-ld; il movimento (D11,
                                 D12): page-transition (il velo), cursor, fill-button, dot-button, swap-button,
-                                split-text, reveal, mask-lines, fade-image, gallery, mobile-menu, scroll-ruler (il
-                                righello); popup e marquee (D13); lazy (i componenti coi pacchetti pesanti o di
-                                certi schermi, in file JavaScript loro)
+                                split-text, reveal, mask-lines, fade-image, gallery e lightbox, mobile-menu,
+                                scroll-ruler (il righello); popup e marquee (D13); hours, faq, office-map (la mappa a
+                                due clic), whatsapp-button; lazy (i componenti coi pacchetti pesanti o di certi
+                                schermi, in file JavaScript loro)
     effects/                    gli effetti di Olivier Larose (D15), uno per file: della Home zoom-parallax,
                                 scroll-text, count-up, hover-gallery, stacked-cards, scroll-path,
                                 perspective-sections, text-parallax, horizontal-scroll, parallax-columns, text-clip,
@@ -132,7 +133,8 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
 
 - **Col CMS**: `hellocms<T>(query, variables, tags)` (`src/lib/hellocms.ts`) è una funzione `"use cache"` con
   `cacheLife("max")` e `cacheTag()` delle aree dichiarate, obbligatorie. Una risposta senza `data`, con `errors` o non
-  `2xx` lancia, e non resta in cache. Il webhook scade le aree con `revalidateTag(tag, { expire: 0 })`.
+  `2xx` lancia, e non resta in cache, come una che non arriva in 10 s (`AbortSignal.timeout`): un CMS fermo non tiene
+  ferme build, pagine, webhook e moduli. Il webhook scade le aree con `revalidateTag(tag, { expire: 0 })`.
 - **Senza CMS**: `src/lib/content.ts` indicizza i file di `content/{lingua}/` per indirizzo, una volta per processo in
   produzione e a ogni lettura in sviluppo e nei test, così un file cambiato si vede ricaricando. `readNode(uri, schema)`
   dà il file di un indirizzo validato, o `null` come `nodeByUri`; `readContent(file, schema)` un file fuori dagli
@@ -148,7 +150,9 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
   già nella forma del CMS; la galleria (`{ nodes }`) e `optional()` (un gruppo, un ripetitore o un campo che il file non
   scrive vale `null`) stanno nel `content.ts` della rotta. Popup e marquee, che non hanno indirizzi, sono un elenco per
   tipo con la lingua su ogni voce (`"language": "it"`), il gruppo del template (`datiPopup`, `datiMarquee`) e le date
-  come giorni; l'`id` di un popup è lo stesso in ogni traduzione, come `databaseId`.
+  come giorni; l'`id` di un popup è lo stesso in ogni traduzione, come `databaseId`. Nell'anagrafica di `site.json`
+  le coordinate sono `latitude` e `longitude` della sede, e gli orari l'elenco che dà il CMS, una fascia per voce
+  (`{ "dayOfWeek": "MONDAY", "opens": "09:00", "closes": "18:00" }`).
 - **Ciò che il CMS calcola** lo ricava `src/lib/content.ts`: i contenuti di un archivio (i file con la data sotto il
   suo indirizzo) e di un termine (quelli che lo citano, senza i termini figli), dal più recente, 12 alla volta e con
   `pageInfo`, dove il cursore è la posizione del primo della pagina dopo; gli antenati di una pagina, i prefissi del
@@ -215,7 +219,12 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
   pulizia lo chiude quando Activity nasconde chi lo contiene. Il focus lo porta il browser al primo bottone e lo
   restituisce alla chiusura; `data-lenis-prevent` lo fa scorrere da sé, e `overscroll-contain` non passa lo scroll alla
   pagina sotto; dissolvenza e pagina ferma sono in `globals.css`, per ogni dialog. Un dialog nuovo azzera i margini del
-  preflight solo se non sta al centro: il popup ha `m-auto`.
+  preflight solo se non sta al centro: il popup ha `m-auto`. Così anche `Lightbox`, aperta da uno stato del componente
+  che la usa.
+- **Un servizio di terzi**: `src/components/office-map.tsx`. Non c'è finché il visitatore non lo chiede col clic: prima
+  un riquadro del sito dice cosa succede, e rimanda alla cookie policy; è il consenso per azione, quindi senza banner.
+  Il suo dominio va nella CSP (`next.config.ts`), e il servizio nella cookie policy di «Demo»; un link che porta al
+  servizio senza caricarlo c'è sempre.
 - **Una scelta che dipende dal giorno**: `today()` di `src/lib/schedule.ts`. Una funzione `"use cache"` che legge la
   data e chiede `cacheLife({ revalidate })` fino alla mezzanotte di Roma: la pagina che la usa resta statica e scade
   con lei. Le date si confrontano come testo `AAAA-MM-GG`.
@@ -285,11 +294,16 @@ funzioni di `src/lib/metadata.ts`, che non conoscono le query.
   Titolo e descrizione Next li copia dai metadati della pagina, e la card di X dalla condivisione.
 - **La 404** ha il titolo «Questa pagina non c'è · Demo» da `generateMetadata` di `not-found.tsx`, che vale solo se
   anche `generateMetadata` della pagina chiama `notFound()`; lo stato 404 e `noindex` li dà Next.
-- **JSON-LD**: `Organization` nel layout (nome, ragione sociale, indirizzo del sito, logo, che è `src/app/icon.png`,
-  email, telefono, partita IVA, la sede del piede e i social come `sameAs`); `WebSite` in home al posto del breadcrumb
-  (nome, indirizzo e lingua, da cui Google prende il nome del sito); `BreadcrumbList`; `Article` (titolo, sommario,
-  pubblicazione e ultima modifica, immagine in evidenza, e l'azienda come autore ed editore, perché un sito d'azienda
-  scrive come azienda). Un valore `null` resta fuori.
+- **JSON-LD**: l'azienda nel layout (nome, ragione sociale, indirizzo del sito, logo, che è `src/app/icon.png`, email,
+  telefono, partita IVA, la sede del piede e i social come `sameAs`): un'`Organization`, o, se l'anagrafica ha orari o
+  coordinate, il `LOCAL_BUSINESS` del layout (`LocalBusiness`, o il sottotipo che il sito sceglie) con
+  `openingHoursSpecification` (i giorni con la stessa fascia in una voce, `hoursSchema()` di `src/templates/props.ts`),
+  `geo` e `hasMap`. `WebSite` in home al posto del breadcrumb (nome, indirizzo e lingua, da cui Google prende il nome
+  del sito); `BreadcrumbList`; `Article` (titolo, sommario, pubblicazione e ultima modifica, immagine in evidenza, e
+  l'azienda come autore ed editore, perché un sito d'azienda scrive come azienda). L'azienda e il sito hanno un `@id`
+  (`structuredIds()` di `src/lib/metadata.ts`, `…/#organization` e `…/#website`), con cui `WebSite` e `Article` la
+  citano invece di ripeterla; `Article` scrive anche nome e indirizzo, così si legge da solo. Un valore `null` resta
+  fuori. Niente `FAQPage`: Google ne mostra i risultati solo per siti governativi e sanitari.
 - **`sitemap.ts` e `robots.ts`** sono statici e hanno i tag delle loro query (`posts`, `taxonomies`, `media`, `project`,
   `details`), quindi il webhook li aggiorna come le pagine; leggono il `Layout` della lingua predefinita. La sitemap dà
   gli indirizzi di `loadUris()`: col CMS i contenuti con la loro ultima modifica (`lastModified`), i termini, a pagine
@@ -320,8 +334,10 @@ funzioni di `src/lib/metadata.ts`, che non conoscono le query.
     script e gli stili in linea che Next e Motion scrivono (`'unsafe-inline'`), le immagini anche `data:` (l'arco di
     `ScrollMask`) e `blob:`, nessun `<object>`, `base-uri` e `form-action` del sito, `frame-ancestors 'none'`. In
     sviluppo anche `'unsafe-eval'` per React, `ws:` per il ricaricamento di Next e gli script di prova di Vercel
-    Analytics e Speed Insights. Le immagini esterne passano da `next/image`, quindi dal sito; un sito che aggiunge un
-    servizio esterno lo aggiunge qui. Il test nel browser raccoglie le violazioni su Home, articolo, Contatti e blog;
+    Analytics e Speed Insights. L'unico riquadro di un altro sito è la mappa di Google (`frame-src
+    https://www.google.com`). Le immagini esterne passano da `next/image`, quindi dal sito; un sito che aggiunge un
+    servizio esterno lo aggiunge qui. Il test nel browser raccoglie le violazioni su Home, articolo, Contatti e blog, e
+    con la mappa aperta;
   - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`
     senza fotocamera, microfono, posizione né Topics;
   - `Strict-Transport-Security` di due anni coi sottodomini: Vercel da sé lo mette, sui domini dei clienti, senza i
@@ -368,14 +384,20 @@ sito senza moduli può non avere l'informativa; dove un'etichetta ha il tag, `me
   intorno e con gli a capo di Windows contati come uno, come `maxlength`; un facoltativo vuoto vale `undefined`;
   `z.email()`, l'URL solo `http(s)`, la data `AAAA-MM-GG`, il numero col punto.
 - **`sendForm`** (`src/lib/form-action.ts`) segue D8: modulo e lingua, che arrivano dal browser, in `forms.json` e in
-  `routing.ts`, o lancia; il campo trappola pieno risponde come un invio; lo schema, con gli errori e i valori
-  rimandati; le email tutte insieme, e se una non parte lo stato `failed` coi valori e niente al CMS; infine, col CMS,
-  `submitForm` con `hellocmsMutation()`, il cui errore va nei log. Etichette e scelte vanno al CMS e negli avvisi nella
+  `routing.ts`, o lancia; un bot risponde come un invio: il campo trappola pieno, o il tempo di compilazione
+  (`ELAPSED`, che il form scrive all'invio coi millisecondi dalla sua comparsa) che manca o è sotto `MIN_ELAPSED`, un
+  secondo; vuoto è un invio senza JavaScript, e passa. Poi lo schema, con gli errori e i valori rimandati; le email
+  tutte insieme, e se una non parte lo stato `failed` coi valori e niente al CMS; infine, col CMS, `submitForm` con
+  `hellocmsMutation()`, il cui errore va nei log. Nei log va solo ciò che non dice chi ha scritto: dell'SMTP codice e
+  comando (l'errore intero ha gli indirizzi), del CMS il messaggio. Etichette e scelte vanno al CMS e negli avvisi nella
   lingua predefinita (`submissionFields()`), la lingua del visitatore in `locale`.
 - **Le email** (`sendEmails()`): un avviso va agli indirizzi di `to`, nella lingua predefinita, col suo testo, le righe
   `Etichetta: valore` dei campi pieni e il `Reply-To` del primo campo email; una conferma va all'indirizzo di
-  `toField`, nella lingua del visitatore, col solo suo testo. Partono con nodemailer dall'SMTP di `SMTP_URL`; fuori
-  produzione, senza, finiscono in console.
+  `toField`, nella lingua del visitatore, col solo suo testo. Ognuna in testo e in HTML (`emailHtml()`): l'oggetto come
+  titolo sotto una riga d'accento, il testo e, nell'avviso, i campi con etichetta e valore, in tabelle e stili in linea
+  coi colori di D10, perché i client di posta non leggono altro; ciò che il visitatore ha scritto vi entra come testo.
+  Partono con nodemailer dall'SMTP di `SMTP_URL`, che si arrende dopo 10 s di connessione o di saluto e 20 di silenzio;
+  fuori produzione, senza, finiscono in console, in testo.
 
 ## Indirizzi
 
@@ -575,7 +597,25 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   file JavaScript suoi (`lazy.ts`) ed è montata in un `useEffect` sul markup che il server ha già reso: `<Swiper>` di
   `swiper/react` crea l'istanza durante il render, e il `Date.now()` del costruttore ferma il prerender con Cache
   Components. Le frecce sono `FillButton` con le icone di lucide; senza JavaScript la galleria scorre in orizzontale
-  (`noscript:overflow-x-auto!`, col `!` perché il CSS di Swiper non sta in un layer) e le frecce non ci sono.
+  (`noscript:overflow-x-auto!`, col `!` perché il CSS di Swiper non sta in un layer) e le frecce non ci sono. Ogni foto
+  è un link al suo file, che con JavaScript apre `Lightbox` (`src/components/lightbox.tsx`), il dialog del pattern a
+  tutto schermo: X, frecce dei bottoni e della tastiera, che girano in tondo, e «Foto 2 di 3» in un `aria-live`.
+  Chiudendo, la galleria va all'ultima foto vista e il focus al suo link, che il browser non ricorda: Swiper, al clic,
+  non lascia il focus al link.
+- **Le domande frequenti** (`src/components/faq.tsx`) sono `<details name="faq">`: una risposta aperta alla volta, e
+  il browser apre quella dove il «trova» trova il testo. La risposta scende in 0,3 s (l'utilità `accordion` di
+  `globals.css`: `interpolate-size` e l'altezza di `::details-content`), dove il browser lo sa fare; altrove, e con
+  «riduci movimento», si apre di colpo.
+- **La mappa a due clic** (`src/components/office-map.tsx`): finché il visitatore non la chiede è un riquadro del sito
+  che dice cosa succede caricandola, con la cookie policy; col clic arriva l'iframe di Google Maps
+  (`maps?q=…&output=embed`, senza chiave), e il focus va a lui. Il link «Apri in Google Maps» c'è sempre; senza
+  JavaScript il bottone sparisce. La figura è un blocco con `min-w-0`: il riquadro, in proporzione e col testo più alto
+  di lui, allargherebbe una griglia.
+- **Il bottone di WhatsApp** (`src/components/whatsapp-button.tsx`), se l'anagrafica ha WhatsApp: un link `wa.me` col
+  messaggio di `whatsapp.text`, in un `<aside>` alto zero e `sticky` in fondo allo strato della pagina, quindi fermo in
+  basso mentre si scorre e, quando il piede si scopre, sopra di lui. L'`<aside>` è largo quanto la colonna del sito
+  (`max-w-5xl`), e il bottone sta sul margine del contenuto: a destra, e da `xl` a sinistra, perché a destra ci sono il
+  righello e i suoi titoli. Viene dopo l'invito nell'ordine del Tab, prima del piede.
 - **Lenis** (`<ReactLenis root>` nel layout) segue le ancore e, dopo un clic su un link, ferma lo slancio; con «riduci
   movimento» segue la rotella uno a uno da sé (`respectReducedMotion`). Con un `<dialog>` modale aperto `globals.css`
   toglie lo scorrimento a `<html>` (`html:has(dialog:modal)`), e Lenis si ferma da sé (`autoToggle`); i dialog hanno
@@ -690,8 +730,10 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     correlati di un articolo;
   - `FitText` fa il nome del sito largo quanto la sua riga, che è la colonna del piede (`max-w-5xl`), con l'inchiostro
     delle lettere e non con la loro scatola: a quella misura il margine interno della «D» (otto centesimi del carattere)
-    si vedrebbe come uno spazio. I margini della prima e dell'ultima lettera li misura un canvas, la posizione
-    dell'ultima un `Range` sul testo, con la sua spaziatura; la riga esce a sinistra del margine della prima, in `em`.
+    si vedrebbe come uno spazio. I margini della prima e dell'ultima lettera li dicono i pixel di un canvas che le
+    disegna, non `measureText`, che in WebKit dà la scatola della lettera e non il suo inchiostro; la posizione
+    dell'ultima la dà un `Range` sul testo, con la sua spaziatura; la riga esce a sinistra del margine della prima, in
+    `em`.
     Misura prima del primo disegno (`useLayoutEffect`), perché il piede cambierebbe altezza dopo l'idratazione, e scala
     il carattere a ogni cambio del blocco o della riga (`ResizeObserver`); senza JavaScript va a capo.
 - **Le altre pagine**:
@@ -700,7 +742,11 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   - `ParallaxImage` (l'immagine in evidenza di un articolo, la foto in cima a Contatti con `parallax` di `Hero`):
     l'immagine, più alta della cornice del 30%, scende del 15% mentre la cornice esce in alto. Prima sta ferma, quindi
     l'HTML del server è già giusto e l'idratazione non la sposta;
-  - in Contatti recapiti e sede stanno in una corsia `sticky` da `lg`, sotto la testata, mentre i moduli scorrono.
+  - in Contatti recapiti, sede e orari stanno in una corsia `sticky` da `lg`, sotto la testata, mentre i moduli
+    scorrono; la mappa e le domande stanno sotto, perché con loro la corsia sarebbe più alta dello schermo.
+  - gli orari (`Hours`, nel piede e in Contatti) sono una lista di definizioni, una riga per i giorni di fila con le
+    stesse fasce, come «Lun–ven 09:00–18:00»: i nomi dei giorni da `Intl.DateTimeFormat` nella lingua della pagina
+    (`hoursProps()` di `src/templates/props.ts`), i giorni chiusi fuori.
 
 ## Ambiente e controlli
 
@@ -739,8 +785,9 @@ modello sono vuote, un sito col CMS le imposta.
 
 Ogni pagina è statica e la scarica la CDN; il JavaScript è quello della rotta, una sola per tutte le pagine, meno i
 componenti di `lazy.ts`. Misurato su `next start`, come somma compressa (gzip) degli script che l'HTML della pagina
-cita: 270 KB su Home, blog e Privacy, 287 su Contatti (Zod), 296 su un articolo con galleria (Swiper). Il grosso è
-React con Next e Motion, che servono al layout in ogni pagina; il righello (3 KB) lo scarica solo uno schermo da `xl`.
+cita: 273 KB su Home, blog e Privacy, 290 su Contatti (Zod), 300 su un articolo con galleria (Swiper e la lightbox).
+Il grosso è React con Next e Motion, che servono al layout in ogni pagina; il righello (3 KB) lo scarica solo uno
+schermo da `xl`.
 Motion con `LazyMotion` e `m` ne toglierebbe 3: `animate` e gli hook di scroll si portano dietro il motore.
 
 Lighthouse su mobile, con la limitazione applicata (`--throttling-method=devtools`): LCP 1,5 s sulla Home, 1,6 su blog,

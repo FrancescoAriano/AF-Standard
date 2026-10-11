@@ -431,6 +431,31 @@ test.describe("la galleria", () => {
     await page.getByRole("button", { name: "Immagine precedente" }).click();
     await shown(1);
   });
+
+  test("una foto si apre a tutto schermo, e chiudendo la galleria è sull'ultima vista", async ({ page }) => {
+    await page.goto("/blog/nuova-sede/");
+    await ready(page);
+    const first = page.getByRole("link", { name: "Ingrandisci: L'ufficio di Demo a Milano" });
+    await first.scrollIntoViewIfNeeded();
+    await settled(page);
+    await first.click();
+    const lightbox = page.getByRole("dialog", { name: "Le foto a tutto schermo" });
+    await expect(lightbox.getByText("Foto 1 di 3")).toBeVisible();
+    await expect(lightbox.getByRole("button", { name: "Chiudi" })).toBeFocused();
+    await expect(lightbox.getByRole("img", { name: "L'ufficio di Demo a Milano" })).toBeVisible();
+    // Le frecce, della tastiera e dei bottoni, girano in tondo
+    await page.keyboard.press("ArrowRight");
+    await expect(lightbox.getByText("Foto 2 di 3")).toBeVisible();
+    await lightbox.getByRole("button", { name: "Immagine precedente" }).click();
+    await lightbox.getByRole("button", { name: "Immagine precedente" }).click();
+    await expect(lightbox.getByText("Foto 3 di 3")).toBeVisible();
+    // Esc la chiude, e il focus va all'ultima foto vista, dove ora sta la galleria
+    await page.keyboard.press("Escape");
+    await expect(lightbox).toBeHidden();
+    await expect(page.getByRole("link", { name: "Ingrandisci: Luce su una parete" })).toBeFocused();
+    await expect(page.getByRole("group", { name: "3 / 3" })).toHaveClass(/swiper-slide-active/);
+  });
+
 });
 
 /**
@@ -483,5 +508,10 @@ test.describe("senza JavaScript", () => {
     await expect(page.getByRole("img", { name: "Luce su una parete" })).toBeAttached();
     await expect(page.locator(".swiper")).toHaveCSS("overflow-x", "auto");
     await expect(page.getByRole("button", { name: "Immagine successiva" })).toBeHidden();
+    // Una foto porta al suo file, invece della lightbox
+    await expect(page.getByRole("link", { name: "Ingrandisci: L'ufficio di Demo a Milano" })).toHaveAttribute(
+      "href",
+      "https://picsum.photos/seed/demo-ufficio/1600/1067",
+    );
   });
 });

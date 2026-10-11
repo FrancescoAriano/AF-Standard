@@ -45,7 +45,7 @@ Ciò che in WordPress chiede un plugin, qui è un file o una funzione di Next:
 | WP Rocket                               | pagine statiche, aggiornate dal webhook del CMS (D5)                     |
 | Smush                                   | `next/image`                                                             |
 | Site Kit                                | Vercel Web Analytics e Speed Insights, senza cookie                      |
-| Akismet                                 | campo trappola nei moduli e regola del Vercel Firewall (D8)              |
+| Akismet                                 | campo trappola, tempo minimo e regola del Vercel Firewall (D8)           |
 | Slider, effetti, page builder           | i componenti del modello, ognuno al lavoro in una pagina di «Demo» (D15) |
 | Popup e barre di avviso                 | post type senza indirizzi `popups` e `marquees` (D13)                    |
 
@@ -54,16 +54,18 @@ marquee; i messaggi dei moduli ci tornano con `submitForm`. **Dal sito**: lingue
 redirect, campi dei moduli e le loro email, file del marchio, aspetto.
 
 **«Demo»**, l'esempio che il modello porta con sé, è un'azienda di servizi inventata e neutra, non più lo studio di
-architettura del prototipo: Home, Blog (archivio, categorie, tag e articoli), Contatti, Privacy e la 404, con popup e
-marquee. I contenuti sono il progetto «Demo» del seed del CMS, e gli stessi in `content/`. Ogni
+architettura del prototipo: Home, Blog (archivio, categorie, tag e articoli), Contatti, Privacy, Cookie policy e la
+404, con popup e marquee. I contenuti sono il progetto «Demo» del seed del CMS, e gli stessi in `content/`. Ogni
 componente del modello lavora in una sezione vera di queste pagine (§3): la base li ha tutti e li mostra nel loro uso,
 senza una pagina vetrina. Le pagine sono poche ma curate, perché sono il primo esempio di come deve apparire un sito
 del modello.
 
 **Fuori, da requisito**: banner dei cookie e script di terzi (GTM, pixel, embed), perché il sito non scrive cookie e
-Vercel Web Analytics non ne usa; ricerca; anteprima delle bozze, rimandata anche nel CMS; area riservata, e-commerce,
-newsletter. «Demo» non ha post type oltre pagine e articoli: un sito che ne vuole uno aggiunge un ramo alla query e un
-template, e il README dice come.
+Vercel Web Analytics non ne usa. **Scelta dell'utente** (2026-10-11, da ZenFit): l'unico terzo è la mappa di Google in
+Contatti, a due clic, che si carica solo quando il visitatore la chiede; è il consenso per azione, quindi senza banner,
+e la cookie policy di «Demo» la dichiara. Poi ricerca; anteprima delle bozze, rimandata anche nel CMS; area riservata,
+e-commerce, newsletter. «Demo» non ha post type oltre pagine e articoli: un sito che ne vuole uno aggiunge un ramo alla
+query e un template, e il README dice come.
 
 ---
 
@@ -151,7 +153,8 @@ L'equivalente di «solo SQL scritto a mano» del CMS:
 
 - Si tengono le impostazioni di `create-next-app` 16.4: `cacheComponents` e `partialPrefetching` accesi.
 - **`hellocms()`** (`src/lib/hellocms.ts`, `server-only`) è una funzione `"use cache"`: `cacheTag()` con le aree
-  dichiarate, `cacheLife("max")`, e dentro una POST senza opzioni di cache. Di `../HelloCMS/docs/frontend.md` §2
+  dichiarate, `cacheLife("max")`, e dentro una POST senza opzioni di cache, che dopo 10 s si arrende (2026-10-11, da
+  ZenFit: senza, un CMS fermo terrebbe ferme build, pagine, webhook e moduli). Di `../HelloCMS/docs/frontend.md` §2
   restano l'header `accept: application/graphql-response+json` e l'errore per una risposta senza `data` o con
   `errors`. La mutation `submitForm` parte fuori dalla cache. Niente `cache()` di React: una voce di `"use cache"`
   serve già `generateMetadata` e la pagina con una richiesta sola.
@@ -261,6 +264,10 @@ Dal prototipo, come l'ha voluto l'utente:
   finiscono in console. Contro lo spam: il campo trappola e una regola del Vercel Firewall sulle POST del sito. Il
   tetto è un bot che compila solo i campi visibili, la via d'uscita Vercel BotID, che però vale solo per gli invii
   fatti da JavaScript: l'invio senza JavaScript lo salterebbe.
+- **Scelte dell'utente** (2026-10-11, da ZenFit): il tempo minimo di compilazione, un secondo, che il browser misura e
+  manda con l'invio (senza JavaScript il campo è vuoto, e passa); le email in testo e in HTML, coi colori di D10;
+  l'SMTP che si arrende dopo pochi secondi; nei log degli errori il solo codice, mai gli indirizzi o i valori.
+  **Scartato**: il limite d'invii in memoria di ZenFit, uno per istanza, dove la regola del Firewall vale per tutte.
 - Dopo l'invio la conferma prende il posto del form, col focus; tornando alla pagina (Activity, D5) il form è di nuovo
   vuoto.
 
@@ -276,7 +283,10 @@ Dal prototipo, come l'ha voluto l'utente:
   i termini tutti, a pagine, e col CMS gli archivi, che l'API non elenca, dalle voci interne dei menu.
 - Dati strutturati in JSON-LD: `Organization` dall'anagrafica nel layout, col logo; `WebSite` in home;
   `BreadcrumbList` su ogni pagina tranne la home; `Article` sugli articoli (nuovo rispetto al prototipo), con le due
-  date, il sommario e l'azienda come autore.
+  date, il sommario e l'azienda come autore. **Scelta dell'utente** (2026-10-11, da ZenFit): l'anagrafica ha gli orari
+  e le coordinate della sede (nel CMS e in `content/site.json`), che il piede e Contatti mostrano; con loro
+  l'organizzazione è un `LocalBusiness`, coi suoi orari e la posizione, e `WebSite` e `Article` la citano col suo
+  `@id`. **Scartato**: `FAQPage`, i cui risultati Google mostra solo per siti governativi e sanitari.
 - Le icone sono file di Next in `src/app/`. **Scelta dell'utente** (2026-10-10): ogni pagina condivide un Open Graph
   intero (indirizzo, tipo, lingua e traduzioni, nome del sito), e un articolo la sua immagine in evidenza e le sue
   date; perché Next unisce `openGraph` solo al primo livello, l'immagine del sito è un file importato,
@@ -364,7 +374,12 @@ Dal prototipo, scelte dell'utente:
 - **Entrate**: il titolo sale parola per parola, e il lettore di schermo lo legge una volta; i blocchi salgono quando
   arrivano sullo schermo; le righe di un testo salgono una per una (`MaskLines`).
 - **Galleria** di un articolo: Swiper, col mouse, col tocco, con la tastiera e con le frecce, e una barra che si
-  riempie.
+  riempie. **Scelta dell'utente** (2026-10-11, da ZenFit): una foto si apre a tutto schermo (`Lightbox`, un
+  `<dialog>`), con frecce, Esc e il numero della foto; senza JavaScript porta al suo file.
+- **Domande frequenti** (2026-10-11, da ZenFit): `<details>` nativi con lo stesso nome, una risposta aperta alla
+  volta, senza JavaScript e trovabili col «trova» del browser.
+- **WhatsApp** (2026-10-11, da ZenFit): se l'anagrafica ha WhatsApp, un bottone fermo in basso, col messaggio già
+  scritto, che si ferma sopra il piede; da `xl` a sinistra, perché il bordo destro è del righello.
 - **Principi nuovi**, contro i difetti del prototipo:
   - l'HTML del server è lo stato fermo e leggibile, e il movimento lo arricchisce: niente sopra la piega nasce
     invisibile in attesa di JavaScript (nel prototipo titolo e immagine in cima aspettavano l'idratazione, e il LCP con
@@ -456,8 +471,9 @@ campi in ogni template: `titolo` (testo, obbligatorio), `sottotitolo`, `immagine
 | Testata (la rende la pagina) | nome del sito, menu, `Languages`, `MobileMenu`, l'hamburger in `FillButton` | `navigation`, anagrafica, traduzioni del nodo |
 | Movimento         | `Lenis`, `PageTransition`, `Cursor`, `ScrollRuler` (da `xl`, al posto della barra)            | gli `h2` della pagina        |
 | Breadcrumb        | `Breadcrumb` e il suo JSON-LD, tranne in home                                                 | `ancestors`, `genitore`      |
-| Piede             | `StickyFooter`; `TextPath` con l'invito a scrivere, verso Contatti; `ElasticLine` fra le parti; email e telefono in `DisperseLink`; social senza bordo (scelta dell'utente, 2026-10-09) con `data-cursor="stick"`; `FitText` col nome del sito largo quanto la colonna (2026-10-09) | anagrafica, `footer` dei messaggi |
+| Piede             | `StickyFooter`; `TextPath` con l'invito a scrivere, verso Contatti; `ElasticLine` fra le parti; email e telefono in `DisperseLink`; gli orari in `Hours` (2026-10-11); social senza bordo (scelta dell'utente, 2026-10-09) con `data-cursor="stick"`; `FitText` col nome del sito largo quanto la colonna (2026-10-09) | anagrafica, `footer` dei messaggi |
 | Popup             | `Popup`                                                                                       | `popups`                     |
+| WhatsApp          | `WhatsAppButton` (2026-10-11)                                                                 | anagrafica, `whatsapp` dei messaggi |
 | Dati e visite     | JSON-LD `Organization`, `Analytics`                                                           | anagrafica                   |
 
 **Home** (`/`, template Home), dall'alto:
@@ -487,17 +503,21 @@ categorie (D14); le schede in `ItemGrid` (`FadeImage`, `data-cursor="open"`); «
 
 **Articolo** (`/blog/{slug}/`, template Articolo): `ScrollProgress`; il titolo in `SplitText`, la data, categorie e tag
 in `TermLinks`; l'immagine in evidenza in `ParallaxImage`; la sezione `articolo`: `sommario` (testo, nelle schede e
-come descrizione), `testo` (testo formattato, in `RichText`), `galleria` (al più 12, in `Gallery` con Swiper),
+come descrizione), `testo` (testo formattato, in `RichText`), `galleria` (al più 12, in `Gallery` con Swiper e
+`Lightbox`),
 `correlati` (relazione con gli articoli, al più 3, in `ItemGrid`), con `ElasticLine` fra testo e correlati.
 
 **Contatti** (template Contatti): `hero` con l'immagine, la foto della sede, in `ParallaxImage`; i moduli «contatti»
-e «preventivo» in `SiteForm`, accanto ai recapiti dell'anagrafica (email e telefono in `DisperseLink`) e alla `sede`
-(`titolo`, `testo`: l'indirizzo e gli orari), fermi nella loro corsia mentre i moduli scorrono. **Scelta dell'utente**
-(2026-10-09): `ScrollMask` passa alla sede della Home, la parallasse va sulla foto in cima, che è quella della sede, e
-la sede di Contatti non ha una foto sua.
+e «preventivo» in `SiteForm`, accanto ai recapiti dell'anagrafica (email e telefono in `DisperseLink`), alla `sede`
+(`titolo`, `testo`: l'indirizzo) e agli orari dell'anagrafica in `Hours`, fermi nella loro corsia mentre i moduli
+scorrono. **Scelta dell'utente** (2026-10-09): `ScrollMask` passa alla sede della Home, la parallasse va sulla foto in
+cima, che è quella della sede, e la sede di Contatti non ha una foto sua. Sotto (2026-10-11): la mappa della sede a due
+clic in `OfficeMap`, dalle coordinate dell'anagrafica, e `domande` (`titolo`, `elenco`: ripetitore, al più 10, di
+`domanda` e `risposta`) in `Faq`.
 
-**Privacy** (template Pagina, il template generico di ogni altra pagina): `hero` senza immagine, `contenuto` (`testo`,
-testo formattato, in `RichText`), `ScrollProgress`.
+**Privacy** e **Cookie policy** (template Pagina, il template generico di ogni altra pagina): `hero` senza immagine,
+`contenuto` (`testo`, testo formattato, in `RichText`), `ScrollProgress`. La cookie policy (2026-10-11) dice ciò che il
+modello fa: niente cookie, la memoria del popup chiuso, Web Analytics e Speed Insights, la mappa di Google a due clic.
 
 **404**: «Questa pagina non c'è» in `SplitText`, e il ritorno alla home in `DisperseLink`, con testata e piede.
 
@@ -505,7 +525,8 @@ testo formattato, in `RichText`), `ScrollProgress`.
 
 - un'azienda di servizi inventata, «Demo», senza un settore che la renda specifica: consulenza, progettazione,
   assistenza; testi brevi, plausibili e neutri, che un sito nuovo riscrive;
-- `it` predefinita ed `en`, con slug tradotti; Home, Contatti e Privacy nelle due lingue;
+- `it` predefinita ed `en`, con slug tradotti; Home, Contatti, Privacy e Cookie policy nelle due lingue;
+- un'anagrafica con la sede, le sue coordinate e gli orari, dal lunedì al venerdì;
 - almeno 13 articoli in italiano, così il blog ha «Mostra altri», una parte tradotti in inglese; almeno uno con
   galleria e correlati; categorie su due livelli (`notizie`, `eventi` › `workshop`) e qualche tag;
 - un popup e un marquee per lingua, attivi, col marquee senza fine;
@@ -543,7 +564,8 @@ src/
     globals.css · icon.png · apple-icon.png · share-image.png (l'immagine di condivisione del sito)
   templates/                       un componente per ramo o template; home/ con una sezione per file
   components/                      testata, piede, menu mobile, lingue, cursore, velo, bottoni, entrate, immagini,
-                                   galleria, schede, breadcrumb, testo formattato, popup, marquee
+                                   galleria e lightbox, schede, breadcrumb, testo formattato, popup, marquee, orari,
+                                   domande frequenti, mappa, WhatsApp
     form/                          il modulo: campi, errori, conferma
     effects/                       gli effetti, uno per file (D15)
   lib/

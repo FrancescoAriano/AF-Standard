@@ -13,6 +13,15 @@ const offset = async (page: Page) => Number.parseFloat((await invite(page).locat
 const bend = async (page: Page) =>
   Number(/Q[\d.]+ ([-\d.]+)/.exec((await footer(page).locator("path[stroke]").getAttribute("d")) ?? "")?.[1]);
 const email = (page: Page) => footer(page).getByRole("link", { name: "info@demo.example" });
+/** La riga col nome del sito, in fondo al piede */
+const wordmark = (page: Page) => footer(page).getByText("Demo", { exact: true }).locator("..");
+/** Dove comincia e finisce la colonna del sito (`max-w-5xl`): la riga del nome senza il suo padding */
+const column = (page: Page) =>
+  wordmark(page).evaluate((element) => {
+    const { left, right } = element.getBoundingClientRect();
+    const { paddingLeft, paddingRight } = getComputedStyle(element);
+    return { left: left + Number.parseFloat(paddingLeft), right: right - Number.parseFloat(paddingRight) };
+  });
 /** La prima lettera di un link che si sparpaglia */
 const letter = (link: Locator) => link.locator("[aria-hidden=true] > span").first();
 /** La barra di quanto si è letto: ferma in cima non ha larghezza, quindi per Playwright non si vede */
@@ -57,9 +66,32 @@ test.describe("il piede", () => {
     await expect(page).toHaveURL("/privacy/");
   });
 
+  test("ha gli orari, e il bottone di WhatsApp si ferma sopra di lui", async ({ page }) => {
+    await expect(footer(page).getByRole("term")).toHaveText(["Lun–ven"]);
+    await expect(footer(page).getByRole("definition")).toHaveText(["09:00–18:00"]);
+    const whatsapp = page.getByRole("link", { name: "Scrivici su WhatsApp (si apre in una nuova scheda)" });
+    // Col messaggio già scritto
+    await expect(whatsapp).toHaveAttribute("href", "https://wa.me/393330000000?text=Ciao%2C+vi+scrivo+dal+sito");
+    // Mentre la pagina scorre sta in fondo allo schermo, a 24 px dal bordo, e nella colonna del sito, allineato al
+    // contenuto: da `xl` a sinistra, lontano dal righello, e prima a destra
+    const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+    const box = await whatsapp.boundingBox();
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeCloseTo(viewport.height - 24, 0);
+    expect((await column(page)).left).toBeGreaterThan(24);
+    expect(box?.x).toBeCloseTo((await column(page)).left, 0);
+    await page.setViewportSize({ width: 1100, height: viewport.height });
+    const right = await whatsapp.boundingBox();
+    expect((right?.x ?? 0) + (right?.width ?? 0)).toBeCloseTo((await column(page)).right, 0);
+    await page.setViewportSize(viewport);
+    // In fondo sale con la pagina, sopra il piede
+    await bottom(page);
+    const [button, foot] = [await whatsapp.boundingBox(), await footer(page).boundingBox()];
+    expect((button?.y ?? 0) + (button?.height ?? 0)).toBeLessThanOrEqual(foot?.y ?? 0);
+  });
+
   test("col focus della tastiera si scopre, anche dove la pagina lo copre", async ({ page, browserName }) => {
-    // Dall'invito, che sta sopra il piede fermo, al primo link del piede
-    await invite(page).focus();
+    // Dall'ultimo link della pagina, il bottone di WhatsApp sopra il piede fermo, al primo link del piede
+    await page.getByRole("link", { name: /^Scrivici su WhatsApp/ }).focus();
     await page.keyboard.press(tab(browserName));
     await expect(email(page)).toBeFocused();
     const box = await email(page).boundingBox();
@@ -114,34 +146,43 @@ test.describe("il piede", () => {
   });
 
   test("il nome del sito riempie con le sue lettere la colonna del piede, da 320 a 1920 px", async ({ page }) => {
-    const name = footer(page).getByText("Demo", { exact: true });
+    const line = wordmark(page);
     for (const width of [320, 1280, 1920]) {
       await page.setViewportSize({ width, height: 800 });
-      // Dove comincia l'inchiostro della prima lettera e finisce quello dell'ultima, rispetto alla colonna senza padding
-      const edges = () =>
-        name.evaluate((element) => {
-          const text = element.firstChild;
-          const box = element.parentElement;
-          const context = document.createElement("canvas").getContext("2d");
-          if (!(text instanceof Text) || !box || !context) return null;
-          const style = getComputedStyle(element);
-          context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-          const range = document.createRange();
-          range.setStart(text, text.length - 1);
-          range.setEnd(text, text.length);
-          const content = text.data.toUpperCase();
-          const left = element.getBoundingClientRect().left - context.measureText(content[0] ?? "").actualBoundingBoxLeft;
-          const right = range.getBoundingClientRect().left + context.measureText(content.at(-1) ?? "").actualBoundingBoxRight;
-          const outer = box.getBoundingClientRect();
-          const { paddingLeft, paddingRight } = getComputedStyle(box);
-          const [start, end] = [outer.left + Number.parseFloat(paddingLeft), outer.right - Number.parseFloat(paddingRight)];
-          // Lo scarto più grande fra le lettere e la colonna, ai due lati
-          return { gap: Math.max(Math.abs(left - start), Math.abs(end - right)), room: end - start };
-        });
+      // Lo scarto più grande fra le lettere e la colonna senza padding, ai due lati. Dove sta l'inchiostro lo dicono
+      // i pixel chiari sul fondo scuro del piede, nella foto della riga: le misure del testo, in WebKit, danno la
+      // scatola. In fondo a ogni prova, perché il piede cambia altezza col nome
+      const gap = async () => {
+        await bottom(page);
+        const image = (await line.screenshot({ scale: "css" })).toString("base64");
+        return line.evaluate(async (element, image) => {
+          const picture = new Image();
+          picture.src = `data:image/png;base64,${image}`;
+          await picture.decode();
+          const context = new OffscreenCanvas(picture.width, picture.height).getContext("2d");
+          if (!context) return Infinity;
+          context.drawImage(picture, 0, 0);
+          const { paddingLeft, paddingRight, paddingTop, paddingBottom } = getComputedStyle(element);
+          // Le righe della riga di testo, senza il padding: sul bordo del piede WebKit lascia una riga chiara
+          const [top, bottom] = [Number.parseFloat(paddingTop), picture.height - Number.parseFloat(paddingBottom)];
+          const { data, width } = context.getImageData(0, top, picture.width, bottom - top);
+          let [from, to] = [width, 0];
+          for (let index = 0; index < data.length; index += 4) {
+            if (Math.min(data[index] ?? 0, data[index + 1] ?? 0, data[index + 2] ?? 0) < 128) continue;
+            from = Math.min(from, (index / 4) % width);
+            to = Math.max(to, ((index / 4) % width) + 1);
+          }
+          return Math.max(
+            Math.abs(from - Number.parseFloat(paddingLeft)),
+            Math.abs(width - Number.parseFloat(paddingRight) - to),
+          );
+        }, image);
+      };
       // Due pixel: `FitText` lascia mezzo pixel di carattere, per non rimisurare all'infinito
-      await expect.poll(async () => (await edges())?.gap ?? Infinity, { message: `a ${width} px` }).toBeLessThanOrEqual(2);
+      await expect.poll(gap, { message: `a ${width} px` }).toBeLessThanOrEqual(2);
       // Al più la colonna del sito, `max-w-5xl` (1024 px) senza i 24 px di margine per lato
-      expect((await edges())?.room, `a ${width} px`).toBeLessThanOrEqual(976);
+      const { left, right } = await column(page);
+      expect(right - left, `a ${width} px`).toBeLessThanOrEqual(976);
     }
   });
 });
@@ -205,9 +246,48 @@ test.describe("Contatti", () => {
     expect(await top()).toBe(still);
     await expect(lane).toBeInViewport();
     await expect(page.getByRole("heading", { name: "La sede" })).toBeInViewport();
-    await expect(page.getByText("Via Roma 1, Milano. Dal lunedì al venerdì")).toBeInViewport();
+    await expect(page.getByText("Via Roma 1, Milano, al secondo piano")).toBeInViewport();
+    // Gli orari dell'anagrafica, coi giorni di fila insieme
+    await expect(page.getByRole("heading", { name: "Orari" })).toBeInViewport();
+    const hours = page.getByRole("heading", { name: "Orari" }).locator("..");
+    await expect(hours.getByRole("term")).toHaveText(["Lun–ven"]);
+    await expect(hours.getByRole("definition")).toHaveText(["09:00–18:00"]);
     // La foto è una sola, in cima
     await expect(page.getByRole("img", { name: "L'ingresso della sede" })).toHaveCount(1);
+  });
+
+  test("le domande frequenti si aprono una alla volta", async ({ page }) => {
+    const faq = page.locator("section").filter({ has: page.getByRole("heading", { name: "Domande frequenti" }) });
+    const answer = (text: string) => faq.getByText(text);
+    await expect(answer("Niente: è il modo")).toBeHidden();
+    await faq.getByText("Quanto costa un primo incontro?").click();
+    await expect(answer("Niente: è il modo")).toBeVisible();
+    await faq.getByText("In quanto tempo arriva un preventivo?").click();
+    await expect(answer("Entro due giorni lavorativi")).toBeVisible();
+    await expect(answer("Niente: è il modo")).toBeHidden();
+  });
+
+  test("la mappa di Google si carica solo col clic, e il focus va a lei", async ({ page }) => {
+    // Google risponde con una pagina finta: il test non esce dal computer
+    const google: string[] = [];
+    await page.route("https://www.google.com/**", (route) => {
+      google.push(route.request().url());
+      return route.fulfill({ contentType: "text/html", body: "<p>Mappa</p>" });
+    });
+    const show = page.getByRole("button", { name: "Mostra la mappa" });
+    await show.scrollIntoViewIfNeeded();
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Cookie policy" }).first()).toHaveAttribute("href", "/cookie-policy/");
+    await expect(page.getByRole("link", { name: /Apri in Google Maps/ })).toHaveAttribute(
+      "href",
+      "https://www.google.com/maps/search/?api=1&query=45.4642%2C9.19",
+    );
+    expect(google).toEqual([]);
+    await show.click();
+    const map = page.locator('iframe[title="La sede su Google Maps"]');
+    await expect(map).toBeFocused();
+    await expect(map).toHaveAttribute("src", /^https:\/\/www\.google\.com\/maps\?q=45\.4642%2C9\.19&.*hl=it/);
+    await expect.poll(() => google.length).toBeGreaterThan(0);
   });
 
   test("la foto in cima, uscendo dallo schermo, scende più piano della pagina", async ({ page }) => {
@@ -279,6 +359,11 @@ test.describe("senza JavaScript", () => {
     await page.goto("/contatti/");
     expect(await shift(contactPhoto(page))).toBe(0);
     await expect(page.getByRole("img", { name: "L'ingresso della sede" })).toBeVisible();
+    // Le domande si aprono da sé; la mappa non si chiede, ma il link a Google Maps resta
+    await page.getByText("Quanto costa un primo incontro?").click();
+    await expect(page.getByText("Niente: è il modo")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Mostra la mappa" })).toBeHidden();
+    await expect(page.getByRole("link", { name: /Apri in Google Maps/ })).toBeVisible();
   });
 });
 

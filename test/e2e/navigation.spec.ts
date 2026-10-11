@@ -140,6 +140,7 @@ test("il blog scarica le pagine dei suoi link una volta sola", async ({ page }) 
 
 const PAGES = [
   "/",
+  "/cookie-policy/",
   "/blog/",
   "/blog/come-lavoriamo/",
   "/blog/nuova-sede/",

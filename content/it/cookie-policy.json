@@ -1,0 +1,18 @@
+{
+  "type": "Page",
+  "title": "Cookie policy",
+  "template": "Pagina",
+  "seo": {
+    "title": "Cookie policy · Demo",
+    "metaDesc": "Quali cookie e quali memorie usa il sito di Demo"
+  },
+  "translations": [
+    "/en/cookie-policy/"
+  ],
+  "hero": {
+    "titolo": "Cookie policy"
+  },
+  "contenuto": {
+    "testo": "<h2>Il sito non scrive cookie</h2><p>Niente cookie di profilazione né tecnici: la lingua sta nell&#39;indirizzo della pagina, e per questo il sito non ha un banner</p><h2>Una memoria tecnica</h2><p>Quando chiudete l&#39;avviso che compare all&#39;apertura, il browser ricorda la scelta nella sua memoria locale, solo sul vostro dispositivo. La cancellate coi dati del sito, dalle impostazioni del browser</p><h2>Le statistiche</h2><p>Contiamo le visite con Vercel Web Analytics e misuriamo la velocità delle pagine con Vercel Speed Insights, senza cookie e senza riconoscervi da una visita all&#39;altra</p><h2>La mappa</h2><p>Nella pagina Contatti la mappa di Google si carica solo se la chiedete. Da quel momento Google riceve il vostro indirizzo IP e può usare i suoi cookie, come descrive la sua <a href=\"https://policies.google.com/privacy\">informativa</a></p><h2>I dati dei moduli</h2><p>Per ciò che scrivete nei moduli vale l&#39;<a href=\"/privacy/\">informativa sulla privacy</a></p>"
+  }
+}

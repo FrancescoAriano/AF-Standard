@@ -49,6 +49,12 @@ const pageFile = z.strictObject({
     .default(null),
   contenuto: z.strictObject({ testo: text }).nullable().default(null),
   sede: optional(z.strictObject({ titolo: text, testo: text, immagine: optional(image) })),
+  domande: optional(
+    z.strictObject({
+      titolo: text,
+      elenco: optional(z.array(z.strictObject({ domanda: z.string().min(1), risposta: z.string().min(1) }))),
+    }),
+  ),
   // Le sezioni della Home (§3 del piano)
   collage: optional(z.strictObject({ immagini: gallery })),
   manifesto: optional(z.strictObject({ testo: text })),
@@ -176,6 +182,7 @@ function node(uri: string, after: string | null): PaginaQuery["nodeByUri"] {
         hero: file.hero,
         contenuto: file.contenuto,
         sede: file.sede,
+        domande: file.domande,
         collage: file.collage,
         manifesto: file.manifesto,
         numeri: file.numeri,

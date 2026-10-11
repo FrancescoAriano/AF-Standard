@@ -1,0 +1,14 @@
+{
+  "type": "Page",
+  "title": "Cookie policy",
+  "template": "Pagina",
+  "translations": [
+    "/cookie-policy/"
+  ],
+  "hero": {
+    "titolo": "Cookie policy"
+  },
+  "contenuto": {
+    "testo": "<h2>The website sets no cookies</h2><p>No profiling or technical cookies: the language is in the page address, which is why the website has no banner</p><h2>A technical memory</h2><p>When you close the notice that appears on opening, your browser remembers the choice in its local storage, only on your device. You delete it with the website data, from the browser settings</p><h2>Statistics</h2><p>We count visits with Vercel Web Analytics and measure page speed with Vercel Speed Insights, without cookies and without recognising you from one visit to the next</p><h2>The map</h2><p>On the Contact page the Google map only loads if you ask for it. From then on Google receives your IP address and may use its cookies, as described in its <a href=\"https://policies.google.com/privacy\">privacy policy</a></p><h2>Form data</h2><p>What you write in the forms is covered by the <a href=\"/en/privacy/\">privacy policy</a></p>"
+  }
+}

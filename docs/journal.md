@@ -17,6 +17,22 @@ Modello:
 
 ---
 
+## 2026-10-11 · Dopo S11 — Da ZenFit
+
+- **Fatto**: dal confronto con ZenFit, per scelta dell'utente: timeout di 10 s sul CMS e sull'SMTP; nei log dei moduli
+  il solo codice d'errore; tempo minimo di compilazione; email in HTML; `@id` che legano azienda, sito e articoli;
+  orari e coordinate dell'anagrafica (anche in HelloCMS), con `LocalBusiness` e gli orari nel piede e in Contatti;
+  `Faq`, `Lightbox`, `OfficeMap` (a due clic, `frame-src` di Google), `WhatsAppButton` nella colonna del sito; Cookie
+  policy in «Demo»; la messa online nel README; il nome del piede pieno anche in Safari. Casi nuovi nel browser.
+- **Deviazioni dal piano**: §1 (la mappa, unico terzo), D5, D8, D9, D12 e §3 con le scelte dell'utente.
+- **Pattern nuovi**: un servizio di terzi a due clic → `src/components/office-map.tsx`.
+- **Debiti**: la parità col CMS vuole il seed rifatto (`db:reset`): colonne nuove, `domande`, Cookie policy.
+- **Per la prossima sessione**: scartati da ZenFit la galleria WebGL, la paginazione con `?p=`, il limite d'invii in
+  memoria, `FAQPage`. In una griglia, un riquadro con `aspect-ratio` e il testo più alto di lui la allarga fino alla
+  larghezza che quelle proporzioni danno a quell'altezza: il riquadro va in un blocco con `min-w-0`. Swiper, al clic,
+  non lascia il focus al link della slide. In WebKit `measureText` dà la scatola delle lettere anche negli
+  `actualBoundingBox*`: l'inchiostro si legge dai pixel di un canvas, e nei test da una foto.
+
 ## 2026-10-10 · Dopo S11 — Le linee guida di Vercel, col solo piano Hobby, e la SEO
 
 - **Fatto**: dall'analisi sulle guide di Vercel e di Next, per scelta dell'utente e con ciò che il piano Hobby dà
