@@ -29,14 +29,12 @@ let uncovering: { curtain: HTMLElement; done: Promise<void> } | null = null;
 let clicked: HTMLAnchorElement | null = null;
 
 /**
- * La tenda è aperta e `<html>` ha `data-transition`, che in `globals.css` nasconde la barra di scorrimento al posto
- * del suo spazio (`--scrollbar-gap`, misurato prima di toglierla) e ferma le entrate mentre la tenda copre. Va ridetto
- * anche quando c'è già: passando al layout di un'altra lingua, React riprende `<html>` e gli toglie gli attributi
+ * La tenda è aperta e `<html>` ha `data-transition`, che in `globals.css` ferma le entrate mentre la tenda copre. La
+ * barra di scorrimento resta, accanto alla tenda (D11). Va ridetto anche quando c'è già: passando al layout di un'altra
+ * lingua, React riprende `<html>` e gli toglie gli attributi
  */
 function veil(curtain: HTMLElement, stage: "leaving" | "entering") {
-  const html = document.documentElement;
-  if (!html.dataset.transition) html.style.setProperty("--scrollbar-gap", `${innerWidth - html.clientWidth}px`);
-  html.dataset.transition = stage;
+  document.documentElement.dataset.transition = stage;
   if (!curtain.matches(":popover-open")) {
     curtain.showPopover();
     raiseTopLayer();
@@ -93,7 +91,6 @@ function uncover(curtain: RefObject<HTMLElement | null>, next: () => void) {
     uncovering = null;
     element.hidePopover();
     delete document.documentElement.dataset.transition;
-    document.documentElement.style.removeProperty("--scrollbar-gap");
     next();
   });
   uncovering = { curtain: element, done };

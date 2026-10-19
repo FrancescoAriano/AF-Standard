@@ -165,7 +165,7 @@ describe("sendForm (D8)", () => {
         "Nome: Anna Verdi",
         "Email: anna@example.com",
         "Messaggio: Vorrei un incontro\nla prossima settimana",
-        "Ho letto l’informativa sulla privacy: Sì",
+        "Ho letto la Privacy Policy: Sì",
       ].join("\n"),
     ]);
   });
@@ -184,7 +184,7 @@ describe("sendForm (D8)", () => {
         { label: "Budget in euro", value: null, type: "number" },
         { label: "Data d'inizio", value: "2026-11-02", type: "date" },
         { label: "Messaggio", value: null, type: "textarea" },
-        { label: "Ho letto l’informativa sulla privacy", value: "Sì", type: "checkbox" },
+        { label: "Ho letto la Privacy Policy", value: "Sì", type: "checkbox" },
       ],
     });
     expect(info).toHaveBeenCalledTimes(2);

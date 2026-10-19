@@ -81,15 +81,16 @@ src/
                                 item-grid, item-list (client: «Mostra altri»), term-links, json-ld; il movimento (D11,
                                 D12): page-transition (il velo), cursor, fill-button, dot-button, swap-button,
                                 split-text, reveal, mask-lines, fade-image, gallery e lightbox, mobile-menu,
-                                scroll-ruler (il righello); popup e marquee (D13); hours, faq, office-map (la mappa a
-                                due clic), whatsapp-button; lazy (i componenti coi pacchetti pesanti o di certi
-                                schermi, in file JavaScript loro)
+                                scroll-ruler (il righello); popup e marquee (D13); hours, faq e accordion (le risposte
+                                che risalgono), office-map (la mappa a due clic), whatsapp-button; lazy (i componenti
+                                coi pacchetti pesanti o di certi schermi, in file JavaScript loro)
     effects/                    gli effetti di Olivier Larose (D15), uno per file: della Home zoom-parallax,
                                 scroll-text, count-up, hover-gallery, stacked-cards, scroll-path,
-                                perspective-sections, text-parallax, horizontal-scroll, parallax-columns, text-clip,
-                                scroll-velocity, expand-gallery, mask-cursor; del piede sticky-footer, text-path,
-                                elastic-line, disperse-link, fit-text; delle altre pagine scroll-progress,
-                                parallax-image, image-trail, scroll-mask
+                                perspective-sections, text-parallax, horizontal-scroll, scroll-hint (l'invito delle
+                                scene ferme), parallax-columns, text-clip, scroll-velocity, expand-gallery,
+                                mask-cursor; del piede sticky-footer, text-path, elastic-line, disperse-link, fit-text;
+                                delle altre pagine scroll-progress, parallax-image, image-trail, scroll-mask; dei soli
+                                siti clip-reveal (D15)
     form/                       site-form (sul server: campi e testi del modulo), form-fields (il form nel browser)
   lib/
     env.ts                      gli schemi dell'ambiente, usesCms(), cmsEnv(), mailEnv(), validateEnv()
@@ -110,7 +111,7 @@ src/
 test/
   unit/                         messaggi, query e scelta della fonte, ambiente, webhook, content/ e i suoi calcoli,
                                 config/ (moduli e redirect), moduli, il giorno di popup e marquee, ogni componente
-                                usato da una rotta o da un template (components.test.ts)
+                                usato da una rotta o da un template, tranne quelli dei siti (components.test.ts)
   acceptance/cms.test.ts        contro il CMS vero: Layout di ogni lingua, lingue, Uris, parità di ogni indirizzo,
                                 menu e destinazioni dei redirect, SubmitForm
   e2e/                          nel browser, sulla build senza CMS: navigazione, 404, moduli, axe-core, SEO, redirect
@@ -181,10 +182,14 @@ La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). 
   dall'indirizzo, perché `next/root-params` nelle action non vale. La rotta la lega all'indirizzo con `.bind` e la
   passa al template, che la dà al componente client come prop `…Action`.
 - **Un'entrata**: `src/components/reveal.tsx`. L'animazione è in CSS (`animate-enter`, `animate-rise` di
-  `globals.css`), quindi parte col primo disegno senza aspettare JavaScript; `useWaiting()` fa aspettare solo ciò che
-  nasce sotto lo schermo (`data-waiting`, che toglie l'animazione, così riparte da capo all'arrivo), e lo stato fermo
-  sta in `motion-reduce:`. Niente sopra la piega nasce invisibile. `MaskLines` usa lo stesso aiuto, con
-  `in-data-waiting:` sulle righe.
+  `globals.css`), quindi parte col primo disegno senza aspettare JavaScript; `useWaiting()` fa aspettare ciò che sta
+  sotto lo schermo, ogni volta che ci finisce (`data-waiting`, che toglie l'animazione, così riparte da capo a ogni
+  arrivo dal basso), e lo stato fermo sta in `motion-reduce:`. Sopra lo schermo, o a sinistra in una striscia che passa,
+  ciò che si è visto resta: nascosto scenderebbe e potrebbe rientrare, in un ciclo. Con un selettore aspettano, ognuno
+  per sé, i discendenti che trova (`useWaiting(ref, "[data-reveal]")`, come i pannelli di `HorizontalScroll`). Niente
+  sopra la piega nasce invisibile. `MaskLines` usa lo stesso aiuto, con `in-data-waiting:` sulle righe. Ciò che entra ha
+  `overflow-anchor: none`: Firefox lo prendeva come aggancio dello scroll con la sua salita, e un'ancora più in basso
+  arrivava 38 px più giù.
 - **Una scena di scroll**: `src/components/effects/perspective-sections.tsx`. `useScroll` di Motion sul contenitore
   della scena, i valori con `useTransform` negli stili di `motion.div`; il server rende il primo valore, quindi lo
   stato fermo è `motion-reduce:transform-none!` e `noscript:transform-none!`. Ciò che si ferma (`sticky`) resta in
@@ -278,8 +283,10 @@ funzioni di `src/lib/metadata.ts`, che non conoscono le query.
 - **L'indirizzo del sito** è `generalSettings.url` del CMS o `url` di `content/site.json`; senza, `loadLayout()` mette
   quello di produzione di Vercel (`productionUrl()` di `src/lib/env.ts`, da `VERCEL_PROJECT_PRODUCTION_URL`), così su
   Vercel canonici, hreflang, sitemap, `robots.txt` e JSON-LD sono sempre interi, anche nelle anteprime, che rimandano
-  alla produzione. Fuori da Vercel, come «Demo» in locale e nei test, restano percorsi, `robots.txt` non indica la
-  sitemap, e la build segnala il `metadataBase` mancante.
+  alla produzione. Vercel però sceglie il dominio più corto del progetto: col sito su `www` e il dominio nudo che
+  rimanda lì sceglie quello che rimanda, quindi col dominio l'indirizzo va scritto, e il fallback serve alle prime
+  deployment su `vercel.app`. Fuori da Vercel, come «Demo» in locale e nei test, restano percorsi, `robots.txt` non
+  indica la sitemap, e la build segnala il `metadataBase` mancante.
 - **La pagina** (`pageMetadata()`): il titolo della sezione `seo` è già intero, come in Yoast, e passa com'è
   (`absolute`); senza, il titolo del contenuto col modello. La descrizione è `seo.metaDesc`, per l'articolo poi il
   sommario, e senza resta quella del layout: per questo la chiave manca invece di valere `null`, che la toglierebbe.
@@ -478,8 +485,9 @@ menu, lingue, breadcrumb, termini, piede, recapiti, titoli delle schede; quelli 
 I campi dei moduli hanno angoli di 4 px (`rounded`) e il bordo `border-current/60`; un errore colora il bordo e il
 testo sotto il campo con l'accento, l'unico colore degli stati. `color-scheme: light dark` fa seguire il tema ai
 controlli nativi (data, selezione, spunta), e la spunta ha l'accento (`accent-accent`). Il piede ha i colori della
-pagina invertiti (`bg-foreground text-background`), come il velo, e le pagine di servizio di `navigation.footer`,
-l'informativa sulla privacy.
+pagina invertiti (`bg-foreground text-background`), come il velo, e le pagine di servizio di `navigation.footer`, Note
+legali, Privacy Policy e Cookie Policy, con «Torna su», che porta il focus al contenuto come «Salta al contenuto» e
+passa senza velo (`data-transition-ignore`).
 
 Il testo formattato passa solo da `RichText` (`src/components/rich-text.tsx`), con gli stili scritti lì in Tailwind
 (titoli, elenchi, citazioni, link sottolineati): `@tailwindcss/typography` porterebbe colori e misure da riscrivere. Le
@@ -498,9 +506,11 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
 - **Il velo** (`src/components/page-transition.tsx`, D11) è next-transition-router con `auto`, che sente i clic sui
   link su `<html>`, prima del `next/link` di React su `document`, e una tenda `bg-wash` mossa da Motion in due metà di
   0,5 s. La tenda è un popover nel top layer, aperto solo durante il velo, e prende clic e freccia. Finché si muove
-  `<html>` ha `data-transition` (`leaving`, `entering`): in `globals.css` nasconde la barra di scorrimento tenendone lo
-  spazio (`scrollbar-gutter: stable`, e `--scrollbar-gap` misurato prima) e ferma con `leaving` le entrate della
-  pagina nuova, che partono quando la tenda comincia a scoprirla. Con «riduci movimento» la pagina cambia subito;
+  `<html>` ha `data-transition` (`leaving`, `entering`): in `globals.css` ferma con `leaving` le entrate della pagina
+  nuova, che partono quando la tenda comincia a scoprirla. La barra di scorrimento resta, accanto alla tenda (D11):
+  toglierla, anche tenendone lo spazio, allargava `vw`, e i `clamp` della pagina crescevano per tornare indietro a
+  pagina scoperta; il test nel browser apre un Chromium suo, con la barra, perché Playwright gliela nasconde
+  (`--hide-scrollbars`). Con «riduci movimento» la pagina cambia subito;
   indietro e avanti del browser non hanno velo; «Salta al contenuto» e i filtri del blog hanno
   `data-transition-ignore`, il primo perché il router non sposterebbe il focus, i secondi perché cambiano la pagina sul
   posto (D14). Quando la tenda copre, il velo non naviga con `router.push` ma ripassa il clic al link, con
@@ -604,8 +614,12 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   non lascia il focus al link.
 - **Le domande frequenti** (`src/components/faq.tsx`) sono `<details name="faq">`: una risposta aperta alla volta, e
   il browser apre quella dove il «trova» trova il testo. La risposta scende in 0,3 s (l'utilità `accordion` di
-  `globals.css`: `interpolate-size` e l'altezza di `::details-content`), dove il browser lo sa fare; altrove, e con
-  «riduci movimento», si apre di colpo.
+  `globals.css`: `::details-content` è una griglia con una riga da `0fr` a `1fr`, che anche Safari anima, e non
+  l'altezza fino ad `auto`, che Safari non interpola), e risale chiudendosi: WebKit nasconde subito il contenuto di un
+  `<details>` chiuso, e `Accordion` (`src/components/accordion.tsx`) lo tiene aperto con `data-closing`, fuori dal gruppo
+  del `name`, finché la riga non è a zero; un clic mentre risale la riapre. La durata la legge dallo stile, perché le
+  transizioni di `::details-content` non mandano `transitionend` e `getAnimations()` non le vede. Dove il browser non
+  conosce `::details-content`, e con «riduci movimento», si apre di colpo.
 - **La mappa a due clic** (`src/components/office-map.tsx`): finché il visitatore non la chiede è un riquadro del sito
   che dice cosa succede caricandola, con la cookie policy; col clic arriva l'iframe di Google Maps
   (`maps?q=…&output=embed`, senza chiave), e il focus va a lui. Il link «Apri in Google Maps» c'è sempre; senza
@@ -654,7 +668,10 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     piccole, non segnala più `100vw`;
   - `ScrollText` (manifesto): lo scroll scrive solo `--progress` sul paragrafo (`useMotionValueEvent`, perché i tipi di
     Motion non ammettono variabili CSS in `style`), e ogni lettera ne ricava l'opacità con `clamp()`; parte da 0 in
-    CSS;
+    CSS. Per i siti (AB Strength, Martina Bussolino) ha `words`, parola per parola, perché in WebKit ogni elemento con
+    un'opacità si dipinge a parte e per lettere su un telefono erano centinaia; e `screens`, una scena ferma sotto la
+    testata alta tanti schermi, con `header` e `after` sopra e sotto il testo, `rest` (gli schermi in cui resta acceso
+    prima della fine), `hint` (`ScrollHint`) e `stageClassName`, l'impaginazione del palco, che è del sito;
   - `MaskLines` e `CountUp` (numeri): le righe salgono come le entrate; il numero finale è nell'HTML, e conta da zero
     solo se nasce sotto lo schermo, con le cifre nella forma della lingua e i decimali del valore;
   - `HoverGallery` (servizi): l'anteprima è `fixed`, segue il punto di `src/lib/pointer.ts` con una molla più lenta, c'è
@@ -670,11 +687,26 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   - `TextParallax` (parole): ogni riga ripete quattro volte il testo con la sua immagine in una pillola, parte da un
     punto diverso (`-left-[40%]`…) e scorre di 10vw da una parte o dall'altra; ferma parte dall'inizio, nella colonna;
   - `HorizontalScroll` (lavori): il server rende una striscia che si scorre a mano (`overflow-x-auto`, col focus, una
-    regione col nome del titolo), ed è lo stato fermo; nel browser `ResizeObserver` misura quanto la striscia esce dallo
-    schermo, e la scena diventa alta uno schermo più quella distanza, con la striscia `sticky` sotto la testata. La
-    misura arriva un fotogramma dopo l'idratazione, e il browser sposta lo scroll della stessa misura (scroll
-    anchoring): chi guarda non vede salti, ma per lo scroll è un salto (vedi `ScrollVelocity`). I pannelli non hanno
-    link (`ponytail:`);
+    regione col nome del titolo, coi pannelli che tengono la loro larghezza), ed è lo stato fermo; nel browser
+    `ResizeObserver` misura quanto la striscia esce dal palco (`scrollWidth`, che alla prima misura è ancora ferma), e la
+    scena diventa alta uno schermo in `svh` più quella distanza per `pace`. La prima misura sta in un
+    `useLayoutEffect` e scrive l'altezza nella pagina, prima che il router scorra a un'ancora più in basso. Il palco,
+    alto `100svh` meno la testata, si ferma sotto di lei: con la barra di Safari che entra ed esce non cambia né misura
+    né posto. La striscia, mentre passa, è su uno strato suo (`will-change-transform`). La sezione fuori dallo schermo
+    ha `data-offscreen`, con cui i pannelli fermano le loro animazioni senza fine, e i pannelli con `data-reveal`
+    aspettano ognuno di arrivare (`useWaiting` col selettore). Per i siti ci sono anche `header` (la testa ferma sopra
+    la striscia), `progress` (la barra, con `progressClassName` e le variabili `--progress-height`, `--progress-track`
+    e `--progress-fill` per il suo aspetto) e `stageClassName`. A chi si ferma a metà scena, «Continua a scorrere»
+    (`hint`). I pannelli non hanno link (`ponytail:`);
+  - `ScrollHint` (l'invito dei lavori): solo testo, che compare dopo 1,5 s di pagina ferma col palco fermo e almeno un
+    quarto di schermo di scena davanti, e se ne va al primo scroll; il colore pulsa (`animate-pulse-muted`), e
+    nascosto l'animazione si ferma, perché una senza fine in Chromium ricalcola lo stile della pagina a ogni
+    fotogramma. Sta in fondo ai `svh` dello schermo (`100% - 100svh + --header-bottom` dal fondo del palco), sopra la
+    barra di Safari aperta. Con «riduci movimento» e senza JavaScript non c'è;
+  - `ClipReveal`, dei siti e senza una sezione di «Demo» (D15): un riquadro che si apre arrivando, coi figli che
+    tornano da 1,2 a 1 con `zoom`. Dove il browser lega un'animazione allo scroll lo apre lui (`view-timeline` di
+    `globals.css`), che in Safari gira sul thread dello scroll; altrove scrive `--clip` il JavaScript. La forma di
+    partenza è del sito, in `--clip-y`, `--clip-x` e `--clip-round`;
   - `ParallaxColumns` (galleria): quattro colonne, due sotto `sm`, alte quanto la scena, che scendono di 2–3,3 schermi;
     le immagini sono alte e strette, quindi `sizes` è in `vh`, dall'altezza di un'immagine, perché una foto orizzontale
     si taglia ai lati. Ferma, le colonne diventano `display: contents` e le immagini una griglia, tutte, anche sotto `sm`;
@@ -707,7 +739,8 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     legge il lettore di schermo. Lo strato esce dal riquadro sopra e sotto quanto il cerchio grande, così il cerchio non
     si taglia; i bottoni dopo di lui, posizionati, gli restano sopra. Accanto, `DotButton` e `SwapButton`, in CSS.
 - **Il piede** (`src/components/footer.tsx`) si scopre da sotto la pagina, come se stesse fermo dietro di lei:
-  - `StickyFooter` è in CSS, `sticky` in cima e in fondo insieme. Finché la pagina lo copre sta fermo in fondo allo
+  - `StickyFooter` è in CSS, `sticky` in cima e in fondo insieme (`className`, come `lg:sticky` per un sito che lo vuole
+    fermo solo da `lg`; altrove scorre con la pagina). Finché la pagina lo copre sta fermo in fondo allo
     schermo; più alto dello schermo (un telefono basso) vince la cima, quindi si scopre dall'alto e poi scorre col
     resto (provato nei tre browser). Il layout mette la pagina e l'invito in uno strato `relative z-10` con lo sfondo,
     che lo copre; con `-z-1` sul piede i clic arriverebbero al `<body>`, che gli sta sopra anche trasparente. Il focus
@@ -733,7 +766,8 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     si vedrebbe come uno spazio. I margini della prima e dell'ultima lettera li dicono i pixel di un canvas che le
     disegna, non `measureText`, che in WebKit dà la scatola della lettera e non il suo inchiostro; la posizione
     dell'ultima la dà un `Range` sul testo, con la sua spaziatura; la riga esce a sinistra del margine della prima, in
-    `em`.
+    `em`. Rimisura solo se la larghezza cambia di più di un pixel: col mezzo pixel del carattere, che nel nome ne vale
+    quattro, gli arrotondamenti la facevano rimisurare all'infinito.
     Misura prima del primo disegno (`useLayoutEffect`), perché il piede cambierebbe altezza dopo l'idratazione, e scala
     il carattere a ogni cambio del blocco o della riga (`ResizeObserver`); senza JavaScript va a capo.
 - **Le altre pagine**:

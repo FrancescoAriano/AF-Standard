@@ -152,6 +152,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             phone={details.phone}
             social={social}
             links={Object.values(messages.navigation.footer)}
+            top={t("footer.top")}
           />
         </StickyFooter>
         <JsonLd

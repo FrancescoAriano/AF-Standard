@@ -4,7 +4,13 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Ogni componente lavora in una sezione vera di «Demo» (D15): uno che nessuna pagina usa trova la sua sezione, o si
-// toglie
+// toglie, tranne quelli di `SITES_ONLY`
+
+/** I componenti dei siti senza una sezione di «Demo», con la scelta e la sua data: eccezioni a D15 */
+const SITES_ONLY: Record<string, string> = {
+  // In «Demo» ogni immagine ha già il suo effetto; lo usano AB Strength e Martina Bussolino (scelta dell'utente)
+  "src/components/effects/clip-reveal.tsx": "2026-10-19",
+};
 
 /** I file `.ts` e `.tsx` di una cartella, sottocartelle comprese */
 function sources(dir: string): string[] {
@@ -41,6 +47,10 @@ describe("src/components/ (D15)", () => {
         queue.push(next);
       }
     }
-    expect(sources("src/components").filter((file) => !used.has(file))).toEqual([]);
+    expect(sources("src/components").filter((file) => !used.has(file) && !(file in SITES_ONLY))).toEqual([]);
+  });
+
+  it("i componenti dei siti ci sono ancora", () => {
+    expect(Object.keys(SITES_ONLY).filter((file) => !existsSync(file))).toEqual([]);
   });
 });

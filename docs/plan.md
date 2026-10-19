@@ -1,6 +1,8 @@
 # HelloStandard — piano di ricostruzione
 
-Stato: **v1** (2026-10-09): decisioni chiuse con l'utente; completate tutte le fasi, da S1 a S11. Il
+Stato: **v1** (2026-10-09): decisioni chiuse con l'utente; completate tutte le fasi, da S1 a S11. Il 2026-10-19 sono
+entrate le estensioni e le correzioni di AB Strength e Martina Bussolino (D11, D12, D15, §3), e i testi legali di
+Martina, adattati a «Demo». Il
 CMS che il sito legge sta in `../HelloCMS/docs/plan.md` (decisioni) e in `../HelloCMS/docs/frontend.md` (l'API).
 
 ## 0. Come si usa
@@ -54,11 +56,11 @@ marquee; i messaggi dei moduli ci tornano con `submitForm`. **Dal sito**: lingue
 redirect, campi dei moduli e le loro email, file del marchio, aspetto.
 
 **«Demo»**, l'esempio che il modello porta con sé, è un'azienda di servizi inventata e neutra, non più lo studio di
-architettura del prototipo: Home, Blog (archivio, categorie, tag e articoli), Contatti, Privacy, Cookie policy e la
-404, con popup e marquee. I contenuti sono il progetto «Demo» del seed del CMS, e gli stessi in `content/`. Ogni
-componente del modello lavora in una sezione vera di queste pagine (§3): la base li ha tutti e li mostra nel loro uso,
-senza una pagina vetrina. Le pagine sono poche ma curate, perché sono il primo esempio di come deve apparire un sito
-del modello.
+architettura del prototipo: Home, Blog (archivio, categorie, tag e articoli), Contatti, Note legali, Privacy Policy,
+Cookie Policy e la 404, con popup e marquee. I contenuti sono il progetto «Demo» del seed del CMS, e gli stessi in
+`content/`. Ogni componente del modello lavora in una sezione vera di queste pagine (§3): la base li ha tutti e li
+mostra nel loro uso, senza una pagina vetrina. Le pagine sono poche ma curate, perché sono il primo esempio di come deve
+apparire un sito del modello.
 
 **Fuori, da requisito**: banner dei cookie e script di terzi (GTM, pixel, embed), perché il sito non scrive cookie e
 Vercel Web Analytics non ne usa. **Scelta dell'utente** (2026-10-11, da ZenFit): l'unico terzo è la mappa di Google in
@@ -258,8 +260,8 @@ Dal prototipo, come l'ha voluto l'utente:
   `noValidate` e usa nel browser lo stesso schema del server (Zod mini, che pesa poco), all'invio e poi a ogni
   modifica, col focus sul primo errore; `required`, `type`, `maxlength` e `autocomplete` restano per lettori di schermo
   e tastiere. Senza JavaScript gli errori li mostra il server. **Scartati**: shadcn e TanStack Form.
-- Il consenso porta il link all'informativa con un tag nell'etichetta (`Ho letto l'<privacy>informativa</privacy>`),
-  verso la pagina Privacy di «Demo».
+- La spunta porta il link all'informativa con un tag nell'etichetta (`Ho letto la <privacy>Privacy Policy</privacy>`),
+  verso la Privacy Policy di «Demo». È la presa visione, non un consenso: la base è la richiesta di chi scrive.
 - Le email partono con nodemailer dall'SMTP del sito (`SMTP_URL`, `MAIL_FROM`), in testo; in sviluppo, senza SMTP,
   finiscono in console. Contro lo spam: il campo trappola e una regola del Vercel Firewall sulle POST del sito. Il
   tetto è un bot che compila solo i campi visibili, la via d'uscita Vercel BotID, che però vale solo per gli invii
@@ -326,9 +328,11 @@ Dal prototipo, scelte dell'utente:
   cambia, poi la tenda continua a scendere e scopre la nuova, in 1 s.
 - Le animazioni sono in JavaScript, con next-transition-router e Motion. Indietro e avanti del browser, «Mostra altri»,
   i moduli e i filtri del blog (D14) cambiano la pagina senza velo; con «riduci movimento» la pagina cambia subito.
-- Finché la tenda si muove la barra di scorrimento non si vede, e il suo spazio resta sempre
+- La barra di scorrimento resta anche mentre la tenda si muove, accanto a lei, e il suo spazio resta sempre
   (`scrollbar-gutter: stable`); il cursore resta, sopra la tenda. Da `xl` col mouse la barra è il righello (D12). Le
-  entrate della pagina nuova aspettano la tenda.
+  entrate della pagina nuova aspettano la tenda. **Scelta dell'utente** (2026-10-19, come in AB Strength e Martina
+  Bussolino): prima la barra spariva per la durata del velo, ma toglierla allarga `vw`, e i `clamp` della pagina
+  crescevano dell'1% per poi tornare indietro, a pagina scoperta.
 - **Scartate**: una tendina senza colore, una dissolvenza, le View Transitions di React.
 - next-transition-router non ha rilasci dal 2025: S6 prova per prima cosa che regga con Activity e Partial Prefetching
   di Next 16.4, e se non regge si ferma e chiede.
@@ -372,12 +376,17 @@ Dal prototipo, scelte dell'utente:
   quando la sezione cambia, che non seguiva la rotella; nella panoramica, la fascia grigia della parte che si vede.
 - **Velocità**: il cursore che diventa «Apri» e il bottone che si colora vanno in 0,3 s con `ease-out-quint`.
 - **Entrate**: il titolo sale parola per parola, e il lettore di schermo lo legge una volta; i blocchi salgono quando
-  arrivano sullo schermo; le righe di un testo salgono una per una (`MaskLines`).
+  arrivano sullo schermo, ogni volta che ci arrivano dal basso (**scelta dell'utente**, 2026-10-19, come in AB
+  Strength e Martina Bussolino); le righe di un testo salgono una per una (`MaskLines`). Ciò che entra non fa da
+  aggancio allo scroll (`overflow-anchor: none`), o Firefox sposta un'ancora di quanto il blocco sale.
+- **Scene ferme** (2026-10-19, da Martina Bussolino): a chi si ferma 1,5 s in una scena ferma, con almeno un quarto di
+  schermo ancora da scorrere, «Continua a scorrere» (`ScrollHint`), che se ne va al primo scroll.
 - **Galleria** di un articolo: Swiper, col mouse, col tocco, con la tastiera e con le frecce, e una barra che si
   riempie. **Scelta dell'utente** (2026-10-11, da ZenFit): una foto si apre a tutto schermo (`Lightbox`, un
   `<dialog>`), con frecce, Esc e il numero della foto; senza JavaScript porta al suo file.
 - **Domande frequenti** (2026-10-11, da ZenFit): `<details>` nativi con lo stesso nome, una risposta aperta alla
-  volta, senza JavaScript e trovabili col «trova» del browser.
+  volta, senza JavaScript e trovabili col «trova» del browser. La risposta scende e risale anche in Safari (2026-10-19,
+  da Martina Bussolino): una riga di griglia al posto dell'altezza fino ad `auto`, e `Accordion` per la chiusura.
 - **WhatsApp** (2026-10-11, da ZenFit): se l'anagrafica ha WhatsApp, un bottone fermo in basso, col messaggio già
   scritto, che si ferma sopra il piede; da `xl` a sinistra, perché il bordo destro è del righello.
 - **Principi nuovi**, contro i difetti del prototipo:
@@ -433,6 +442,9 @@ Dal prototipo, scelte dell'utente:
 - **Scelta dell'utente** (2026-10-08): niente pagina vetrina. Ogni componente del modello, effetti compresi, lavora in
   una sezione di «Demo» (§3), coi contenuti del CMS o dei messaggi. La base li ha tutti, provati nel loro uso, e un
   sito nuovo toglie quelli che non usa.
+- **Eccezioni** (`SITES_ONLY` di `test/unit/components.test.ts`): `ClipReveal` (**scelta dell'utente**, 2026-10-19),
+  il riquadro che si apre arrivando, di AB Strength e Martina Bussolino, dove i suoi test stanno: in «Demo» ogni
+  immagine ha già il suo effetto.
 - Un componente sta in `src/components/` (gli effetti in `src/components/effects/`), uno per file, e riceve i suoi
   contenuti come props o figli; le sezioni che li compongono stanno nei template. Il commento in testa dice in poche
   righe cosa fa e come si usa.
@@ -471,7 +483,7 @@ campi in ogni template: `titolo` (testo, obbligatorio), `sottotitolo`, `immagine
 | Testata (la rende la pagina) | nome del sito, menu, `Languages`, `MobileMenu`, l'hamburger in `FillButton` | `navigation`, anagrafica, traduzioni del nodo |
 | Movimento         | `Lenis`, `PageTransition`, `Cursor`, `ScrollRuler` (da `xl`, al posto della barra)            | gli `h2` della pagina        |
 | Breadcrumb        | `Breadcrumb` e il suo JSON-LD, tranne in home                                                 | `ancestors`, `genitore`      |
-| Piede             | `StickyFooter`; `TextPath` con l'invito a scrivere, verso Contatti; `ElasticLine` fra le parti; email e telefono in `DisperseLink`; gli orari in `Hours` (2026-10-11); social senza bordo (scelta dell'utente, 2026-10-09) con `data-cursor="stick"`; `FitText` col nome del sito largo quanto la colonna (2026-10-09) | anagrafica, `footer` dei messaggi |
+| Piede             | `StickyFooter`; `TextPath` con l'invito a scrivere, verso Contatti; `ElasticLine` fra le parti; email e telefono in `DisperseLink`; gli orari in `Hours` (2026-10-11); social senza bordo (scelta dell'utente, 2026-10-09) con `data-cursor="stick"`; le pagine legali; «Torna su», che porta il focus al contenuto (2026-10-19, da AB Strength e Martina Bussolino); `FitText` col nome del sito largo quanto la colonna (2026-10-09) | anagrafica, `footer` dei messaggi |
 | Popup             | `Popup`                                                                                       | `popups`                     |
 | WhatsApp          | `WhatsAppButton` (2026-10-11)                                                                 | anagrafica, `whatsapp` dei messaggi |
 | Dati e visite     | JSON-LD `Organization`, `Analytics`                                                           | anagrafica                   |
@@ -488,7 +500,7 @@ campi in ogni template: `titolo` (testo, obbligatorio), `sottotitolo`, `immagine
 | 6   | `metodo`: `titolo`, `passi` (ripetitore, al più 6: `titolo`, `testo`)                          | `StackedCards` sopra `ScrollPath`   |
 | 7   | `visione`: `titolo`, `testo`, `immagine`                                                       | `PerspectiveSections`               |
 | 8   | `parole`: `righe` (ripetitore, al più 3: `testo`, `immagine`)                                  | `TextParallax`                      |
-| 9   | `lavori`: `titolo`, `elenco` (ripetitore, al più 8: `titolo`, `testo`, `immagine`)             | `HorizontalScroll`                  |
+| 9   | `lavori`: `titolo`, `elenco` (ripetitore, al più 8: `titolo`, `testo`, `immagine`)             | `HorizontalScroll`, `ScrollHint` (2026-10-19) |
 | 10  | `galleria`: `immagini` (galleria, al più 12)                                                   | `ParallaxColumns`, `FadeImage`      |
 | 11  | `marchio`: `parola`, `immagine`                                                                | `TextClip`                          |
 | 12  | `clienti`: `righe` (ripetitore, al più 2: `testo`)                                             | `ScrollVelocity`                    |
@@ -515,9 +527,13 @@ cima, che è quella della sede, e la sede di Contatti non ha una foto sua. Sotto
 clic in `OfficeMap`, dalle coordinate dell'anagrafica, e `domande` (`titolo`, `elenco`: ripetitore, al più 10, di
 `domanda` e `risposta`) in `Faq`.
 
-**Privacy** e **Cookie policy** (template Pagina, il template generico di ogni altra pagina): `hero` senza immagine,
-`contenuto` (`testo`, testo formattato, in `RichText`), `ScrollProgress`. La cookie policy (2026-10-11) dice ciò che il
-modello fa: niente cookie, la memoria del popup chiuso, Web Analytics e Speed Insights, la mappa di Google a due clic.
+**Note legali**, **Privacy Policy** e **Cookie Policy** (template Pagina, il template generico di ogni altra pagina, a
+`/note-legali/`, `/privacy-policy/` e `/cookie-policy/`): `hero` senza immagine, `contenuto` (`testo`, testo formattato,
+in `RichText`), `ScrollProgress`. **Scelta dell'utente** (2026-10-19): i testi sono quelli riletti di Martina Bussolino,
+adattati a ciò che il modello fa (Vercel per hosting, statistiche, velocità e Firewall; Aruba per la posta; i due
+moduli; l'archivio delle richieste nel CMS; la mappa di Google a due clic; WhatsApp e i social; il popup in
+`localStorage`), con l'HTML che il CMS sa rendere: le schede dei servizi sono elenchi con l'etichetta in grassetto.
+Le Note legali hanno i dati della società (D.Lgs. 70/2003, art. 7), fittizi come «Demo».
 
 **404**: «Questa pagina non c'è» in `SplitText`, e il ritorno alla home in `DisperseLink`, con testata e piede.
 
@@ -525,7 +541,8 @@ modello fa: niente cookie, la memoria del popup chiuso, Web Analytics e Speed In
 
 - un'azienda di servizi inventata, «Demo», senza un settore che la renda specifica: consulenza, progettazione,
   assistenza; testi brevi, plausibili e neutri, che un sito nuovo riscrive;
-- `it` predefinita ed `en`, con slug tradotti; Home, Contatti, Privacy e Cookie policy nelle due lingue;
+- `it` predefinita ed `en`, con slug tradotti; Home, Contatti, Note legali, Privacy Policy e Cookie Policy nelle due
+  lingue;
 - un'anagrafica con la sede, le sue coordinate e gli orari, dal lunedì al venerdì;
 - almeno 13 articoli in italiano, così il blog ha «Mostra altri», una parte tradotti in inglese; almeno uno con
   galleria e correlati; categorie su due livelli (`notizie`, `eventi` › `workshop`) e qualche tag;

@@ -40,7 +40,10 @@ export function mailEnv(): z.infer<typeof mailSchema> | null {
 /**
  * L'indirizzo di produzione che Vercel dà alla build e alle funzioni (`VERCEL_PROJECT_PRODUCTION_URL`, un host senza
  * protocollo): il dominio del cliente o, prima, `progetto.vercel.app`; fuori da Vercel `null`. Fa da indirizzo del sito
- * quando il CMS o `content/site.json` non lo hanno, come fa Next per l'immagine di condivisione (D9)
+ * quando il CMS o `content/site.json` non lo hanno, come fa Next per l'immagine di condivisione (D9). Vercel sceglie il
+ * dominio più corto: col sito su `www` e il dominio nudo che rimanda lì, sceglie quello che rimanda, e canonici e
+ * sitemap porterebbero a un redirect. Per questo, col dominio, l'indirizzo va scritto (`url`), e questo resta per le
+ * prime deployment su `vercel.app`
  */
 export function productionUrl(): string | null {
   const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;

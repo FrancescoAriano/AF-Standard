@@ -201,6 +201,25 @@ test.describe("le scene rispondono allo scroll", () => {
     expect((await work(page).getByRole("heading", { name: "Lavori recenti" }).boundingBox())?.x).toBeLessThan(0);
   });
 
+  test("a chi si ferma mentre i lavori passano, «Continua a scorrere» in fondo allo schermo, che se ne va al primo scroll", async ({
+    page,
+  }) => {
+    const hint = work(page).getByText("Continua a scorrere");
+    await scrollInto(work(page), 0.4);
+    await expect(hint).toBeVisible();
+    // In fondo ai `svh` dello schermo, sopra la barra di Safari aperta: qui sono lo schermo
+    const height = page.viewportSize()?.height ?? 0;
+    const box = await hint.boundingBox();
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeGreaterThan(height - 40);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThan(height);
+    await page.evaluate(() => scrollBy({ top: 100, behavior: "instant" }));
+    await expect(hint).toBeHidden();
+    // In fondo alla scena, dove la pagina riparte, non compare
+    await scrollInto(work(page), 0.97);
+    await page.waitForTimeout(2000);
+    await expect(hint).toBeHidden();
+  });
+
   test("le colonne della galleria scendono a velocità diverse", async ({ page }) => {
     await scrollInto(gallery(page), 0.5);
     const y = async (name: string) => (await shift(column(page, name))).y;
@@ -444,6 +463,14 @@ test.describe("con «riduci movimento»", () => {
     expect(await width(step(page, 0))).toBe(await width(step(page, 4)));
     await scrollInto(vision(page), 0.5);
     expect([await transform(visionText(page)), await transform(visionImage(page))]).toEqual(["none", "none"]);
+  });
+
+  test("«Continua a scorrere» non compare, perché le scene non stanno ferme", async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    await work(page).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(2000);
+    await expect(page.getByText("Continua a scorrere")).toBeHidden();
   });
 
   test("le scene della seconda parte stanno ferme e si leggono intere", async ({ page }) => {

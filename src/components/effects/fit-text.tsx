@@ -91,8 +91,9 @@ export function FitText({ text }: { text: string }) {
       // Il margine della prima lettera esce a sinistra, in `em`, così segue il carattere
       line.style.marginLeft = `${-ink.left / size}em`;
       const fitted = (size * room) / ink.width;
-      // Mezzo pixel di scarto: gli arrotondamenti del testo non lo fanno rimisurare all'infinito
-      if (Math.abs(fitted - size) > 0.5) line.style.fontSize = `${fitted}px`;
+      // Un pixel di scarto nella larghezza, non nel carattere, che in un nome di 300 px ne vale quattro: gli
+      // arrotondamenti del testo non lo fanno rimisurare all'infinito
+      if ((Math.abs(fitted - size) * ink.width) / size > 1) line.style.fontSize = `${fitted}px`;
     }
     fit();
     const observer = new ResizeObserver(fit);

@@ -30,17 +30,22 @@
       "contact": { "label": "Contact", "href": "/en/contact/" }
     },
     "footer": {
-      "privacy": { "label": "Privacy", "href": "/en/privacy/" },
-      "cookies": { "label": "Cookie policy", "href": "/en/cookie-policy/" }
+      "legal": { "label": "Legal notice", "href": "/en/legal-notice/" },
+      "privacy": { "label": "Privacy Policy", "href": "/en/privacy-policy/" },
+      "cookies": { "label": "Cookie Policy", "href": "/en/cookie-policy/" }
     }
   },
   "whatsapp": {
     "label": "Message us on WhatsApp",
     "text": "Hello, I'm writing from your website"
   },
+  "home": {
+    "keepScrolling": "Keep scrolling"
+  },
   "footer": {
     "invite": { "label": "Let's talk about your work", "href": "/en/contact/" },
     "vatNumber": "VAT no. {vatNumber}",
+    "top": "Back to top",
     "social": {
       "facebook": "Facebook",
       "instagram": "Instagram",
@@ -118,7 +123,7 @@
         "email": "Email",
         "phone": "Phone",
         "message": "Message",
-        "privacy": "I have read the <privacy>privacy policy</privacy>"
+        "privacy": "I have read the <privacy>Privacy Policy</privacy>"
       },
       "submit": "Send",
       "sent": "Thank you: we'll reply within one working day",
@@ -142,7 +147,7 @@
         "budget": "Budget in euros",
         "start": "Start date",
         "message": "Message",
-        "privacy": "I have read the <privacy>privacy policy</privacy>"
+        "privacy": "I have read the <privacy>Privacy Policy</privacy>"
       },
       "options": {
         "service": {

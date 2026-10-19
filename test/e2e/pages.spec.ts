@@ -62,8 +62,8 @@ test.describe("il piede", () => {
     expect(covered).toBe(true);
     // In fondo i suoi link si toccano
     await bottom(page);
-    await footer(page).getByRole("link", { name: "Privacy" }).click();
-    await expect(page).toHaveURL("/privacy/");
+    await footer(page).getByRole("link", { name: "Privacy Policy" }).click();
+    await expect(page).toHaveURL("/privacy-policy/");
   });
 
   test("ha gli orari, e il bottone di WhatsApp si ferma sopra di lui", async ({ page }) => {
@@ -145,6 +145,13 @@ test.describe("il piede", () => {
     await expect(letter(phone)).not.toHaveCSS("translate", "none");
   });
 
+  test("«Torna su» porta in cima, col focus al contenuto", async ({ page }) => {
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await footer(page).getByRole("link", { name: "Torna su" }).click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(page.getByRole("main")).toBeFocused();
+  });
+
   test("il nome del sito riempie con le sue lettere la colonna del piede, da 320 a 1920 px", async ({ page }) => {
     const line = wordmark(page);
     for (const width of [320, 1280, 1920]) {
@@ -191,7 +198,7 @@ test.describe("un piede più alto dello schermo", () => {
   test.use({ viewport: { width: 390, height: 500 } });
 
   test("sta fermo in cima finché la pagina lo copre, poi scorre", async ({ page }) => {
-    await page.goto("/privacy/");
+    await page.goto("/privacy-policy/");
     await ready(page);
     await bottom(page);
     const height = (await footer(page).boundingBox())?.height ?? 0;
@@ -267,6 +274,29 @@ test.describe("Contatti", () => {
     await expect(answer("Niente: è il modo")).toBeHidden();
   });
 
+  test("una risposta che si chiude risale prima di sparire, anche in Safari; cliccata mentre risale, torna giù", async ({
+    page,
+  }) => {
+    const faq = page.locator("section").filter({ has: page.getByRole("heading", { name: "Domande frequenti" }) });
+    const question = (text: string) => faq.locator("details").filter({ hasText: text });
+    const first = question("Quanto costa un primo incontro?");
+    await first.locator("summary").click();
+    await expect(first).toHaveAttribute("open");
+    // Aprendone un'altra, la prima resta sullo schermo mentre risale, poi si chiude
+    await question("In quanto tempo arriva un preventivo?").locator("summary").click();
+    await expect(first).toHaveAttribute("data-closing");
+    await expect(first.locator("p")).toBeVisible();
+    await expect(first).not.toHaveAttribute("open");
+    await expect(first.locator("p")).toBeHidden();
+    // Due clic di fila sulla stessa: si richiude e si riapre, e oltre la durata della transizione è ancora aperta
+    const second = question("In quanto tempo arriva un preventivo?");
+    await second.locator("summary").click();
+    await second.locator("summary").click();
+    await page.waitForTimeout(600);
+    await expect(second).toHaveAttribute("open");
+    await expect(second.locator("p")).toBeVisible();
+  });
+
   test("la mappa di Google si carica solo col clic, e il focus va a lei", async ({ page }) => {
     // Google risponde con una pagina finta: il test non esce dal computer
     const google: string[] = [];
@@ -277,7 +307,7 @@ test.describe("Contatti", () => {
     const show = page.getByRole("button", { name: "Mostra la mappa" });
     await show.scrollIntoViewIfNeeded();
     await expect(page.locator("iframe")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Cookie policy" }).first()).toHaveAttribute("href", "/cookie-policy/");
+    await expect(page.getByRole("link", { name: "Cookie Policy" }).first()).toHaveAttribute("href", "/cookie-policy/");
     await expect(page.getByRole("link", { name: /Apri in Google Maps/ })).toHaveAttribute(
       "href",
       "https://www.google.com/maps/search/?api=1&query=45.4642%2C9.19",
@@ -313,7 +343,7 @@ test.describe("con «riduci movimento»", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("il piede sta fermo: l'invito è alla fine, la linea dritta, le lettere al loro posto e sottolineate", async ({ page }) => {
-    await page.goto("/privacy/");
+    await page.goto("/privacy-policy/");
     await ready(page);
     await invite(page).evaluate((element) => {
       scrollTo({ top: scrollY + element.getBoundingClientRect().top - innerHeight, behavior: "instant" });
@@ -347,9 +377,9 @@ test.describe("senza JavaScript", () => {
   test.use(withoutJavaScript);
 
   test("il piede e le pagine si leggono, fermi", async ({ page }) => {
-    await page.goto("/privacy/");
+    await page.goto("/privacy-policy/");
     await expect(invite(page)).toHaveAttribute("href", "/contatti/");
-    for (const name of ["info@demo.example", "+39 02 0000000", "Facebook", "Instagram", "WhatsApp", "Privacy"]) {
+    for (const name of ["info@demo.example", "+39 02 0000000", "Facebook", "Instagram", "WhatsApp", "Privacy Policy"]) {
       await expect(footer(page).getByRole("link", { name, exact: true })).toBeVisible();
     }
     await expect(footer(page).getByText("Demo", { exact: true })).toBeVisible();
@@ -368,7 +398,7 @@ test.describe("senza JavaScript", () => {
 });
 
 test("niente allarga le pagine, da 320 a 1920 px", async ({ page }) => {
-  for (const path of ["/blog/", "/blog/nuova-sede/", "/contatti/", "/privacy/"]) {
+  for (const path of ["/blog/", "/blog/nuova-sede/", "/contatti/", "/privacy-policy/"]) {
     await page.goto(path);
     await ready(page);
     for (const width of [320, 768, 1280, 1920]) {

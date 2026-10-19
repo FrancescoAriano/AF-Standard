@@ -1,0 +1,14 @@
+{
+  "type": "Page",
+  "title": "Legal notice",
+  "template": "Pagina",
+  "translations": [
+    "/note-legali/"
+  ],
+  "hero": {
+    "titolo": "Legal notice"
+  },
+  "contenuto": {
+    "testo": "<p>Last updated: 19 October 2026</p><p>Information about the company that runs this Website, under Article 7 of Legislative Decree no. 70 of 9 April 2003 and Article 2250 of the Italian Civil Code.</p><h2>The company</h2><ul><li><strong>Company name</strong>: Demo Srl</li><li><strong>Registered office</strong>: Via Roma 1, 20121 Milano (MI), Italy</li><li><strong>VAT number and tax code</strong>: 00000000000</li><li><strong>REA number</strong>: MI-0000000</li><li><strong>Share capital</strong>: € 10,000.00 fully paid</li></ul><h2>Contact</h2><ul><li><strong>Email</strong>: <a href=\"mailto:info@demo.example\">info@demo.example</a></li><li><strong>PEC (certified email)</strong>: <a href=\"mailto:demo@pec.demo.example\">demo@pec.demo.example</a></li><li><strong>Phone</strong>: <a href=\"tel:+39020000000\">+39 02 0000000</a></li></ul><p>Demo Srl does not practise a regulated profession.</p>"
+  }
+}

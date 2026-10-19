@@ -10,38 +10,56 @@ type Props = {
 };
 
 /**
- * Fa aspettare un elemento che nasce sotto lo schermo: lo segna con `data-waiting` finché non sale di un decimo dello
- * schermo, o finché il focus non entra in lui. Chi lo usa, finché aspetta, toglie l'entrata e lo tiene nascosto in CSS, così l'entrata riparte da capo
- * quando arriva. Uno già sullo schermo non aspetta. Vale anche quando Activity rimostra la pagina: le sue entrate
- * ripartono, e quelle sotto lo schermo tornano ad aspettare
+ * Fa aspettare un elemento sotto lo schermo, ogni volta che ci finisce (D12): lo segna con `data-waiting` quando è tutto
+ * sotto lo schermo, e lo libera quando sale di un decimo dello schermo, o quando il focus entra in lui. Chi lo usa,
+ * finché aspetta, toglie l'entrata e lo tiene nascosto in CSS, così l'entrata riparte da capo ogni volta che arriva dal
+ * basso. Uno già sullo schermo non aspetta, e risalendo ciò che si è visto resta: sopra lo schermo non torna ad
+ * aspettare, che nascosto scenderebbe e potrebbe rientrare, in un ciclo. Con `selector` aspettano invece, ognuno per
+ * sé, i discendenti che trova, come le schede di una striscia che passa da destra a sinistra (`HorizontalScroll`): a
+ * destra dello schermo aspettano anche loro, ed entrano quando arrivano; passate a sinistra restano, come ciò che è
+ * sopra. Vale anche quando Activity rimostra la pagina: le sue entrate ripartono, e quelle sotto lo schermo tornano ad
+ * aspettare
  */
-export function useWaiting(ref: RefObject<HTMLElement | null>) {
+export function useWaiting(ref: RefObject<HTMLElement | null>, selector?: string) {
   useEffect(() => {
-    const element = ref.current;
-    if (!element || element.getBoundingClientRect().top < innerHeight) return;
-    element.dataset.waiting = "";
-    function enter() {
-      delete element?.dataset.waiting;
-      observer.disconnect();
-      element?.removeEventListener("focusin", enter);
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) enter();
+    const root = ref.current;
+    if (!root) return;
+    const elements = selector ? [...root.querySelectorAll<HTMLElement>(selector)] : [root];
+    const enter = (target: EventTarget | null) => {
+      if (target instanceof HTMLElement) delete target.dataset.waiting;
+    };
+    const show = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) if (entry.isIntersecting) enter(entry.target);
       },
       // Entra quando è salito di un decimo dello schermo
       { rootMargin: "0px 0px -10% 0px" },
     );
-    observer.observe(element);
+    // Fuori dallo schermo, e né sopra né a sinistra: sotto, o a destra
+    const hide = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting, boundingClientRect: box } of entries) {
+        if (target instanceof HTMLElement && !isIntersecting && box.bottom > 0 && box.right > 0) {
+          target.dataset.waiting = "";
+        }
+      }
+    });
     // O quando la tastiera porta il focus dentro di lui: Firefox scorre solo fino al bordo dello schermo, e il focus
     // resterebbe su un link trasparente
-    element.addEventListener("focusin", enter);
+    const focus = (event: FocusEvent) => enter(event.currentTarget);
+    for (const element of elements) {
+      show.observe(element);
+      hide.observe(element);
+      element.addEventListener("focusin", focus);
+    }
     return () => {
-      observer.disconnect();
-      element.removeEventListener("focusin", enter);
-      delete element.dataset.waiting;
+      show.disconnect();
+      hide.disconnect();
+      for (const element of elements) {
+        element.removeEventListener("focusin", focus);
+        delete element.dataset.waiting;
+      }
     };
-  }, [ref]);
+  }, [ref, selector]);
 }
 
 /**

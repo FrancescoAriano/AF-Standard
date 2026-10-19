@@ -30,17 +30,22 @@
       "contact": { "label": "Contatti", "href": "/contatti/" }
     },
     "footer": {
-      "privacy": { "label": "Privacy", "href": "/privacy/" },
-      "cookies": { "label": "Cookie policy", "href": "/cookie-policy/" }
+      "legal": { "label": "Note legali", "href": "/note-legali/" },
+      "privacy": { "label": "Privacy Policy", "href": "/privacy-policy/" },
+      "cookies": { "label": "Cookie Policy", "href": "/cookie-policy/" }
     }
   },
   "whatsapp": {
     "label": "Scrivici su WhatsApp",
     "text": "Ciao, vi scrivo dal sito"
   },
+  "home": {
+    "keepScrolling": "Continua a scorrere"
+  },
   "footer": {
     "invite": { "label": "Parliamo del vostro lavoro", "href": "/contatti/" },
     "vatNumber": "P. IVA {vatNumber}",
+    "top": "Torna su",
     "social": {
       "facebook": "Facebook",
       "instagram": "Instagram",
@@ -118,7 +123,7 @@
         "email": "Email",
         "phone": "Telefono",
         "message": "Messaggio",
-        "privacy": "Ho letto l’<privacy>informativa sulla privacy</privacy>"
+        "privacy": "Ho letto la <privacy>Privacy Policy</privacy>"
       },
       "submit": "Invia",
       "sent": "Grazie: ti risponderemo entro un giorno lavorativo",
@@ -142,7 +147,7 @@
         "budget": "Budget in euro",
         "start": "Data d'inizio",
         "message": "Messaggio",
-        "privacy": "Ho letto l’<privacy>informativa sulla privacy</privacy>"
+        "privacy": "Ho letto la <privacy>Privacy Policy</privacy>"
       },
       "options": {
         "service": {

@@ -146,7 +146,8 @@ const PAGES = [
   "/blog/nuova-sede/",
   "/category/eventi/workshop/",
   "/contatti/",
-  "/privacy/",
+  "/note-legali/",
+  "/privacy-policy/",
   "/en/",
 ];
 

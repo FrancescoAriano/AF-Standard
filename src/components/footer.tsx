@@ -40,16 +40,19 @@ type Props = {
   email: string | null;
   phone: string | null;
   social: { network: keyof typeof ICONS; label: string; href: string }[];
-  /** Le pagine di servizio, come l'informativa sulla privacy */
+  /** Le pagine di servizio, come la Privacy Policy */
   links: { label: string; href: string }[];
+  /** Il ritorno su, come «Torna su» */
+  top: string;
 };
 
 /**
  * Il piede, coi colori della pagina invertiti: email e telefono grandi, che si sparpagliano sotto il mouse, chi è il
- * sito, la sua sede e i suoi orari, i social tondi a cui il punto del cursore si aggancia, le pagine di servizio, e in fondo il nome
- * del sito a tutta larghezza, dopo una linea che il mouse piega
+ * sito, la sua sede e i suoi orari, i social tondi a cui il punto del cursore si aggancia, le pagine di servizio, il
+ * ritorno su, che porta il focus al contenuto come «Salta al contenuto», e in fondo il nome del sito a tutta larghezza,
+ * dopo una linea che il mouse piega
  */
-export function Footer({ name, legalName, vatNumber, address, hours, email, phone, social, links }: Props) {
+export function Footer({ name, legalName, vatNumber, address, hours, email, phone, social, links, top }: Props) {
   return (
     // Tagliato ai bordi: le lettere del nome, con l'interlinea stretta, escono dalla loro riga e allungherebbero la pagina
     <footer className="overflow-clip bg-foreground pt-16 text-background">
@@ -107,6 +110,12 @@ export function Footer({ name, legalName, vatNumber, address, hours, email, phon
               ))}
             </ul>
           )}
+          {/* Il browser porta il focus al contenuto, Lenis ci scorre; il velo lo darebbe al router */}
+          <a href="#content" data-transition-ignore className="justify-self-start text-sm uppercase tracking-widest">
+            <span className="link">
+              {top} <span aria-hidden="true">↑</span>
+            </span>
+          </a>
         </div>
       </div>
       <ElasticLine className="mx-6 opacity-30" />

@@ -65,6 +65,52 @@ test.describe("il velo", () => {
     expect(await veil(page)).toEqual({ covered: [true, true], started: 2 });
   });
 
+  /*
+   * Con la barra di scorrimento vera, in un browser suo: Playwright la nasconde a Chromium (`--hide-scrollbars`), che ne
+   * tiene lo spazio ma misura `vw` come se non ci fosse. La barra classica, di 15 px, ce l'ha solo Chromium: Firefox e
+   * WebKit, nei test, la sovrappongono, larga 0. Sotto `xl`, dove la barra non è il righello
+   */
+  test("niente si sposta né cambia misura quando il velo parte e quando finisce: la barra resta", async ({
+    playwright,
+    browserName,
+    baseURL,
+  }) => {
+    const browser = await playwright[browserName].launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+    try {
+      const page = await browser.newPage({ baseURL, viewport: { width: 1200, height: 720 } });
+      await page.goto("/privacy-policy/");
+      await ready(page);
+      await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+      // A ogni passo del velo, e prima: il bordo destro dell'ultima voce della testata, e la larghezza della pagina
+      const steps = page.evaluate(
+        () =>
+          new Promise<string[]>((resolve) => {
+            const seen: string[] = [];
+            const measure = () => {
+              const link = [...document.querySelectorAll("header nav a")].at(-1)?.getBoundingClientRect().right ?? 0;
+              seen.push(`voce ${link.toFixed(1)}, pagina ${document.documentElement.getBoundingClientRect().width}`);
+            };
+            // Due fotogrammi dopo il passo: il browser ha tolto o rimesso la barra, e ricalcolato i `vw`
+            const later = (then: () => void) => requestAnimationFrame(() => requestAnimationFrame(then));
+            measure();
+            new MutationObserver(() => {
+              const done = !document.documentElement.dataset.transition;
+              later(() => {
+                measure();
+                if (done) resolve(seen);
+              });
+            }).observe(document.documentElement, { attributeFilter: ["data-transition"] });
+          }),
+      );
+      await page.getByRole("contentinfo").getByRole("link", { name: "Cookie Policy" }).click();
+      const seen = await steps;
+      expect(new Set(seen).size, seen.join(" → ")).toBe(1);
+      await uncovered(page);
+    } finally {
+      await browser.close();
+    }
+  });
+
   test("indietro e avanti del browser cambiano la pagina senza velo", async ({ page }) => {
     await watchVeil(page);
     await page.goto("/");
@@ -130,7 +176,7 @@ test.describe("il cursore", () => {
   });
 
   test("si aggancia ai social del piede e ne ripete l'icona, e su un altro link si stacca", async ({ page }) => {
-    await page.goto("/privacy/");
+    await page.goto("/privacy-policy/");
     await ready(page);
     await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
     const stick = page.getByRole("contentinfo").getByRole("link", { name: "Instagram" });
@@ -156,7 +202,7 @@ test.describe("il cursore", () => {
     await page.mouse.move(x + 15, y + 15, { steps: 5 });
     await expect.poll(straight).toBe(false);
     // Sull'informativa, dentro l'area in cui resterebbe agganciato, si stacca: torna un punto, senza icona
-    await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).hover();
+    await page.getByRole("contentinfo").getByRole("link", { name: "Privacy Policy" }).hover();
     await expect.poll(straight).toBe(true);
     await expect(copy.locator("svg")).toHaveCount(0);
     await expect.poll(async () => (await dot(page).boundingBox())?.height ?? 100).toBeLessThan(20);
@@ -188,12 +234,12 @@ test.describe("il cursore", () => {
 test.describe("il righello", () => {
   test("sta al posto della barra: porta dove si clicca e si trascina", async ({ page }) => {
     // Una pagina che non cambia altezza dopo l'idratazione, come fa la Home quando misura le sue scene
-    await page.goto("/privacy/");
+    await page.goto("/privacy-policy/");
     await ready(page);
     const viewport = page.viewportSize() ?? { width: 0, height: 0 };
     const x = viewport.width - 20;
     const progress = () => page.evaluate(() => scrollY / (document.documentElement.scrollHeight - innerHeight));
-    await expect(page.locator("[data-ruler-title]", { hasText: "Chi tratta i dati" })).toHaveCount(1);
+    await expect(page.locator("[data-ruler-title]", { hasText: "Titolare del trattamento" })).toHaveCount(1);
     // Un clic a metà schermo porta a metà pagina
     await page.mouse.click(x, viewport.height / 2);
     await expect.poll(progress).toBeCloseTo(0.5, 1);
@@ -214,11 +260,12 @@ test.describe("il righello", () => {
   });
 
   test("un titolo sta sul nastro, poi in alto, e col mouse sopra accanto alla panoramica", async ({ page }) => {
-    await page.goto("/privacy/");
+    await page.goto("/privacy-policy/");
     await ready(page);
     const viewport = page.viewportSize() ?? { width: 0, height: 0 };
-    const heading = page.getByRole("heading", { name: "Chi tratta i dati" });
-    const letters = page.locator("[data-ruler-title]", { hasText: "Chi tratta i dati" }).locator("span");
+    // Il primo titolo, che all'apertura è già sul nastro: gli altri aspettano nella fila in fondo
+    const heading = page.getByRole("heading", { name: "Riepilogo" });
+    const letters = page.locator("[data-ruler-title]", { hasText: "Riepilogo" }).locator("span");
     // Il centro della prima lettera e dell'ultima
     const ends = () =>
       letters.evaluateAll((spans) =>
@@ -227,7 +274,11 @@ test.describe("il righello", () => {
           return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
         }),
       );
-    // Sul nastro, in verticale, da leggere dal basso
+    // Con la sua sezione a metà schermo è sul nastro, in verticale, da leggere dal basso; più giù è ancora in viaggio
+    // dalla fila in fondo
+    await heading.evaluate((element) =>
+      scrollTo({ top: scrollY + element.getBoundingClientRect().top - innerHeight / 2, behavior: "instant" }),
+    );
     await expect
       .poll(async () => {
         const [first, last] = await ends();
@@ -264,12 +315,12 @@ test.describe("il righello", () => {
   });
 
   test("un clic su un titolo, anche nella panoramica, porta dove il titolo è aperto in alto", async ({ page }) => {
-    await page.goto("/privacy/");
+    await page.goto("/privacy-policy/");
     await ready(page);
     const start = await passage(page);
     const viewport = page.viewportSize() ?? { width: 0, height: 0 };
     const overview = page.locator("[data-ruler-overview]");
-    const letter = page.locator("[data-ruler-title]", { hasText: "Chi tratta i dati" }).locator("span").first();
+    const letter = page.locator("[data-ruler-title]", { hasText: "Titolare del trattamento" }).locator("span").first();
     // Dal nastro la freccia passa al titolo accanto, che sta fuori dal nastro, e la panoramica resta
     await page.mouse.move(viewport.width - 20, viewport.height / 2);
     await expect(letter).toHaveCSS("opacity", "1");
@@ -303,14 +354,14 @@ test.describe("il righello", () => {
 });
 
 /**
- * Dove comincia il passaggio di «Chi tratta i dati» dal nastro al posto in alto, come in `scroll-ruler.tsx`: quando il
+ * Dove comincia il passaggio di «Titolare del trattamento» dal nastro al posto in alto, come in `scroll-ruler.tsx`: quando il
  * titolo passa il 35% dello schermo, o prima se la pagina finisce; dura 200 px. Prima aspetta che il righello abbia
  * messo il titolo sul nastro, e quindi che ascolti la rotella
  */
 async function passage(page: Page) {
-  const letter = page.locator("[data-ruler-title]", { hasText: "Chi tratta i dati" }).locator("span").first();
+  const letter = page.locator("[data-ruler-title]", { hasText: "Titolare del trattamento" }).locator("span").first();
   await expect(letter).toHaveCSS("opacity", "0.5");
-  return page.getByRole("heading", { name: "Chi tratta i dati" }).evaluate((element) => {
+  return page.getByRole("heading", { name: "Titolare del trattamento" }).evaluate((element) => {
     let top = 0;
     for (let node: Element | null = element; node instanceof HTMLElement; node = node.offsetParent) top += node.offsetTop;
     return Math.round(Math.min(top - innerHeight * 0.35, document.documentElement.scrollHeight - innerHeight - 200));
@@ -326,7 +377,7 @@ test.describe("il righello su un telefono", () => {
     page.on("response", (response) => {
       if (response.url().endsWith(".js")) scripts.push(response.text());
     });
-    await page.goto("/privacy/");
+    await page.goto("/privacy-policy/");
     await ready(page);
     await page.waitForLoadState("networkidle");
     await expect(page.locator("[data-scroll-ruler]")).toHaveCount(0);
@@ -338,7 +389,7 @@ test.describe("il righello su un telefono", () => {
 
 test.describe("il righello, fermi a metà del passaggio di un titolo", () => {
   test("la pagina va al capo più vicino", async ({ page }) => {
-    await page.goto("/privacy/");
+    await page.goto("/privacy-policy/");
     await ready(page);
     const start = await passage(page);
     const scrolled = () => page.evaluate(() => Math.round(scrollY));
@@ -354,7 +405,7 @@ test.describe("il righello, fermi a metà del passaggio di un titolo", () => {
     test.use({ reducedMotion: "reduce" });
 
     test("la pagina resta dov'è", async ({ page }) => {
-      await page.goto("/privacy/");
+      await page.goto("/privacy-policy/");
       await ready(page);
       const start = await passage(page);
       await page.mouse.move(600, 400);
@@ -387,6 +438,23 @@ test.describe("le entrate", () => {
     await expect(last.locator("div").first()).toHaveCSS("opacity", "0");
     await last.scrollIntoViewIfNeeded();
     await expect(last.locator("div").first()).toHaveCSS("opacity", "1");
+  });
+
+  test("un blocco sale ogni volta che arriva dal basso", async ({ page }) => {
+    await page.goto("/blog/");
+    await ready(page);
+    const block = page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("heading") }).nth(11);
+    const reveal = block.locator("div").first();
+    await expect(reveal).toHaveAttribute("data-waiting");
+    await block.scrollIntoViewIfNeeded();
+    await expect(reveal).not.toHaveAttribute("data-waiting");
+    // Tornato sotto lo schermo aspetta di nuovo, e riarrivando sale da capo; sopra lo schermo, invece, resta
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await expect(reveal).toHaveAttribute("data-waiting");
+    await block.scrollIntoViewIfNeeded();
+    await expect(reveal).not.toHaveAttribute("data-waiting");
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await expect(reveal).not.toHaveAttribute("data-waiting");
   });
 
   test("un blocco che aspetta entra quando la tastiera porta il focus dentro di lui", async ({ page, browserName }) => {

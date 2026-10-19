@@ -30,16 +30,12 @@
 
 /*
  * Lo spazio della barra di scorrimento resta anche dove la pagina non scorre, così nessuna pagina salta di lato (D11).
- * Finché la tenda del velo si muove (`page-transition.tsx`) la barra, che è della pagina che se ne va e che la tenda
- * non copre, non si vede: al suo posto resta il suo spazio, misurato in `--scrollbar-gap`
+ * La barra resta anche mentre la tenda del velo si muove (`page-transition.tsx`), accanto a lei, che non la può coprire:
+ * toglierla allargherebbe `vw`, che Chromium misura senza il suo spazio, e i `clamp` della pagina crescerebbero
+ * dell'1% per poi tornare indietro, a pagina scoperta
  */
 html {
   scrollbar-gutter: stable;
-}
-
-html[data-transition] {
-  scrollbar-width: none;
-  padding-right: var(--scrollbar-gap);
 }
 
 /*
@@ -55,11 +51,6 @@ html[data-transition] {
   html::-webkit-scrollbar {
     display: none;
   }
-}
-
-/* Il menu mobile aperto sotto la tenda (`mobile-menu.tsx`) è fisso: senza la barra si allargherebbe */
-html[data-transition] dialog:modal {
-  padding-right: var(--scrollbar-gap);
 }
 
 /*
@@ -120,6 +111,8 @@ dialog:not([open])::backdrop {
 @theme {
   --animate-rise: rise 0.9s var(--ease-out-quint) both;
   --animate-enter: enter 0.9s var(--ease-out-quint) both;
+  /* L'invito a continuare a scorrere nelle scene ferme, il cui colore pulsa piano e torna (`ScrollHint`) */
+  --animate-pulse-muted: pulse-muted 1.2s ease-in-out infinite alternate;
 
   @keyframes rise {
     from {
@@ -133,6 +126,12 @@ dialog:not([open])::backdrop {
       translate: 0 2.5rem;
     }
   }
+
+  @keyframes pulse-muted {
+    to {
+      color: color-mix(in oklab, currentColor 45%, transparent);
+    }
+  }
 }
 
 /*
@@ -141,6 +140,14 @@ dialog:not([open])::backdrop {
  */
 html[data-transition="leaving"] :is(.animate-rise, .animate-enter) {
   animation-play-state: paused;
+}
+
+/*
+ * Ciò che entra non fa da aggancio allo scroll (scroll anchoring): Firefox lo misura con la sua salita, e quando smette
+ * di aspettare sposta la pagina di quanto sale. Un'ancora più in basso, dove i blocchi entrano, finiva 38 px più giù
+ */
+:is(.animate-rise, .animate-enter) {
+  overflow-anchor: none;
 }
 
 /*
@@ -233,22 +240,74 @@ html[data-transition="leaving"] :is(.animate-rise, .animate-enter) {
 }
 
 /*
- * Una risposta di `Faq` che si apre scendendo: l'altezza va da zero a `auto` (`interpolate-size`) sul contenuto del
- * `<details>`. Un browser che non conosce `::details-content` la apre di colpo, come con «riduci movimento»
+ * `ClipReveal` (`src/components/effects/clip-reveal.tsx`) dove il browser lega un'animazione allo scroll: il riquadro si
+ * apre e la foto torna alla sua misura lungo la vista del contenitore (`view-timeline`), dall'ingresso della sua cima a
+ * 85vh dopo, con la curva `easeInOut`. La forma di partenza è quella del riquadro (`--clip-y`, `--clip-x`,
+ * `--clip-round`). In Safari gira sul thread dello scroll; altrove scrive `--clip` il JavaScript, e con «riduci
+ * movimento» o senza JavaScript il riquadro è aperto
+ */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  @supports (animation-timeline: view()) {
+    [data-clip-reveal] {
+      view-timeline: --clip-reveal;
+    }
+
+    [data-clip-reveal] > *,
+    [data-clip-zoom] {
+      animation: clip-reveal cubic-bezier(0.65, 0, 0.35, 1) both;
+      animation-timeline: --clip-reveal;
+      animation-range: cover 0% cover 85vh;
+    }
+
+    [data-clip-zoom] {
+      animation-name: clip-zoom;
+    }
+  }
+}
+
+@keyframes clip-reveal {
+  from {
+    clip-path: inset(var(--clip-y, 14%) var(--clip-x, 14%) round var(--clip-round, 0px));
+  }
+  to {
+    clip-path: inset(0 round var(--clip-round, 0px));
+  }
+}
+
+@keyframes clip-zoom {
+  from {
+    scale: 1.2;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+/*
+ * Una risposta di `Faq` che si apre scendendo (D12): il contenuto del `<details>` è una griglia con una riga, che va da
+ * `0fr` a `1fr`, e il suo figlio (`min-h-0`) la segue. È la griglia, e non l'altezza fino ad `auto`
+ * (`interpolate-size`), perché Safari la sa animare. Chiudendo, WebKit nasconde subito il contenuto
+ * (`content-visibility`), che gli altri lasciano per la durata della transizione: la risposta risale perché
+ * `Accordion` (`src/components/accordion.tsx`) tiene aperto il `<details>` con `data-closing` finché la riga non è a
+ * zero. Un browser che non conosce `::details-content` la apre di colpo, come con «riduci movimento»
  */
 @utility accordion {
-  interpolate-size: allow-keywords;
-
   &::details-content {
-    block-size: 0;
-    overflow-y: clip;
+    display: grid;
+    grid-template-rows: 0fr;
+    overflow: clip;
     transition:
-      block-size 0.3s var(--ease-out-quint),
+      grid-template-rows 0.3s var(--ease-out-quint),
       content-visibility 0.3s var(--ease-out-quint) allow-discrete;
   }
 
   &[open]::details-content {
-    block-size: auto;
+    grid-template-rows: 1fr;
+  }
+
+  /* Chiudendo, `Accordion` tiene aperto il `<details>` mentre la riga risale */
+  &[data-closing]::details-content {
+    grid-template-rows: 0fr;
   }
 
   @media (prefers-reduced-motion: reduce) {

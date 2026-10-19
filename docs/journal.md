@@ -17,6 +17,24 @@ Modello:
 
 ---
 
+## 2026-10-19 · Dopo S11 — Da AB Strength e Martina Bussolino
+
+- **Fatto**: dai due siti, per scelta dell'utente, coi file comuni uguali nei tre repository (codice di Martina, aspetto
+  di ogni sito passato da fuori): `useWaiting` che riaspetta a ogni arrivo, col selettore; `overflow-anchor: none` sulle
+  entrate; la barra che resta durante il velo (D11); lo scarto di un pixel di `FitText`; la FAQ che scende e risale
+  anche in Safari (`accordion` a riga di griglia e `Accordion`); `HorizontalScroll` e `ScrollText` coi palchi in `svh`
+  e le opzioni dei siti; `ScrollHint` sui lavori; `ClipReveal`; `className` di `StickyFooter`; «Torna su»; il dominio
+  più corto di `VERCEL_PROJECT_PRODUCTION_URL` nel README. Note legali, Privacy Policy e Cookie Policy da Martina,
+  adattate a «Demo», in it ed en, anche nel seed di HelloCMS. 439 verdi nei tre motori, 5 saltati.
+- **Deviazioni dal piano**: D11, D12, D15 (`ClipReveal` senza una sezione di «Demo», in `SITES_ONLY`) e §3.
+- **Pattern nuovi**: un `<details>` che risale anche in WebKit → `Accordion`; l'aspetto di un sito in un componente
+  comune → `className` delle sue parti e variabili CSS (`progressClassName`, `--clip-round`).
+- **Debiti**: la parità col CMS non è girata (il seed di «Demo» va rifatto, `db:reset`); nel testo, il luogo dei dati
+  di Neon e chi è responsabile dell'archivio delle richieste vanno verificati; i testi vanno fatti rileggere.
+- **Per la prossima sessione**: modello, AB Strength e Zenfit usano le porte 3100 e 2525: Playwright riusa un server
+  acceso da un altro repository e prova il sito sbagliato. Prima di un giro, porte libere, o `CI=1`. I testi legali si
+  cambiano qui e si ricopiano nel seed (`scripts/demo-legal.ts` di HelloCMS), che `fromHtml` converte e un test prova.
+
 ## 2026-10-11 · Dopo S11 — Da ZenFit
 
 - **Fatto**: dal confronto con ZenFit, per scelta dell'utente: timeout di 10 s sul CMS e sull'SMTP; nei log dei moduli

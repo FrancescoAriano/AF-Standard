@@ -1,15 +1,21 @@
+import { getTranslations } from "next-intl/server";
+
 import type { PageNode } from "@/app/[locale]/[[...uri]]/query";
 import { HorizontalScroll } from "@/components/effects/horizontal-scroll";
 import { FadeImage } from "@/components/fade-image";
 
 import { imageProps } from "../props";
 
-/** 9 · I lavori: il titolo e una scheda per lavoro, in una striscia che scorre di lato mentre la pagina scende */
-export function WorkSection({ work }: { work: PageNode["lavori"] }) {
+/**
+ * 9 · I lavori: il titolo e una scheda per lavoro, in una striscia che scorre di lato mentre la pagina scende; a chi si
+ * ferma a metà, l'invito a continuare (`ScrollHint`)
+ */
+export async function WorkSection({ work }: { work: PageNode["lavori"] }) {
   if (!work?.elenco?.length) return null;
+  const t = await getTranslations("home");
   return (
     <section className="py-24">
-      <HorizontalScroll label={work.titolo} className="items-center gap-12 px-6 sm:gap-16">
+      <HorizontalScroll label={work.titolo} hint={t("keepScrolling")} className="items-center gap-12 px-6 sm:gap-16">
         {work.titolo && <h2 className="w-[70vw] text-4xl text-balance sm:w-[30vw] sm:text-6xl">{work.titolo}</h2>}
         {work.elenco.map(({ titolo, testo, immagine }, index) => {
           const image = imageProps(immagine);

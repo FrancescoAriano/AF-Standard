@@ -3,6 +3,7 @@
   "url": null,
   "details": {
     "legalName": "Demo Srl",
+    "vatNumber": "00000000000",
     "email": "info@demo.example",
     "phone": "+39 02 0000000",
     "registeredOffice": {
