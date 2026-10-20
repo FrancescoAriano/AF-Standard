@@ -29,7 +29,7 @@ afterEach(() => {
 
 /** Una cartella `content/` di prova, con i file per percorso */
 function fixture(files: Record<string, unknown>): void {
-  const root = mkdtempSync(path.join(tmpdir(), "hellostandard-content-"));
+  const root = mkdtempSync(path.join(tmpdir(), "af-standard-content-"));
   for (const [file, data] of Object.entries(files)) {
     mkdirSync(path.dirname(path.join(root, "content", file)), { recursive: true });
     writeFileSync(path.join(root, "content", file), JSON.stringify(data));

@@ -1,4 +1,4 @@
-# HelloStandard — piano di ricostruzione
+# AF Standard — piano di ricostruzione
 
 Stato: **v1** (2026-10-09): decisioni chiuse con l'utente; completate tutte le fasi, da S1 a S11. Il 2026-10-19 sono
 entrate le estensioni e le correzioni di AB Strength e Martina Bussolino (D11, D12, D15, §3), e i testi legali di
@@ -22,19 +22,19 @@ le fasi sono la storia del modello.
 
 ## 1. Il prodotto
 
-HelloStandard è il punto di partenza di ogni sito nuovo dell'agenzia. Lo sviluppatore lo copia, cambia testi,
+AF Standard è il punto di partenza di ogni sito nuovo dell'agenzia. Lo sviluppatore lo copia, cambia testi,
 configurazione, lingue, template e marchio, e tiene il resto: rotte, dati, moduli, SEO, componenti, test.
 
 Due tipi di sito nascono dallo stesso modello:
 
-- **col CMS**: il cliente cambia i contenuti in HelloCMS; il sito li legge dall'API GraphQL con una chiave, gli manda
+- **col CMS**: il cliente cambia i contenuti in AF Console; il sito li legge dall'API GraphQL con una chiave, gli manda
   i messaggi dei moduli e si aggiorna quando il CMS lo avvisa;
 - **senza CMS**: landing e siti piccoli, spesso in una lingua sola e non per forza l'italiano; i contenuti sono file
   JSON in `content/`, e cambiarli è un commit.
 
 Ciò che in WordPress chiede un plugin, qui è un file o una funzione di Next:
 
-| In WordPress                            | In HelloStandard                                                         |
+| In WordPress                            | In AF Standard                                                           |
 | --------------------------------------- | ------------------------------------------------------------------------ |
 | Polylang: lingue e indirizzi            | next-intl, con gli indirizzi del CMS (D7)                                |
 | Polylang: stringhe                      | `messages/{lingua}.json`                                                 |
@@ -80,7 +80,7 @@ query e un template, e il README dice come.
   riallineare, la via d'uscita è portare la parte comune in un pacchetto.
 - **Scelta dell'utente** (2026-10-08): l'esempio è «Demo», il progetto d'esempio del seed del CMS, un'azienda di
   servizi generica che è anche il progetto dei suoi test di accettazione: il modello lo riprende com'è.
-  **Scartati**: un progetto nuovo «HelloStandard» accanto a «Demo»; un sito d'esempio che racconta HelloStandard stesso.
+  **Scartati**: un progetto nuovo «AF Standard» accanto a «Demo»; un sito d'esempio che racconta AF Standard stesso.
 - Il modello si sviluppa contro `../HelloCMS` in locale, col seed «Demo», e contro `content/`, che ha lo stesso «Demo»
   in file (D4).
 
@@ -113,7 +113,7 @@ L'equivalente di «solo SQL scritto a mano» del CMS:
   scritto a mano. Niente frammenti con nome, pezzi composti o interpolazioni; i frammenti in linea (`... on Post`)
   restano, perché stanno dentro la query. `query.ts` esporta solo la stringa e i tipi, senza importare Next;
 - due query che chiedono gli stessi campi li scrivono entrambe: chi apre una query vede tutto ciò che la pagina chiede;
-- niente generatori né librerie GraphQL: la query è una stringa, e `hellocms<PaginaQuery>(PAGINA, …)` ne riceve il
+- niente generatori né librerie GraphQL: la query è una stringa, e `afConsole<PaginaQuery>(PAGINA, …)` ne riceve il
   tipo. Il tetto dei tipi scritti a mano è un tipo che promette un campo che la query non chiede: lo scopre il test di
   parità (D4) o chi lo usa;
 - ogni chiamata dichiara le aree che legge (`../HelloCMS/docs/frontend.md` §12), senza un valore predefinito;
@@ -124,7 +124,7 @@ L'equivalente di «solo SQL scritto a mano» del CMS:
 
 - **Scelta dell'utente** (2026-10-08): la modalità senza CMS resta, per landing e siti piccoli, anche in una lingua
   sola che non è l'italiano. **Scartato**: un sito solo col CMS.
-- La modalità viene dall'ambiente: con `HELLOCMS_URL` il sito legge il CMS, senza legge `content/`, e le variabili del
+- La modalità viene dall'ambiente: con `AF_CONSOLE_URL` il sito legge il CMS, senza legge `content/`, e le variabili del
   CMS non servono. Senza CMS e senza `content/site.json` il sito non parte, invece di mostrare pagine vuote.
 - **La fonte si sceglie in quattro posti, e solo lì**: il `load.ts` di ogni query, il webhook, l'invio dei moduli, la
   validazione dell'ambiente. Un audit statico lo prova. Il `load.ts` restituisce il tipo del `query.ts` accanto da
@@ -154,7 +154,7 @@ L'equivalente di «solo SQL scritto a mano» del CMS:
 ### D5 · Pagine statiche con Cache Components
 
 - Si tengono le impostazioni di `create-next-app` 16.4: `cacheComponents` e `partialPrefetching` accesi.
-- **`hellocms()`** (`src/lib/hellocms.ts`, `server-only`) è una funzione `"use cache"`: `cacheTag()` con le aree
+- **`afConsole()`** (`src/lib/af-console.ts`, `server-only`) è una funzione `"use cache"`: `cacheTag()` con le aree
   dichiarate, `cacheLife("max")`, e dentro una POST senza opzioni di cache, che dopo 10 s si arrende (2026-10-11, da
   ZenFit: senza, un CMS fermo terrebbe ferme build, pagine, webhook e moduli). Di `../HelloCMS/docs/frontend.md` §2
   restano l'header `accept: application/graphql-response+json` e l'errore per una risposta senza `data` o con
@@ -587,7 +587,7 @@ src/
     effects/                       gli effetti, uno per file (D15)
   lib/
     env.ts                         gli schemi dell'ambiente e `usesCms()` (D4)
-    hellocms.ts                    la chiamata all'API, in cache coi tag (D5)
+    af-console.ts                    la chiamata all'API, in cache coi tag (D5)
     content.ts                     senza CMS: i file, l'indice e ciò che il CMS calcola (D4)
     config.ts                      gli schemi dei JSON di config/
     forms.ts · form-schema.ts · form-action.ts    moduli: email e submitForm; lo schema dei valori; sendForm (D8)
@@ -608,15 +608,15 @@ lingue, le query coi loro `content.ts`, i template, il layout, `globals.css`, il
 **Le variabili d'ambiente**, validate all'avvio in `src/instrumentation.ts`:
 
 ```bash
-HELLOCMS_URL=https://cms.example.com       # senza, il sito legge content/
-HELLOCMS_KEY=hcms_…                        # col CMS
-HELLOCMS_WEBHOOK_SECRET=…                  # col CMS
+AF_CONSOLE_URL=https://cms.example.com       # senza, il sito legge content/
+AF_CONSOLE_KEY=afc_…                        # col CMS
+AF_CONSOLE_WEBHOOK_SECRET=…                  # col CMS
 SMTP_URL=smtp://…                          # in produzione
 MAIL_FROM="Demo <sito@demo.example>"       # in produzione
 ```
 
 **I controlli**: `npm run check` è lint senza avvisi, tipi (`next typegen` e `tsc`) e test; `npm run test:e2e` fa la
-build senza CMS e la prova in Chromium, WebKit e Firefox. Il test col CMS vuole `HELLOCMS_URL` e `HELLOCMS_KEY`, e
+build senza CMS e la prova in Chromium, WebKit e Firefox. Il test col CMS vuole `AF_CONSOLE_URL` e `AF_CONSOLE_KEY`, e
 senza si salta: nel modello gira in locale contro `../HelloCMS`, nella CI di un sito col CMS mancare la chiave è un
 errore. La CI del modello fa `check`, la build senza CMS e i test nel browser.
 
@@ -654,7 +654,7 @@ Stato: completate tutte, da S1 a S11.
     in `.gitignore`), la CI;
   - `src/lib/env.ts` e `src/instrumentation.ts`; next-intl con le scelte di D7, e `messages/it.json` ed `en.json` con
     le chiavi di `site`, tipizzate; nel layout di `[locale]` `generateStaticParams` ed `ensureStatic`;
-  - `hellocms()` (D5) e il webhook; la query `Layout` (nome, indirizzo, anagrafica) col suo `load.ts` nelle due
+  - `afConsole()` (D5) e il webhook; la query `Layout` (nome, indirizzo, anagrafica) col suo `load.ts` nelle due
     modalità, e `content/site.json` di «Demo»;
   - `globals.css` coi token e il carattere di D10; il layout con `<html lang>`, «Salta al contenuto», la testata col
     nome del sito e il menu di `navigation`, `<main id="content">` e il piede con l'anagrafica; una home provvisoria;

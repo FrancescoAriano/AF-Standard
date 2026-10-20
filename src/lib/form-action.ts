@@ -9,7 +9,7 @@ import { isFormSlug } from "./config";
 import { usesCms } from "./env";
 import { ELAPSED, fieldErrors, type FormState, formValues, MIN_ELAPSED, TRAP, valuesSchema } from "./form-schema";
 import { schemaFields, sendEmails, submissionFields } from "./forms";
-import { hellocmsMutation } from "./hellocms";
+import { afConsoleMutation } from "./af-console";
 import { SUBMIT_FORM, type SubmitFormMutation } from "./query";
 
 /** Di un errore dell'SMTP, ciò che si può scrivere nei log: il codice e il comando, mai gli indirizzi né i valori */
@@ -47,7 +47,7 @@ export async function sendForm(form: string, locale: string, _state: FormState, 
 
   if (usesCms()) {
     try {
-      await hellocmsMutation<SubmitFormMutation>(SUBMIT_FORM, { form, locale, fields: submission });
+      await afConsoleMutation<SubmitFormMutation>(SUBMIT_FORM, { form, locale, fields: submission });
     } catch (error) {
       // Il messaggio è già arrivato a chi lo legge, con l'avviso: il visitatore vede la conferma
       const reason = error instanceof Error ? error.message : "";

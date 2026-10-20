@@ -1,9 +1,9 @@
-# instant-nav rig: hellostandard
+# instant-nav rig: af-standard
 
 Il banco di prova di `next-cache-components-optimizer` e `next-partial-prefetching-optimizer`, che lo rileggono invece
 di riscoprirlo.
 
-- BUILD: `npm run build && npm start -- --port 3100`, senza CMS (`HELLOCMS_URL` vuota), lanciati da `webServer` di
+- BUILD: `npm run build && npm start -- --port 3100`, senza CMS (`AF_CONSOLE_URL` vuota), lanciati da `webServer` di
   `playwright.config.ts`; un server già acceso sulla 3100 viene riusato fuori dalla CI, quindi va spento prima di una
   build nuova.
 - EXPOSE: `EXPOSE_TESTING_API=1` nell'ambiente della build, che `playwright.config.ts` mette; `next.config.ts` lo legge

@@ -3,7 +3,7 @@ import { getMessages } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { contentUris } from "@/lib/content";
 import { usesCms } from "@/lib/env";
-import { hellocms } from "@/lib/hellocms";
+import { afConsole } from "@/lib/af-console";
 
 import { TERM_URIS, type TermUrisQuery, URIS, type UrisQuery } from "./query";
 
@@ -34,8 +34,8 @@ export async function loadUris(): Promise<SiteUri[]> {
   if (!usesCms()) return contentUris().map((uri) => ({ uri, modified: null }));
 
   const [contents, terms, menus] = await Promise.all([
-    everyNode(async (after) => (await hellocms<UrisQuery>(URIS, { after }, ["posts"])).contentNodes),
-    everyNode(async (after) => (await hellocms<TermUrisQuery>(TERM_URIS, { after }, ["posts", "taxonomies"])).terms),
+    everyNode(async (after) => (await afConsole<UrisQuery>(URIS, { after }, ["posts"])).contentNodes),
+    everyNode(async (after) => (await afConsole<TermUrisQuery>(TERM_URIS, { after }, ["posts", "taxonomies"])).terms),
     Promise.all(routing.locales.map((locale) => getMessages({ locale }))),
   ]);
   const uris = new Map<string, string | null>();

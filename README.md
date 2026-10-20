@@ -1,6 +1,6 @@
-# HelloStandard
+# AF Standard
 
-Il modello dei siti dell'agenzia: un sito Next che legge i contenuti da [HelloCMS](../HelloCMS) o, senza CMS, dai
+Il modello dei siti dell'agenzia: un sito Next che legge i contenuti da [AF Console](../HelloCMS) o, senza CMS, dai
 file di `content/`. Un sito nuovo nasce copiandolo. Decisioni e fasi sono in [`docs/plan.md`](docs/plan.md), com'è
 fatto oggi in [`docs/architecture.md`](docs/architecture.md).
 
@@ -16,7 +16,7 @@ npm run dev
 
 Il sito sceglie la fonte dei contenuti dall'ambiente:
 
-- **senza CMS**: lascia vuota (o togli) `HELLOCMS_URL` nel `.env`. Il sito legge `content/`, che ha «Demo» in file;
+- **senza CMS**: lascia vuota (o togli) `AF_CONSOLE_URL` nel `.env`. Il sito legge `content/`, che ha «Demo» in file;
 - **col CMS**: avvia `../HelloCMS` sulla porta 3001 (`npm run dev -- -p 3001`, col seed «Demo»: `npm run db:reset`),
   crea una chiave in Impostazioni → Avanzate → Chiavi dell'API del progetto «Demo», e copia nel `.env` la chiave e il
   segreto di Impostazioni → Avanzate → Webhook del sito.
@@ -37,7 +37,7 @@ npm run build      # la build: ogni pagina dev'essere statica
 npm run test:e2e   # la build senza CMS, nel browser: Chromium, Firefox e WebKit
 ```
 
-I test stanno in `test/`: `unit/` gira sempre, `acceptance/` solo con `HELLOCMS_URL` e `HELLOCMS_KEY` nel `.env`, e
+I test stanno in `test/`: `unit/` gira sempre, `acceptance/` solo con `AF_CONSOLE_URL` e `AF_CONSOLE_KEY` nel `.env`, e
 allora vuole `../HelloCMS` acceso. `e2e/` fa la build senza CMS e la avvia sulla porta 3100, con le email verso un SMTP
 finto sulla 2525; la prima volta i browser si scaricano con `npx playwright install`. La build del test nel browser ha
 il lucchetto di `instant()` (`EXPOSE_TESTING_API=1`, che mette `playwright.config.ts`), per i test delle navigazioni
@@ -47,7 +47,7 @@ Per provare il webhook in locale:
 
 ```bash
 curl -X POST http://localhost:3000/api/revalidate \
-  -H "authorization: Bearer $HELLOCMS_WEBHOOK_SECRET" -d '{"tags":["details"]}'
+  -H "authorization: Bearer $AF_CONSOLE_WEBHOOK_SECRET" -d '{"tags":["details"]}'
 ```
 
 ## Deploy su Vercel
@@ -56,7 +56,7 @@ curl -X POST http://localhost:3000/api/revalidate \
    proposte. Node è il 24 (`engines` di `package.json`), e le funzioni stanno a Francoforte accanto al CMS
    (`regions` di `vercel.json`).
 2. In Settings → Environment Variables, per Production e Preview, le variabili di `.env.example`: col CMS tutte, senza
-   CMS solo `SMTP_URL` e `MAIL_FROM`. `HELLOCMS_KEY`, `HELLOCMS_WEBHOOK_SECRET` e `SMTP_URL`, che ha la password, sono
+   CMS solo `SMTP_URL` e `MAIL_FROM`. `AF_CONSOLE_KEY`, `AF_CONSOLE_WEBHOOK_SECRET` e `SMTP_URL`, che ha la password, sono
    di tipo Secret, che non si rilegge. Se ne manca una il server non parte, e nei log dice quale.
 3. Deploy. La build legge il CMS, o `content/`, e genera ogni pagina; un contenuto nuovo si genera alla prima visita.
    Il CMS deve rispondere anche dopo la build: pagine nuove, webhook e «Mostra altri» passano da lui.
@@ -101,14 +101,14 @@ produzione.
    Policy, `navigation.footer.cookies`, anche quando c'è la mappa di Contatti, che la cita; le Note legali,
    `navigation.footer.legal`, coi dati che il D.Lgs. 70/2003, art. 7, vuole a un clic da ogni pagina. Il messaggio già
    scritto di WhatsApp sta in `whatsapp`.
-4. **Contenuti**, col CMS: un progetto in HelloCMS coi template che la query `Pagina` chiede, o la query
+4. **Contenuti**, col CMS: un progetto in AF Console coi template che la query `Pagina` chiede, o la query
    (`src/app/[locale]/[[...uri]]/query.ts`) e i template (`src/templates/`) cambiati su quelli del cliente; per popup e
    marquee i post type senza indirizzi `popup` e `marquee` di «Demo», coi loro template, o vanno tolti dalla query
    `Layout` (`src/app/[locale]/query.ts`) e dal layout, perché un campo che il CMS non ha ferma la query; la chiave
    dell'API e il segreto del webhook nel `.env`; via `content/`.
 5. **Contenuti**, senza CMS: `content/site.json` (nome, `url` e anagrafica, con orari e coordinate se la sede li ha) e
    un file per indirizzo in `content/{lingua}/`, con lo schema del `content.ts` della sua query; popup e marquee, se
-   servono, in `content/popups.json` e `content/marquees.json`; nel `.env` `HELLOCMS_URL` vuota. Una landing in una
+   servono, in `content/popups.json` e `content/marquees.json`; nel `.env` `AF_CONSOLE_URL` vuota. Una landing in una
    lingua sola sono `site.json`, `content/en/index.json` e `messages/en.json`.
 6. **Moduli e redirect**: `config/forms.json`, coi testi in `forms.{slug}`, e col CMS ogni modulo anche in Moduli →
    Gestione, con lo stesso slug; in `config/redirects.json` gli indirizzi del sito vecchio. Senza moduli,
@@ -134,10 +134,10 @@ produzione.
    i calcoli sulle cartelle di prova, che usano le lingue di «Demo», e il breadcrumb; `test/unit/forms.test.ts`, sui
    moduli di «Demo»; in `test/unit/env.test.ts` i due casi sul modulo «contatti»; in `test/unit/messages.test.ts`
    «riconosce un href sbagliato», con le lingue di «Demo»; e `test/e2e/`. Col CMS, insieme a `content/` vanno via i
-   casi che la leggono e la parità di `test/acceptance/cms.test.ts`; in `playwright.config.ts` via la `HELLOCMS_URL`
+   casi che la leggono e la parità di `test/acceptance/cms.test.ts`; in `playwright.config.ts` via la `AF_CONSOLE_URL`
    vuota, così il test nel browser gira sul CMS, e gli id dei popup da dare già chiusi, che lì vengono da
-   `content/popups.json`, si scrivono a mano; nella CI `HELLOCMS_URL` fra le variabili, `HELLOCMS_KEY` e
-   `HELLOCMS_WEBHOOK_SECRET` fra i segreti del repository. Un componente che nessuna pagina usa più si toglie:
+   `content/popups.json`, si scrivono a mano; nella CI `AF_CONSOLE_URL` fra le variabili, `AF_CONSOLE_KEY` e
+   `AF_CONSOLE_WEBHOOK_SECRET` fra i segreti del repository. Un componente che nessuna pagina usa più si toglie:
    `test/unit/components.test.ts` lo segnala. `npm run check` e `npm run test:e2e` dicono cosa manca.
 10. **Deploy**, come sopra, e la **prova**: un messaggio di ogni modulo arriva per email e, col CMS, in Moduli →
     Messaggi; col CMS un contenuto salvato cambia la pagina; `/sitemap.xml` elenca i contenuti con l'indirizzo intero,

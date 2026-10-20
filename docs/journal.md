@@ -17,6 +17,18 @@ Modello:
 
 ---
 
+## 2026-10-19 · Nome — HelloStandard diventa AF Standard
+
+- **Fatto**: il modello dei siti si chiama AF Standard e il CMS AF Console. Le variabili sono `AF_CONSOLE_URL`,
+  `AF_CONSOLE_KEY` (col prefisso `afc_`) e `AF_CONSOLE_WEBHOOK_SECRET`; il client è `src/lib/af-console.ts`, con
+  `afConsole()` e `afConsoleMutation()`; il package è `af-standard`. Le voci vecchie del diario restano coi nomi di
+  allora.
+- **Deviazioni dal piano**: nessuna.
+- **Pattern nuovi**: nessuno.
+- **Debiti**: su GitHub la variabile e i segreti della CI vanno creati coi nomi nuovi; repository e cartella hanno
+  ancora il nome vecchio, e così i percorsi `../HelloCMS`.
+- **Per la prossima sessione**: una chiave `hcms_` non passa più `validateEnv()`, se ne crea una nuova nel CMS.
+
 ## 2026-10-19 · Dopo S11 — Da AB Strength e Martina Bussolino
 
 - **Fatto**: dai due siti, per scelta dell'utente, coi file comuni uguali nei tre repository (codice di Martina, aspetto

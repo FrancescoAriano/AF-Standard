@@ -9,9 +9,9 @@ import { forms } from "@/lib/config";
 import { usesCms, validateEnv } from "@/lib/env";
 
 const CMS = {
-  HELLOCMS_URL: "http://localhost:3001",
-  HELLOCMS_KEY: "hcms_chiave",
-  HELLOCMS_WEBHOOK_SECRET: "segreto",
+  AF_CONSOLE_URL: "http://localhost:3001",
+  AF_CONSOLE_KEY: "afc_chiave",
+  AF_CONSOLE_WEBHOOK_SECRET: "segreto",
 };
 
 function stubEnv(env: Record<string, string>): void {
@@ -25,25 +25,25 @@ afterEach(() => {
 
 describe("l'ambiente", () => {
   it("col CMS vuole chiave e segreto", () => {
-    stubEnv({ ...CMS, HELLOCMS_KEY: "" });
+    stubEnv({ ...CMS, AF_CONSOLE_KEY: "" });
     expect(usesCms()).toBe(true);
-    expect(validateEnv).toThrow(/HELLOCMS_KEY/);
+    expect(validateEnv).toThrow(/AF_CONSOLE_KEY/);
 
     stubEnv(CMS);
     expect(validateEnv).not.toThrow();
   });
 
   it("senza CMS vuole content/site.json, e non le variabili del CMS", () => {
-    stubEnv({ HELLOCMS_URL: "", HELLOCMS_KEY: "", HELLOCMS_WEBHOOK_SECRET: "" });
+    stubEnv({ AF_CONSOLE_URL: "", AF_CONSOLE_KEY: "", AF_CONSOLE_WEBHOOK_SECRET: "" });
     expect(usesCms()).toBe(false);
     expect(validateEnv).not.toThrow();
 
-    vi.spyOn(process, "cwd").mockReturnValue(mkdtempSync(path.join(tmpdir(), "hellostandard-")));
+    vi.spyOn(process, "cwd").mockReturnValue(mkdtempSync(path.join(tmpdir(), "af-standard-")));
     expect(validateEnv).toThrow(/content\/site\.json/);
   });
 
   it("senza CMS vuole un avviso per ogni modulo", () => {
-    stubEnv({ HELLOCMS_URL: "" });
+    stubEnv({ AF_CONSOLE_URL: "" });
     const emails = forms.contatti.emails;
     forms.contatti.emails = { confirm: { toField: "email" } };
     try {
@@ -69,8 +69,8 @@ describe("l'ambiente", () => {
   });
 
   it("si valida all'avvio del server Node", async () => {
-    stubEnv({ ...CMS, HELLOCMS_KEY: "", NEXT_RUNTIME: "nodejs" });
-    await expect(register()).rejects.toThrow(/HELLOCMS_KEY/);
+    stubEnv({ ...CMS, AF_CONSOLE_KEY: "", NEXT_RUNTIME: "nodejs" });
+    await expect(register()).rejects.toThrow(/AF_CONSOLE_KEY/);
 
     vi.stubEnv("NEXT_RUNTIME", "edge");
     await expect(register()).resolves.toBeUndefined();

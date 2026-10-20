@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sendForm } from "@/lib/form-action";
 import { ELAPSED, fieldErrors, type FormState, TRAP, valuesSchema } from "@/lib/form-schema";
 import { emailHtml, schemaFields } from "@/lib/forms";
-import { hellocmsMutation } from "@/lib/hellocms";
+import { afConsoleMutation } from "@/lib/af-console";
 import { SUBMIT_FORM } from "@/lib/query";
 
 // Fuori da Next la richiesta di next-intl non c'è: i messaggi di una lingua si leggono dal suo file
@@ -15,7 +15,7 @@ vi.mock("next-intl/server", async () => {
     getMessages: async ({ locale }: { locale: string }) => JSON.parse(fs.readFileSync(`messages/${locale}.json`, "utf8")),
   };
 });
-vi.mock("@/lib/hellocms", () => ({ hellocmsMutation: vi.fn() }));
+vi.mock("@/lib/af-console", () => ({ afConsoleMutation: vi.fn() }));
 
 const IDLE: FormState = { status: "idle" };
 
@@ -40,7 +40,7 @@ const info = vi.spyOn(console, "info").mockImplementation(() => {});
 const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
 beforeEach(() => {
-  vi.stubEnv("HELLOCMS_URL", "");
+  vi.stubEnv("AF_CONSOLE_URL", "");
   vi.stubEnv("SMTP_URL", "");
 });
 
@@ -108,23 +108,23 @@ describe("sendForm (D8)", () => {
   });
 
   it("col campo trappola pieno risponde come a un invio, e non manda niente", async () => {
-    vi.stubEnv("HELLOCMS_URL", "http://localhost:3001");
+    vi.stubEnv("AF_CONSOLE_URL", "http://localhost:3001");
     expect(await sendForm("contatti", "it", IDLE, formData({ ...CONTACT, [TRAP]: "https://spam.example" }))).toEqual({
       status: "sent",
     });
     expect(info).not.toHaveBeenCalled();
-    expect(hellocmsMutation).not.toHaveBeenCalled();
+    expect(afConsoleMutation).not.toHaveBeenCalled();
   });
 
   it("prima di un secondo, o senza il tempo di compilazione, risponde come a un invio e non manda niente", async () => {
-    vi.stubEnv("HELLOCMS_URL", "http://localhost:3001");
+    vi.stubEnv("AF_CONSOLE_URL", "http://localhost:3001");
     const missing = formData(CONTACT);
     missing.delete(ELAPSED);
     for (const data of [formData({ ...CONTACT, [ELAPSED]: "300" }), formData({ ...CONTACT, [ELAPSED]: "x" }), missing]) {
       expect(await sendForm("contatti", "it", IDLE, data)).toEqual({ status: "sent" });
     }
     expect(info).not.toHaveBeenCalled();
-    expect(hellocmsMutation).not.toHaveBeenCalled();
+    expect(afConsoleMutation).not.toHaveBeenCalled();
   });
 
   it("senza JavaScript il tempo di compilazione è vuoto, e il messaggio parte", async () => {
@@ -133,19 +133,19 @@ describe("sendForm (D8)", () => {
   });
 
   it("rimanda gli errori accanto ai campi, coi valori, e non manda niente", async () => {
-    vi.stubEnv("HELLOCMS_URL", "http://localhost:3001");
+    vi.stubEnv("AF_CONSOLE_URL", "http://localhost:3001");
     expect(await sendForm("contatti", "it", IDLE, formData({ ...CONTACT, email: "anna@" }))).toEqual({
       status: "invalid",
       errors: { email: "Scrivi un indirizzo email valido, come nome@esempio.it" },
       values: { ...CONTACT, email: "anna@" },
     });
     expect(info).not.toHaveBeenCalled();
-    expect(hellocmsMutation).not.toHaveBeenCalled();
+    expect(afConsoleMutation).not.toHaveBeenCalled();
   });
 
   it("senza CMS manda solo le email: l'avviso nella lingua predefinita, la conferma in quella del visitatore", async () => {
     expect(await sendForm("contatti", "en", IDLE, formData(CONTACT))).toEqual({ status: "sent" });
-    expect(hellocmsMutation).not.toHaveBeenCalled();
+    expect(afConsoleMutation).not.toHaveBeenCalled();
     expect(info.mock.calls.map(([email]) => email).sort()).toEqual([
       [
         "A: anna@example.com",
@@ -171,10 +171,10 @@ describe("sendForm (D8)", () => {
   });
 
   it("col CMS, dopo le email, gli manda il messaggio con etichette e scelte nella lingua predefinita", async () => {
-    vi.stubEnv("HELLOCMS_URL", "http://localhost:3001");
+    vi.stubEnv("AF_CONSOLE_URL", "http://localhost:3001");
     const values = { name: "John", email: "john@example.com", service: "progettazione", budget: "", start: "2026-11-02" };
     expect(await sendForm("preventivo", "en", IDLE, formData({ ...values, privacy: "on" }))).toEqual({ status: "sent" });
-    expect(hellocmsMutation).toHaveBeenCalledExactlyOnceWith(SUBMIT_FORM, {
+    expect(afConsoleMutation).toHaveBeenCalledExactlyOnceWith(SUBMIT_FORM, {
       form: "preventivo",
       locale: "en",
       fields: [
@@ -189,27 +189,27 @@ describe("sendForm (D8)", () => {
     });
     expect(info).toHaveBeenCalledTimes(2);
     expect(Math.max(...info.mock.invocationCallOrder)).toBeLessThan(
-      Math.min(...vi.mocked(hellocmsMutation).mock.invocationCallOrder),
+      Math.min(...vi.mocked(afConsoleMutation).mock.invocationCallOrder),
     );
   });
 
   it("se un'email non parte, il visitatore vede l'errore coi suoi valori, e al CMS non arriva niente", async () => {
-    vi.stubEnv("HELLOCMS_URL", "http://localhost:3001");
+    vi.stubEnv("AF_CONSOLE_URL", "http://localhost:3001");
     // Una porta dove non risponde nessuno
     vi.stubEnv("SMTP_URL", "smtp://127.0.0.1:9");
     vi.stubEnv("MAIL_FROM", "Demo <sito@demo.example>");
     expect(await sendForm("contatti", "it", IDLE, formData(CONTACT))).toEqual({ status: "failed", values: CONTACT });
-    expect(hellocmsMutation).not.toHaveBeenCalled();
+    expect(afConsoleMutation).not.toHaveBeenCalled();
     // Nei log il codice dell'errore, non chi ha scritto
     expect(error).toHaveBeenCalledWith(expect.stringContaining("non sono partite"), expect.objectContaining({ code: "ESOCKET" }));
     expect(JSON.stringify(error.mock.calls)).not.toContain("anna@");
   });
 
   it("se il CMS non risponde, il visitatore vede la conferma e l'errore va nei log", async () => {
-    vi.stubEnv("HELLOCMS_URL", "http://localhost:3001");
-    vi.mocked(hellocmsMutation).mockRejectedValueOnce(new Error("HelloCMS ha risposto 503"));
+    vi.stubEnv("AF_CONSOLE_URL", "http://localhost:3001");
+    vi.mocked(afConsoleMutation).mockRejectedValueOnce(new Error("AF Console ha risposto 503"));
     expect(await sendForm("contatti", "it", IDLE, formData(CONTACT))).toEqual({ status: "sent" });
-    expect(error).toHaveBeenCalledWith(expect.stringContaining("non è arrivato al CMS"), "HelloCMS ha risposto 503");
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("non è arrivato al CMS"), "AF Console ha risposto 503");
   });
 });
 

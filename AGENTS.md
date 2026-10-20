@@ -8,9 +8,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# HelloStandard
+# AF Standard
 
-La base da cui nascono i siti dell'agenzia: un sito Next completo che legge i contenuti da HelloCMS (`../HelloCMS`) o,
+La base da cui nascono i siti dell'agenzia: un sito Next completo che legge i contenuti da AF Console (`../HelloCMS`) o,
 senza CMS, dai file di `content/`. Un sito nuovo nasce copiandolo. È la ricostruzione da zero di
 `../HelloStandard-prototipo`, che vale solo come riferimento funzionale e visivo: il suo codice non si copia né si
 adatta. Il piano è `docs/plan.md`; l'API del CMS è in `../HelloCMS/docs/frontend.md`.
@@ -61,7 +61,7 @@ codice resta sempre vero, una copia invecchia.
 - Niente `any`, e niente `as` per zittire il compilatore (`as const` sì).
 - Ogni query GraphQL sta per intero nel `query.ts` della rotta che la usa, con un nome e il tipo della risposta
   scritto a mano: niente frammenti con nome, pezzi composti o interpolazioni, ciò che cambia passa dalle variabili.
-  `query.ts` esporta solo la stringa e i tipi. Ogni chiamata a `hellocms()` dichiara le aree che legge.
+  `query.ts` esporta solo la stringa e i tipi. Ogni chiamata a `afConsole()` dichiara le aree che legge.
 - La fonte dei dati, CMS o `content/`, si sceglie solo nei posti che il piano elenca (D4): il `load.ts` di ogni
   query, il webhook, l'invio dei moduli, la validazione dell'ambiente. Il resto del codice riceve gli stessi tipi
   dalle due fonti e non sa da dove arrivano.

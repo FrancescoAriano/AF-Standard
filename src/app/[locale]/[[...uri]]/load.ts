@@ -1,6 +1,6 @@
 import { localeOf, parentOf } from "@/i18n/routing";
 import { usesCms } from "@/lib/env";
-import { hellocms } from "@/lib/hellocms";
+import { afConsole } from "@/lib/af-console";
 
 import { readPagina } from "./content";
 import { PAGINA, type PaginaQuery } from "./query";
@@ -12,5 +12,5 @@ import { PAGINA, type PaginaQuery } from "./query";
 export async function loadPagina(uri: string, after: string | null = null): Promise<PaginaQuery> {
   if (!usesCms()) return readPagina(uri, after);
   const variables = { uri, parent: parentOf(uri), language: localeOf(uri).toUpperCase(), after };
-  return hellocms<PaginaQuery>(PAGINA, variables, ["posts", "taxonomies", "media"]);
+  return afConsole<PaginaQuery>(PAGINA, variables, ["posts", "taxonomies", "media"]);
 }

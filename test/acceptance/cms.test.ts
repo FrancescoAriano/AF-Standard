@@ -1,5 +1,5 @@
 // Contro il CMS vero: in locale ../HelloCMS col seed «Demo», nella CI di un sito col CMS il suo progetto. Senza
-// HELLOCMS_URL e HELLOCMS_KEY si salta
+// AF_CONSOLE_URL e AF_CONSOLE_KEY si salta
 
 import { readFileSync } from "node:fs";
 
@@ -13,7 +13,7 @@ import { loadUris } from "@/app/load";
 import { routing } from "@/i18n/routing";
 import { redirects } from "@/lib/config";
 import { contentUris } from "@/lib/content";
-import { hellocms, hellocmsMutation } from "@/lib/hellocms";
+import { afConsole, afConsoleMutation } from "@/lib/af-console";
 import { SUBMIT_FORM } from "@/lib/query";
 
 // Fuori da Next `"use cache"` non c'è, e le sue funzioni vanno a vuoto
@@ -42,7 +42,7 @@ afterEach(() => {
 /** La stessa query dal CMS e da `content/` */
 async function both<T>(load: () => Promise<T>): Promise<[T, T]> {
   const fromCms = await load();
-  vi.stubEnv("HELLOCMS_URL", "");
+  vi.stubEnv("AF_CONSOLE_URL", "");
   const fromContent = await load();
   vi.unstubAllEnvs();
   return [fromCms, fromContent];
@@ -68,7 +68,7 @@ const hrefsSchema = z.object({
   archive: z.object({ filters: linksSchema }),
 });
 
-describe.skipIf(!process.env.HELLOCMS_URL || !process.env.HELLOCMS_KEY)("HelloCMS", () => {
+describe.skipIf(!process.env.AF_CONSOLE_URL || !process.env.AF_CONSOLE_KEY)("AF Console", () => {
   it.each(routing.locales)("risponde alla query Layout in %s, con un popup e un marquee", async (locale) => {
     const { generalSettings, popups, marquees } = await loadLayout(locale);
     expect(generalSettings.title).toBeTruthy();
@@ -77,7 +77,7 @@ describe.skipIf(!process.env.HELLOCMS_URL || !process.env.HELLOCMS_KEY)("HelloCM
   });
 
   it("ha le lingue di routing.ts, con la stessa predefinita", async () => {
-    const { languages, defaultLanguage } = await hellocms<LanguagesQuery>(LANGUAGES, {}, ["project"]);
+    const { languages, defaultLanguage } = await afConsole<LanguagesQuery>(LANGUAGES, {}, ["project"]);
     expect(languages.map(({ code }) => code.toLowerCase())).toEqual(routing.locales);
     expect(defaultLanguage.code.toLowerCase()).toBe(routing.defaultLocale);
   });
@@ -113,7 +113,7 @@ describe.skipIf(!process.env.HELLOCMS_URL || !process.env.HELLOCMS_KEY)("HelloCM
   // Un messaggio vero finirebbe nella posta del cliente, e lo slug il CMS lo cerca solo dopo aver validato i campi: un
   // messaggio vuoto prova la mutation contro lo schema senza scrivere niente
   it("accetta la mutation SubmitForm, e rifiuta un messaggio vuoto senza salvarlo", async () => {
-    await expect(hellocmsMutation(SUBMIT_FORM, { form: "contatti", locale: "it", fields: [] })).rejects.toThrow(
+    await expect(afConsoleMutation(SUBMIT_FORM, { form: "contatti", locale: "it", fields: [] })).rejects.toThrow(
       "Il messaggio è vuoto",
     );
   });

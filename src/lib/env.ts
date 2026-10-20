@@ -7,9 +7,9 @@ import { forms } from "./config";
 
 /** Le variabili del CMS, che servono solo col CMS (D4) */
 const cmsSchema = z.object({
-  HELLOCMS_URL: z.url(),
-  HELLOCMS_KEY: z.string().startsWith("hcms_"),
-  HELLOCMS_WEBHOOK_SECRET: z.string().min(1),
+  AF_CONSOLE_URL: z.url(),
+  AF_CONSOLE_KEY: z.string().startsWith("afc_"),
+  AF_CONSOLE_WEBHOOK_SECRET: z.string().min(1),
 });
 
 /** L'SMTP del sito e il mittente delle email dei moduli (D8) */
@@ -19,12 +19,12 @@ const mailSchema = z.object({
 });
 
 /**
- * Con `HELLOCMS_URL` il sito legge il CMS, senza legge `content/` (D4). È la sola scelta della fonte, e la si fa solo
+ * Con `AF_CONSOLE_URL` il sito legge il CMS, senza legge `content/` (D4). È la sola scelta della fonte, e la si fa solo
  * nei quattro posti del piano: il `load.ts` di ogni query, il webhook, l'invio dei moduli e `validateEnv()` qui sotto
  * (lo prova test/unit/queries.test.ts)
  */
 export function usesCms(): boolean {
-  return Boolean(process.env.HELLOCMS_URL);
+  return Boolean(process.env.AF_CONSOLE_URL);
 }
 
 /** Le variabili del CMS, già validate all'avvio da `validateEnv()` */
@@ -61,12 +61,12 @@ export function validateEnv(): void {
     check(cmsSchema, "Variabili d'ambiente del CMS");
   } else {
     if (!existsSync(path.join(process.cwd(), "content", "site.json"))) {
-      throw new Error("Senza HELLOCMS_URL il sito legge content/, ma content/site.json non c'è");
+      throw new Error("Senza AF_CONSOLE_URL il sito legge content/, ma content/site.json non c'è");
     }
     // Senza CMS un messaggio sono le sue email: un modulo senza avviso lo perderebbe
     for (const [slug, { emails }] of Object.entries(forms)) {
       if (!Object.values(emails).some((email) => "to" in email)) {
-        throw new Error(`Senza HELLOCMS_URL ogni modulo vuole un avviso (to), e «${slug}» non ce l'ha`);
+        throw new Error(`Senza AF_CONSOLE_URL ogni modulo vuole un avviso (to), e «${slug}» non ce l'ha`);
       }
     }
   }

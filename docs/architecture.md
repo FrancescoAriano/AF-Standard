@@ -1,4 +1,4 @@
-# HelloStandard — architettura
+# AF Standard — architettura
 
 Com'è il sito oggi. Le decisioni e il loro perché stanno in `docs/plan.md` (citate come D1…D16), la storia in
 `docs/journal.md`. Un pattern canonico qui è un rimando al file che fa da modello: il file resta vero, una copia no.
@@ -12,7 +12,7 @@ con `@tailwindcss/turbopack`: le impostazioni di `create-next-app` 16.4, col cod
 | ------------- | -------------------------------------------------------------------------------------------- |
 | `next-intl`             | lingue, indirizzi col prefisso e testi di `messages/` (D7)                                   |
 | `zod`                   | la validazione ai confini: ambiente, `config/`, `content/`, webhook, moduli (Zod mini nel browser) |
-| `server-only`           | fa fallire la build se `hellocms.ts`, `content.ts` o `forms.ts` finiscono in un componente client |
+| `server-only`           | fa fallire la build se `af-console.ts`, `content.ts` o `forms.ts` finiscono in un componente client |
 | `nodemailer`            | le email dei moduli dall'SMTP del sito (D8), coi tipi di `@types/nodemailer`                   |
 | `@vercel/analytics`     | `<Analytics />` nel layout: le visite di Vercel Web Analytics, senza cookie (D9)               |
 | `@vercel/speed-insights` | `<SpeedInsights />` nel layout: i Core Web Vitals di chi visita, senza cookie (D9)            |
@@ -95,7 +95,7 @@ src/
   lib/
     env.ts                      gli schemi dell'ambiente, usesCms(), cmsEnv(), mailEnv(), validateEnv()
     config.ts                   gli schemi dei JSON di config/, letti all'import
-    hellocms.ts                 la chiamata all'API, in cache coi tag, e la mutation fuori cache
+    af-console.ts                 la chiamata all'API, in cache coi tag, e la mutation fuori cache
     query.ts                    la mutation SubmitForm, che non ha una rotta
     form-schema.ts              lo schema dei valori di un modulo, nel server e nel browser
     forms.ts                    i testi dei moduli, i campi per submitForm, le email
@@ -128,11 +128,11 @@ Non c'è `src/app/layout.tsx`: il layout radice è quello di `[locale]`, come vu
 
 ## Le due fonti
 
-La fonte viene dall'ambiente: con `HELLOCMS_URL` il CMS, senza `content/` (D4). `usesCms()` si chiama solo nel
+La fonte viene dall'ambiente: con `AF_CONSOLE_URL` il CMS, senza `content/` (D4). `usesCms()` si chiama solo nel
 `load.ts` di ogni query, nel webhook, nell'invio dei moduli (`src/lib/form-action.ts`) e in `validateEnv()`, e
 `test/unit/queries.test.ts` lo prova. Rotte e componenti ricevono lo stesso tipo dalle due fonti.
 
-- **Col CMS**: `hellocms<T>(query, variables, tags)` (`src/lib/hellocms.ts`) è una funzione `"use cache"` con
+- **Col CMS**: `afConsole<T>(query, variables, tags)` (`src/lib/af-console.ts`) è una funzione `"use cache"` con
   `cacheLife("max")` e `cacheTag()` delle aree dichiarate, obbligatorie. Una risposta senza `data`, con `errors` o non
   `2xx` lancia, e non resta in cache, come una che non arriva in 10 s (`AbortSignal.timeout`): un CMS fermo non tiene
   ferme build, pagine, webhook e moduli. Il webhook scade le aree con `revalidateTag(tag, { expire: 0 })`.
@@ -395,7 +395,7 @@ sito senza moduli può non avere l'informativa; dove un'etichetta ha il tag, `me
   (`ELAPSED`, che il form scrive all'invio coi millisecondi dalla sua comparsa) che manca o è sotto `MIN_ELAPSED`, un
   secondo; vuoto è un invio senza JavaScript, e passa. Poi lo schema, con gli errori e i valori rimandati; le email
   tutte insieme, e se una non parte lo stato `failed` coi valori e niente al CMS; infine, col CMS, `submitForm` con
-  `hellocmsMutation()`, il cui errore va nei log. Nei log va solo ciò che non dice chi ha scritto: dell'SMTP codice e
+  `afConsoleMutation()`, il cui errore va nei log. Nei log va solo ciò che non dice chi ha scritto: dell'SMTP codice e
   comando (l'errore intero ha gli indirizzi), del CMS il messaggio. Etichette e scelte vanno al CMS e negli avvisi nella
   lingua predefinita (`submissionFields()`), la lingua del visitatore in `locale`.
 - **Le email** (`sendEmails()`): un avviso va agli indirizzi di `to`, nella lingua predefinita, col suo testo, le righe
@@ -784,8 +784,8 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
 
 ## Ambiente e controlli
 
-Le variabili sono in `.env.example`, e `validateEnv()` le controlla all'avvio: col CMS `HELLOCMS_URL`, `HELLOCMS_KEY`
-(`hcms_…`) e `HELLOCMS_WEBHOOK_SECRET`; senza CMS deve esserci `content/site.json`, e ogni modulo vuole un avviso; in
+Le variabili sono in `.env.example`, e `validateEnv()` le controlla all'avvio: col CMS `AF_CONSOLE_URL`, `AF_CONSOLE_KEY`
+(`afc_…`) e `AF_CONSOLE_WEBHOOK_SECRET`; senza CMS deve esserci `content/site.json`, e ogni modulo vuole un avviso; in
 produzione, o con `SMTP_URL`, servono `SMTP_URL` (`smtp://` o `smtps://`) e `MAIL_FROM`. Se mancano il server non si
 prepara: risponde 500 a tutto e scrive nei log le variabili che mancano. `validateEnv()` non gira nella build, che
 quindi non vuole l'SMTP; `npm start` in locale sì. Di quelle che Vercel dà da sé il sito legge
@@ -798,8 +798,8 @@ Su Vercel le funzioni hanno i file di `content/`: Next li traccia da sé dalle l
 i `.nft.json` della build), senza `outputFileTracingIncludes`.
 
 `npm run check` è lint senza avvisi, `next typegen` con `tsc` e Vitest. Vitest legge il `.env` come Next, così il
-test col CMS gira quando `HELLOCMS_URL` e `HELLOCMS_KEY` ci sono, e si salta senza. `npm run test:e2e` è Playwright
-(`playwright.config.ts`): fa la build senza CMS (`HELLOCMS_URL` vuota vince sul `.env`) e la avvia sulla 3100, con
+test col CMS gira quando `AF_CONSOLE_URL` e `AF_CONSOLE_KEY` ci sono, e si salta senza. `npm run test:e2e` è Playwright
+(`playwright.config.ts`): fa la build senza CMS (`AF_CONSOLE_URL` vuota vince sul `.env`) e la avvia sulla 3100, con
 l'SMTP finto di `test/e2e/smtp.mts` sulla 2525, che rifiuta gli indirizzi di `rifiuta.example`; prova i tre browser.
 La build ha il lucchetto di `instant()` (`EXPOSE_TESTING_API=1` accende `experimental.exposeTestingApiInProductionBuild`
 in `next.config.ts`), che una build di Vercel non ha mai.
@@ -812,7 +812,7 @@ Firefox non apre un contesto che scrive `localStorage` con JavaScript spento, qu
 senza memoria (`withoutJavaScript`). axe-core gira con «riduci movimento», sullo stato finale della pagina: senza,
 misurerebbe un'entrata a metà dissolvenza, e salterebbe i blocchi che aspettano trasparenti sotto lo schermo. La CI
 (`.github/workflows/ci.yml`) fa `check`, poi installa i browser e fa `test:e2e`, che contiene la build senza CMS. Passa
-ai passi `HELLOCMS_URL` dalle variabili del repository, `HELLOCMS_KEY` e `HELLOCMS_WEBHOOK_SECRET` dai segreti: nel
+ai passi `AF_CONSOLE_URL` dalle variabili del repository, `AF_CONSOLE_KEY` e `AF_CONSOLE_WEBHOOK_SECRET` dai segreti: nel
 modello sono vuote, un sito col CMS le imposta.
 
 ## Prestazioni

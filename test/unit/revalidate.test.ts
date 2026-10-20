@@ -18,9 +18,9 @@ function call(body: unknown, authorization: string | null = `Bearer ${SECRET}`):
 }
 
 beforeEach(() => {
-  vi.stubEnv("HELLOCMS_URL", "http://localhost:3001");
-  vi.stubEnv("HELLOCMS_KEY", "hcms_chiave");
-  vi.stubEnv("HELLOCMS_WEBHOOK_SECRET", SECRET);
+  vi.stubEnv("AF_CONSOLE_URL", "http://localhost:3001");
+  vi.stubEnv("AF_CONSOLE_KEY", "afc_chiave");
+  vi.stubEnv("AF_CONSOLE_WEBHOOK_SECRET", SECRET);
 });
 
 afterEach(() => {
@@ -54,7 +54,7 @@ describe("POST /api/revalidate", () => {
   });
 
   it("risponde 404 senza CMS", async () => {
-    vi.stubEnv("HELLOCMS_URL", "");
+    vi.stubEnv("AF_CONSOLE_URL", "");
     expect((await call({ tags: ["posts"] })).status).toBe(404);
     expect(revalidateTag).not.toHaveBeenCalled();
   });

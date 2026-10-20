@@ -1,7 +1,7 @@
 import type { Locale } from "next-intl";
 
 import { productionUrl, usesCms } from "@/lib/env";
-import { hellocms } from "@/lib/hellocms";
+import { afConsole } from "@/lib/af-console";
 
 import { readLayout } from "./content";
 import { LAYOUT, type LayoutQuery } from "./query";
@@ -12,7 +12,7 @@ import { LAYOUT, type LayoutQuery } from "./query";
  */
 export async function loadLayout(locale: Locale): Promise<LayoutQuery> {
   const layout = usesCms()
-    ? await hellocms<LayoutQuery>(LAYOUT, { language: locale.toUpperCase() }, ["project", "details", "posts", "media"])
+    ? await afConsole<LayoutQuery>(LAYOUT, { language: locale.toUpperCase() }, ["project", "details", "posts", "media"])
     : readLayout(locale);
   const url = layout.generalSettings.url ?? productionUrl();
   return { ...layout, generalSettings: { ...layout.generalSettings, url } };
