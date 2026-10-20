@@ -4,7 +4,7 @@
   "template": "Pagina",
   "seo": {
     "title": "Note legali · Demo",
-    "metaDesc": "I dati societari di Demo Srl: sede legale, partita IVA, REA, capitale sociale e recapiti."
+    "metaDesc": "I dati societari di Demo Srl: sede legale, partita IVA, Registro delle imprese, capitale sociale e recapiti."
   },
   "translations": [
     "/en/legal-notice/"
@@ -13,6 +13,6 @@
     "titolo": "Note legali"
   },
   "contenuto": {
-    "testo": "<p>Ultima modifica: 19 ottobre 2026</p><p>Le informazioni sulla società che gestisce questo Sito Web, ai sensi dell&#39;art. 7 del D.Lgs. 9 aprile 2003, n. 70, e dell&#39;art. 2250 del Codice civile.</p><h2>La società</h2><ul><li><strong>Denominazione</strong>: Demo Srl</li><li><strong>Sede legale</strong>: Via Roma 1, 20121 Milano (MI)</li><li><strong>P.IVA e C.F.</strong>: 00000000000</li><li><strong>REA</strong>: MI-0000000</li><li><strong>Capitale sociale</strong>: € 10.000,00 i.v.</li></ul><h2>Contatti</h2><ul><li><strong>Email</strong>: <a href=\"mailto:info@demo.example\">info@demo.example</a></li><li><strong>PEC</strong>: <a href=\"mailto:demo@pec.demo.example\">demo@pec.demo.example</a></li><li><strong>Telefono</strong>: <a href=\"tel:+39020000000\">+39 02 0000000</a></li></ul><p>Demo Srl non esercita una professione regolamentata.</p>"
+    "testo": "<p>Ultima modifica: 20 ottobre 2026</p><p>I dati della società che gestisce questo sito (art. 7 del D.Lgs. 9 aprile 2003, n. 70, e art. 2250 del Codice civile).</p><h2>La società</h2><ul><li><strong>Denominazione</strong>: Demo Srl</li><li><strong>Sede legale</strong>: Via Roma 1, 20121 Milano (MI)</li><li><strong>P.IVA, C.F. e iscrizione al Registro delle imprese di Milano Monza Brianza Lodi</strong>: 00000000000</li><li><strong>Capitale sociale</strong>: € 10.000,00 i.v.</li></ul><h2>Contatti</h2><ul><li><strong>Email</strong>: <a href=\"mailto:info@demo.example\">info@demo.example</a></li><li><strong>Telefono</strong>: <a href=\"tel:+39020000000\">+39 02 0000000</a></li></ul>"
   }
 }

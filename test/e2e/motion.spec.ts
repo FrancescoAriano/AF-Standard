@@ -310,7 +310,8 @@ test.describe("il righello", () => {
         ((element.getBoundingClientRect().top + scrollY) / document.documentElement.scrollHeight) * innerHeight,
     );
     await expect.poll(async () => Math.abs(((await ends())[0]?.y ?? 0) - expected)).toBeLessThan(2);
-    await page.mouse.move(viewport.width / 2, viewport.height / 2);
+    // Al bordo sinistro: un titolo lungo della panoramica, come quello degli annunci, passa la metà dello schermo
+    await page.mouse.move(20, viewport.height / 2);
     await expect(overview).toHaveCSS("opacity", "0");
   });
 

@@ -771,8 +771,9 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     Misura prima del primo disegno (`useLayoutEffect`), perché il piede cambierebbe altezza dopo l'idratazione, e scala
     il carattere a ogni cambio del blocco o della riga (`ResizeObserver`); senza JavaScript va a capo.
 - **Le altre pagine**:
-  - `ScrollProgress` (articoli e template Pagina): la barra d'accento sotto il marquee, `scaleX` dallo scroll della
-    pagina; con «riduci movimento» lo segue lo stesso, perché dice dove si è, come la barra di scorrimento;
+  - `ScrollProgress` (articoli; il template Pagina no, scelta dell'utente): la barra d'accento sotto il marquee,
+    `scaleX` dallo scroll della pagina; con «riduci movimento» lo segue lo stesso, perché dice dove si è, come la barra
+    di scorrimento;
   - `ParallaxImage` (l'immagine in evidenza di un articolo, la foto in cima a Contatti con `parallax` di `Hero`):
     l'immagine, più alta della cornice del 30%, scende del 15% mentre la cornice esce in alto. Prima sta ferma, quindi
     l'HTML del server è già giusto e l'idratazione non la sposta;

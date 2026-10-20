@@ -2,8 +2,8 @@
 
 Stato: **v1** (2026-10-09): decisioni chiuse con l'utente; completate tutte le fasi, da S1 a S11. Il 2026-10-19 sono
 entrate le estensioni e le correzioni di AB Strength e Martina Bussolino (D11, D12, D15, §3), e i testi legali di
-Martina, adattati a «Demo». Il
-CMS che il sito legge sta in `../HelloCMS/docs/plan.md` (decisioni) e in `../HelloCMS/docs/frontend.md` (l'API).
+Martina, adattati a «Demo», riscritti il 2026-10-20 sulla legge e sulla privacy policy di iubenda (§3). Il CMS che il
+sito legge sta in `../HelloCMS/docs/plan.md` (decisioni) e in `../HelloCMS/docs/frontend.md` (l'API).
 
 ## 0. Come si usa
 
@@ -529,11 +529,31 @@ clic in `OfficeMap`, dalle coordinate dell'anagrafica, e `domande` (`titolo`, `e
 
 **Note legali**, **Privacy Policy** e **Cookie Policy** (template Pagina, il template generico di ogni altra pagina, a
 `/note-legali/`, `/privacy-policy/` e `/cookie-policy/`): `hero` senza immagine, `contenuto` (`testo`, testo formattato,
-in `RichText`), `ScrollProgress`. **Scelta dell'utente** (2026-10-19): i testi sono quelli riletti di Martina Bussolino,
-adattati a ciò che il modello fa (Vercel per hosting, statistiche, velocità e Firewall; Aruba per la posta; i due
-moduli; l'archivio delle richieste nel CMS; la mappa di Google a due clic; WhatsApp e i social; il popup in
-`localStorage`), con l'HTML che il CMS sa rendere: le schede dei servizi sono elenchi con l'etichetta in grassetto.
-Le Note legali hanno i dati della società (D.Lgs. 70/2003, art. 7), fittizi come «Demo».
+in `RichText`). **Scelte dell'utente** (2026-10-20), con l'HTML che il CMS sa rendere (elenchi con l'etichetta in
+grassetto); Privacy e Cookie Policy restano due pagine, la spunta «Ho letto» resta nei moduli, e la barra di quanto si è
+letto (`ScrollProgress`) resta all'Articolo, come nei tre siti:
+
+- la Privacy Policy ha almeno ciò che scrive la privacy policy generata da iubenda, con la sua struttura e il suo
+  linguaggio: Riepilogo, Titolare, Tipologie di Dati, Modalità e luogo, Finalità, i Dettagli per finalità e servizio
+  (Contattare l'Utente col modulo e il contatto diretto; Gestione contatti e invio di messaggi con Aruba Webmail;
+  Hosting ed infrastruttura backend con Vercel; Statistica con Web Analytics e Speed Insights; Visualizzazione di
+  contenuti da piattaforme esterne con la mappa; Interazione con le piattaforme di live chat con WhatsApp), gli
+  annunci, la Cookie Policy, le Ulteriori informazioni per gli utenti nell'Unione Europea e sul trattamento, le
+  Definizioni. In più di iubenda, per ogni servizio, base giuridica, conservazione e trasferimento, e i dettagli veri
+  del sito: WhatsApp è un link e non il widget che iubenda presuppone, la mappa si carica solo col clic, e il modulo
+  non chiede un consenso, quindi l'«acconsente» di iubenda diventa «li comunica». Niente DPO né PEC;
+- la Cookie Policy (art. 122 del Codice privacy e Linee guida cookie del Garante del 10 giugno 2021) ha gli strumenti
+  tecnici (il popup in `localStorage`, la verifica di sicurezza di Vercel, Web Analytics e Speed Insights), la mappa a
+  due clic, i link ai social, come cancellare i dati e il titolare. Non c'è un banner: l'unico consenso è il clic che
+  carica la mappa;
+- le Note legali hanno i dati che chiede la forma giuridica di chi gestisce il sito, fittizi come «Demo»: per una
+  società denominazione, sede legale, P. IVA, ufficio e numero del Registro delle imprese, capitale versato e il socio
+  unico, se c'è (D.Lgs. 70/2003, art. 7, e Codice civile, art. 2250); per un'impresa individuale nome, sede, P. IVA e
+  REA; per una professione con albo, in più, titolo e Stato che l'ha rilasciato, albo col numero e Ordine, e il codice
+  deontologico col link; per una professione senza albo il rimando alla Legge 14 gennaio 2013, n. 4. Sempre email e
+  telefono, la PEC no.
+
+I testi di «Demo» sono anche in `scripts/demo-legal.ts` di AF Console, per il seed: un testo cambiato si ricopia lì.
 
 **404**: «Questa pagina non c'è» in `SplitText`, e il ritorno alla home in `DisperseLink`, con testata e piede.
 

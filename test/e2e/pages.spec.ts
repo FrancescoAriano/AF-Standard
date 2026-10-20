@@ -211,6 +211,14 @@ test.describe("un piede più alto dello schermo", () => {
   });
 });
 
+test("Note legali, Privacy e Cookie Policy non hanno la barra di quanto si è letto (scelta dell'utente)", async ({ page }) => {
+  for (const path of ["/note-legali/", "/privacy-policy/", "/cookie-policy/"]) {
+    await page.goto(path);
+    await ready(page);
+    await expect(page.locator("[data-progress]"), path).toHaveCount(0);
+  }
+});
+
 test.describe("l'articolo", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/blog/nuova-sede/");

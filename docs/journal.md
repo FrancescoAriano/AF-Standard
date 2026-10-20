@@ -17,6 +17,22 @@ Modello:
 
 ---
 
+## 2026-10-20 · Dopo S11 — I testi legali sulla legge e sulla privacy policy di iubenda
+
+- **Fatto**: dalla richiesta dell'utente. Note legali e Cookie Policy, in it ed en, dicono solo ciò che chiede la legge
+  (D.Lgs. 70/2003, art. 7; Codice civile, art. 2250; Codice privacy, art. 122, con le Linee guida cookie del Garante):
+  escono PEC, REA e la frase sulla professione regolamentata, e le Note legali per forma giuridica sono nel §3. La
+  Privacy Policy ha almeno ciò che scrive quella generata da iubenda, con la sua struttura e il suo linguaggio, e per
+  ogni servizio i dettagli veri del sito. Copiati in `scripts/demo-legal.ts` di AF Console, dove il test che li rende
+  torna lo stesso HTML. Nel righello di `motion.spec.ts` il mouse esce dal bordo sinistro: il titolo degli annunci
+  passa la metà dello schermo. Il template Pagina non ha più `ScrollProgress`, come i tre siti: resta all'Articolo, e
+  `pages.spec.ts` prova che nei tre testi non c'è. Verde nei tre motori.
+- **Deviazioni dal piano**: §3, scelte dell'utente: Privacy e Cookie Policy restano due pagine, e la spunta «Ho letto»
+  resta nei moduli.
+- **Pattern nuovi**: nessuno.
+- **Debiti**: il progetto «Demo» del CMS locale ha i testi di prima finché non si rifà dal seed.
+- **Per la prossima sessione**: Zenfit, AB Strength e Martina Bussolino hanno gli stessi testi, adattati.
+
 ## 2026-10-19 · Nome — HelloStandard diventa AF Standard
 
 - **Fatto**: il modello dei siti si chiama AF Standard e il CMS AF Console. Le variabili sono `AF_CONSOLE_URL`,
