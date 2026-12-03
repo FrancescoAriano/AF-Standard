@@ -41,6 +41,19 @@ test.describe("il popup", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
+  test("un clic dentro lo lascia aperto, uno fuori lo chiude, e non torna", async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    await popup(page).getByRole("heading").click();
+    await expect(popup(page)).toBeVisible();
+    // Sullo sfondo, in alto a sinistra
+    await page.mouse.click(8, 8);
+    await expect(popup(page)).toBeHidden();
+    await page.reload();
+    await ready(page);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
   test("il suo link lo chiude e porta alla pagina", async ({ page }) => {
     await page.goto("/");
     await ready(page);

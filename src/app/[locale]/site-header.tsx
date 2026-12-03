@@ -2,7 +2,7 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
 import { Header } from "@/components/header";
 import { homePath, routing } from "@/i18n/routing";
-import { addressProps, officeOf, socialProps } from "@/templates/props";
+import { addressLinkProps, officeOf, socialProps } from "@/templates/props";
 
 import type { Translation } from "./[[...uri]]/query";
 import { loadLayout } from "./load";
@@ -45,7 +45,7 @@ export async function SiteHeader({ uri, translations }: Props) {
       menuLabel={t("menu")}
       items={menu.map(({ label, href }) => ({ label, href, current: href === uri }))}
       languages={{ label: t("languages"), items: languages }}
-      address={addressProps(officeOf(details))}
+      address={addressLinkProps(officeOf(details), t("map"), messages.form.newTab)}
       social={socialProps(details.social, messages.footer.social)}
       openLabel={t("openMenu")}
       closeLabel={t("closeMenu")}

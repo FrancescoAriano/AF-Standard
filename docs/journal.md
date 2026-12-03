@@ -17,6 +17,21 @@ Modello:
 
 ---
 
+## 2026-11-08 · Dopo S11 — «Mappa» accanto alla sede, il popup che si chiude da fuori e favicon.ico
+
+- **Fatto**: dalle correzioni dell'utente ad AB Strength e Zenfit, riportate qui. Accanto alla sede del piede e del menu
+  mobile «— Mappa» (`site.map`) porta a Google Maps (`mapsHref()` e `addressLinkProps()` di `src/templates/props.ts`),
+  in una scheda nuova (scelta dell'utente); `menu.spec.ts` ne prova l'indirizzo. Il popup si chiude anche con un clic
+  sullo sfondo, e non torna, come con la X (scelta dell'utente). `src/app/favicon.ico`, 16, 32 e 48 px ridotte da
+  `icon.png`: S1 l'aveva tolto col template, e `/favicon.ico` rispondeva 404 (AB in produzione su Safari non mostrava
+  l'icona).
+- **Deviazioni dal piano**: nessuna.
+- **Pattern nuovi**: nessuno.
+- **Debiti**: nessuno.
+- **Per la prossima sessione**: un luogo nuovo da mostrare (Contatti, una sede in più) ha accanto «— Mappa» con
+  `mapsHref()`, in una scheda nuova come gli altri.
+  Next è ancora 16.4.0, con le falle che i siti hanno chiuso con 16.4.2: `next build` si ferma.
+
 ## 2026-10-20 · Dopo S11 — I testi legali sulla legge e sulla privacy policy di iubenda
 
 - **Fatto**: dalla richiesta dell'utente. Note legali e Cookie Policy, in it ed en, dicono solo ciò che chiede la legge

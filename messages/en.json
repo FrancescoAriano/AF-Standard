@@ -13,7 +13,8 @@
       "retry": "Try again"
     },
     "language": "English",
-    "languages": "Other languages"
+    "languages": "Other languages",
+    "map": "Map"
   },
   "cursor": {
     "open": "Open"

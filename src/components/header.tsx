@@ -13,8 +13,8 @@ type Props = {
   items: { label: string; href: string; current: boolean }[];
   /** Ogni altra lingua, verso la traduzione della pagina o la sua home */
   languages: { label: string; items: { locale: string; name: string; href: string }[] };
-  /** In fondo al menu mobile: la sede, in una riga, e i social */
-  address: string | null;
+  /** In fondo al menu mobile: la sede, in una riga col link a Google Maps accanto, e i social */
+  address: { label: string; map: { label: string; href: string; newTab: string } } | null;
   social: { label: string; href: string }[];
   /** I nomi dei bottoni che aprono e chiudono il menu mobile */
   openLabel: string;

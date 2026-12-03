@@ -21,7 +21,7 @@ import { routing } from "@/i18n/routing";
 import { siteMetadata, structuredIds } from "@/lib/metadata";
 import { today } from "@/lib/schedule";
 import {
-  addressProps,
+  addressLinkProps,
   hoursProps,
   hoursSchema,
   mapQuery,
@@ -146,7 +146,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             name={name}
             legalName={details.legalName ?? name}
             vatNumber={details.vatNumber && t("footer.vatNumber", { vatNumber: details.vatNumber })}
-            address={addressProps(office)}
+            address={addressLinkProps(office, t("site.map"), t("form.newTab"))}
             hours={hoursProps(details.openingHours, locale)}
             email={details.email}
             phone={details.phone}

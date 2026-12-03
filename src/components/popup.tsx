@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import Image from "next/image";
-import { useId, useLayoutEffect, useRef } from "react";
+import { type MouseEvent, useId, useLayoutEffect, useRef } from "react";
 
 import { raiseTopLayer } from "@/lib/top-layer";
 
@@ -31,6 +31,12 @@ function closed(id: string) {
   }
 }
 
+/** Se il puntatore sta fuori dal riquadro del dialog, sullo sfondo: anche lo sfondo, per il browser, è il dialog */
+function outside(event: MouseEvent<HTMLDialogElement>) {
+  const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+  return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+}
+
 function remember(id: string) {
   try {
     localStorage.setItem(key(id), "closed");
@@ -42,12 +48,14 @@ function remember(id: string) {
 /**
  * Il popup del giorno (D13), che il server ha scelto ed è già nell'HTML: il browser decide solo se aprirlo. Un
  * `<dialog>` modale, che porta il focus alla X, rende inerte la pagina e chiude con Esc; compare e sparisce in
- * dissolvenza (`globals.css`). Chiuso con la X, con Esc o col suo link non torna: lo ricorda `localStorage` con l'id
- * del contenuto, una memoria che nasce dal «chiudi» del visitatore e non un cookie. Il link lo chiude prima di
+ * dissolvenza (`globals.css`). Chiuso con la X, con Esc, col suo link o con un clic fuori non torna: lo ricorda
+ * `localStorage` con l'id del contenuto, una memoria che nasce dal «chiudi» del visitatore e non un cookie. Il link lo chiude prima di
  * navigare, così la tenda del velo scende su una pagina libera
  */
 export function Popup({ id, title, text, image, link, closeLabel }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  // Se il clic è cominciato sullo sfondo: uno cominciato dentro, come selezionando il testo, e finito fuori non chiude
+  const pressed = useRef(false);
   const heading = useId();
 
   // Quando Next nasconde il layout (Activity, passando a un'altra lingua) si chiude senza ricordarlo, e tornando si
@@ -72,6 +80,14 @@ export function Popup({ id, title, text, image, link, closeLabel }: Props) {
       aria-labelledby={heading}
       // Esc lo chiude da sé
       onCancel={() => remember(id)}
+      onMouseDown={(event) => {
+        pressed.current = outside(event);
+      }}
+      onClick={(event) => {
+        const started = pressed.current;
+        pressed.current = false;
+        if (started && outside(event)) dismiss();
+      }}
       // Il browser lo tiene dentro lo schermo, e lo fa scorrere se è basso, anche con Lenis fermo
       data-lenis-prevent
       className="m-auto w-lg overscroll-contain border-0 bg-background p-0 text-foreground backdrop:bg-black/60"

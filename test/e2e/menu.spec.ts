@@ -39,7 +39,13 @@ test("col mouse si apre, la fascia segue il punto sulle voci, e si chiude con la
   await expect(menu(page)).toBeVisible();
   await expect(menu(page).getByRole("button", { name: "Chiudi il menu" })).toBeFocused();
   await expect(entries(page).getByRole("link", { name: "Blog" })).toHaveAttribute("aria-current", "page");
+  // La sede, e accanto «Mappa», che porta a Google Maps dalle coordinate in una scheda nuova
   await expect(menu(page).getByText("Via Roma 1, 20121 Milano (MI)")).toBeVisible();
+  await expect(menu(page).getByRole("link", { name: "Mappa" })).toHaveAttribute(
+    "href",
+    "https://www.google.com/maps/search/?api=1&query=45.4642%2C9.19",
+  );
+  await expect(menu(page).getByRole("link", { name: "Mappa" })).toHaveAttribute("target", "_blank");
   await expect(menu(page).getByRole("link", { name: "Instagram" })).toBeVisible();
 
   await entries(page).getByRole("link", { name: "Contatti" }).hover();

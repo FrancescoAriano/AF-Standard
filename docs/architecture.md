@@ -54,6 +54,8 @@ src/
   app/
     globals.css                 i token del design (D10), la riga dei link, le entrate e lo stato del velo (D11, D12)
     icon.png · apple-icon.png   le icone del sito, file di Next; icon.png è anche il logo del JSON-LD
+    favicon.ico                 icon.png a 16, 32 e 48 px: risponde a /favicon.ico, che Safari e altri client
+                                chiedono da sé
     share-image.png             l'immagine di condivisione del sito, importata dai metadati (vedi SEO)
     global-error.tsx            al posto del layout radice quando si rompe lui, coi testi di `site.error`
     query.ts · load.ts          le query Uris (Q12) e TermUris: gli indirizzi del sito, con l'ultima modifica, e gli
@@ -640,16 +642,19 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   `FillButton`. Sta sotto il marquee (`--marquee-height`) e ripete in cima la riga della testata, con le stesse misure,
   e la X tonda d'accento al posto dell'hamburger; porta il focus alla X. Le voci sono numerate, con la pagina aperta in
   accento, al centro dello spazio fra la riga e il fondo (`my-auto`); in fondo sede e social, da `officeOf()`,
-  `addressProps()` e `socialProps()` di `src/templates/props.ts`, che usa anche il piede. La fascia è una copia delle
-  voci coi colori invertiti, ritagliata con `clip-path` intorno al suo centro: col mouse il punto di
-  `src/lib/pointer.ts`, quindi entra ed esce dai bordi dell'elenco con la molla del cursore; con la tastiera il centro
-  della voce del focus, e da una voce all'altra scorre in 0,3 s; col tocco non c'è; con «riduci movimento» sta sulla
-  voce sotto la freccia. Un link a un'altra pagina lascia il menu aperto, la tenda lo copre e lui si chiude quando
+  `addressLinkProps()` e `socialProps()` di `src/templates/props.ts`, che usa anche il piede. Accanto alla sede
+  «— Mappa» (`site.map`) porta a Google Maps (`mapsHref()`, sulle coordinate di `mapQuery()`), in una scheda nuova, con
+  «si apre in una nuova scheda» per i lettori di schermo (scelta dell'utente): sul telefono apre l'app. La fascia è una copia delle voci coi colori invertiti, ritagliata con `clip-path`
+  intorno al suo centro: col mouse il punto di `src/lib/pointer.ts`, quindi entra ed esce dai bordi dell'elenco con la
+  molla del cursore; con la tastiera il centro della voce del focus, e da una voce all'altra scorre in 0,3 s; col tocco
+  non c'è; con «riduci movimento» sta sulla voce sotto la freccia. Un link a un'altra pagina lascia il menu aperto, la tenda lo copre e lui si chiude quando
   Activity nasconde la pagina; se il velo non parte (la pagina aperta, un altro sito, «riduci movimento») si chiude
   subito.
 - **Il popup** (`src/components/popup.tsx`, D13) è il dialog del pattern: il server lo rende chiuso, il browser lo apre
-  se `localStorage` non ha `popup:{id}`, e lo ricorda chiuso con la X, con Esc o col suo link. L'`id` è lo stesso
-  nelle traduzioni.
+  se `localStorage` non ha `popup:{id}`, e lo ricorda chiuso con la X, con Esc, col suo link o con un clic sullo
+  sfondo. Il clic chiude se comincia e finisce fuori dal riquadro: il dialog stesso è anche il suo sfondo, quindi conta
+  dove sta il puntatore, e un clic cominciato dentro, come selezionando il testo, non chiude. L'`id` è lo stesso nelle
+  traduzioni.
 - **Il marquee** (`src/components/marquee.tsx`, D13) è `sticky` in cima, alto `--marquee-height`, che il layout mette
   su `<html>` solo quando c'è un marquee (una classe e non `:has()`, perché Activity tiene nel documento il layout
   nascosto di un'altra lingua). Il server rende una copia del testo; nel browser le copie riempiono la striscia
@@ -753,6 +758,8 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     leggano. Sta fuori dal piede fermo, nello strato della pagina: Motion misura la posizione con `offsetTop`, che per
     un `sticky` è quella ferma, quindi dentro il piede l'invito non vedrebbe lo scroll. È un `<aside>` col suo nome,
     perché fra `<main>` e `<footer>` nessun contenuto resti fuori da un landmark;
+  - la sede, sotto la ragione sociale, con accanto «— Mappa» verso Google Maps, come nel menu mobile
+    (`addressLinkProps()`);
   - email e telefono sono `DisperseLink`: col mouse o col focus le lettere si sparpagliano in 0,75 s, in CSS; le mosse
     vengono da una formula sull'indice, le prime e le ultime più lontano. Il nome lo legge l'`aria-label`; con «riduci
     movimento» il testo si sottolinea. Lo stesso link sta nei recapiti di Contatti e nel ritorno della 404;

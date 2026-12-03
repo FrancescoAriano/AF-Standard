@@ -20,8 +20,8 @@ type Props = {
   items: { label: string; href: string; current: boolean }[];
   /** Ogni altra lingua, come nella testata */
   languages: { label: string; items: { locale: string; name: string; href: string }[] };
-  /** In fondo: la sede, in una riga, e i social */
-  address: string | null;
+  /** In fondo: la sede, in una riga col link a Google Maps accanto, e i social */
+  address: { label: string; map: { label: string; href: string; newTab: string } } | null;
   social: { label: string; href: string }[];
   /** I nomi dei bottoni che aprono e chiudono il menu */
   openLabel: string;
@@ -197,7 +197,15 @@ export function MobileMenu({ name, homeHref, label, items, languages, address, s
               </motion.ul>
             </nav>
             <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-6 text-sm uppercase tracking-widest">
-              {address && <p className="text-foreground/70">{address}</p>}
+              {address && (
+                <p className="text-foreground/70">
+                  {address.label} —{" "}
+                  <a href={address.map.href} target="_blank" className="link">
+                    {address.map.label}
+                    <span className="sr-only"> ({address.map.newTab})</span>
+                  </a>
+                </p>
+              )}
               {social.length > 0 && (
                 <ul className="flex flex-wrap gap-x-6 gap-y-2">
                   {social.map(({ label, href }) => (

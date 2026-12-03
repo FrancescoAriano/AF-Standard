@@ -48,6 +48,18 @@ export function mapQuery(office: Office | null): string | null {
   return addressProps(office);
 }
 
+/** Un luogo su Google Maps, come lo dà `mapQuery`: sul telefono si apre nella sua app */
+export function mapsHref(query: string) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
+/** La sede in una riga, come `addressProps`, e accanto il link che la apre su Google Maps, come «Mappa» */
+export function addressLinkProps(office: Office | null, map: string, newTab: string) {
+  const label = addressProps(office);
+  const query = mapQuery(office);
+  return label && query ? { label, map: { label: map, href: mapsHref(query), newTab } } : null;
+}
+
 const WEEK = [
   "MONDAY",
   "TUESDAY",

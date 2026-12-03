@@ -34,7 +34,8 @@ type Props = {
   legalName: string;
   /** Già con la sua etichetta, come «P. IVA 01234567890» */
   vatNumber: string | null;
-  address: string | null;
+  /** La sede in una riga, e accanto il link che la apre su Google Maps, come «Mappa» */
+  address: { label: string; map: { label: string; href: string; newTab: string } } | null;
   /** Gli orari, una riga per gruppo di giorni, come `{ days: "Lun–ven", hours: "09:00–18:00" }` */
   hours: { days: string; hours: string }[];
   email: string | null;
@@ -48,7 +49,7 @@ type Props = {
 
 /**
  * Il piede, coi colori della pagina invertiti: email e telefono grandi, che si sparpagliano sotto il mouse, chi è il
- * sito, la sua sede e i suoi orari, i social tondi a cui il punto del cursore si aggancia, le pagine di servizio, il
+ * sito, la sua sede col link a Google Maps, e i suoi orari, i social tondi a cui il punto del cursore si aggancia, le pagine di servizio, il
  * ritorno su, che porta il focus al contenuto come «Salta al contenuto», e in fondo il nome del sito a tutta larghezza,
  * dopo una linea che il mouse piega
  */
@@ -70,7 +71,15 @@ export function Footer({ name, legalName, vatNumber, address, hours, email, phon
           )}
           <p className="mt-4 text-sm">
             <span className="block font-semibold uppercase tracking-widest">{legalName}</span>
-            {address && <span className="block">{address}</span>}
+            {address && (
+              <span className="block">
+                {address.label} —{" "}
+                <a href={address.map.href} target="_blank" className="link">
+                  {address.map.label}
+                  <span className="sr-only"> ({address.map.newTab})</span>
+                </a>
+              </span>
+            )}
             {vatNumber && <span className="block">{vatNumber}</span>}
           </p>
           {hours.length > 0 && <Hours hours={hours} className="text-sm" />}

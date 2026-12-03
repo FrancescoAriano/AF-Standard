@@ -125,6 +125,12 @@ test("la sitemap elenca ogni file di content/, e robots.txt lascia entrare tutti
   expect(await (await request.get("/robots.txt")).text()).toContain("User-Agent: *\nAllow: /");
 });
 
+test("/favicon.ico risponde, per Safari e i client che la chiedono da sé", async ({ request }) => {
+  const icon = await request.get("/favicon.ico");
+  expect(icon.status()).toBe(200);
+  expect(icon.headers()["content-type"]).toBe("image/x-icon");
+});
+
 test("i redirect di «Demo» rispondono 308 e 307, anche senza la barra finale", async ({ request }) => {
   for (const [from, status, to] of [
     ["/chi-siamo/", 308, "/"],
