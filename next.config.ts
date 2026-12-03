@@ -29,6 +29,9 @@ const csp = [
 const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
+    // `next dev` e `next build` avvisano quando una falla di sicurezza tocca la versione installata, e `next upgrade
+    // --agent` aggiorna a quella sicura. È il valore predefinito, scritto come nei siti
+    agentUpgrade: "security",
     // Il lucchetto di `instant()` (`@next/playwright`), solo nella build del test nel browser: mai in produzione
     exposeTestingApiInProductionBuild: process.env.EXPOSE_TESTING_API === "1",
     // Il router indovinerebbe l'albero di una rotta che non ha ancora visto: col catch-all `[[...uri]]` ne nasce un

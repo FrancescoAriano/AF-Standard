@@ -17,6 +17,20 @@ Modello:
 
 ---
 
+## 2026-12-03 · Dopo S11 — Next 16.4.6, zod e nodemailer, per le falle di sicurezza
+
+- **Fatto**: `next`, `eslint-config-next` e `@next/playwright` da 16.4.0 a 16.4.6, e `npm audit fix`: zod 4.6.7 e
+  nodemailer 10.6.3. Gli avvisi toccano Next fino a 16.4.4 (codice remoto dall'ottimizzazione delle immagini con gli
+  SVG e da `use cache`, cache mescolate fra richieste e fra parametri di rotta, cookie HttpOnly esposti sulle rotte
+  Edge), zod fino a 4.6.5 (memoria esaurita da array enormi) e il parser degli indirizzi di nodemailer fino a 10.1.3.
+  `npm audit` non segnala più niente. Verdi `npm run check`, la build, che con 16.4.0 si fermava, e i tre motori.
+  `agentUpgrade: "security"` in `next.config.ts`, come nei siti.
+- **Deviazioni dal piano**: nessuna.
+- **Pattern nuovi**: nessuno.
+- **Debiti**: nessuno.
+- **Per la prossima sessione**: da zod 4.6.6 un array oltre il suo `.max()` dentro una `z.union` dà «Invalid input»
+  al posto del messaggio (AF Console ha dovuto passare a `.nullable()`); qui nessuna union ha array col massimo.
+
 ## 2026-11-08 · Dopo S11 — «Mappa» accanto alla sede, il popup che si chiude da fuori e favicon.ico
 
 - **Fatto**: dalle correzioni dell'utente ad AB Strength e Zenfit, riportate qui. Accanto alla sede del piede e del menu
