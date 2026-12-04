@@ -2,7 +2,7 @@ import type { PageNode } from "@/app/[locale]/[[...uri]]/query";
 import { ExpandGallery } from "@/components/effects/expand-gallery";
 import { Reveal } from "@/components/reveal";
 
-/** 13 · Dal blog: gli articoli scelti nel CMS, in una fila dove quello sotto il mouse si allarga */
+/** 14 · Dal blog: gli articoli scelti nel CMS, in una fila dove quello sotto il mouse si allarga */
 export function BlogSection({ blog }: { blog: PageNode["dalBlog"] }) {
   if (!blog?.articoli?.nodes.length) return null;
   return (

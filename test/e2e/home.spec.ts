@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { ready, settled, tab, uncovered, widest, withoutJavaScript } from "./helpers";
 
-// La Home (§3 del piano), dalla sezione 1 alla 15: ogni scena risponde allo scroll o al mouse, è ferma con «riduci
+// La Home (§3 del piano), dalla sezione 1 alla 16: ogni scena risponde allo scroll o al mouse, è ferma con «riduci
 // movimento», si legge senza JavaScript e non allarga la pagina
 
 /** Scorre fino a una frazione della scena: a 0 la sua cima è in cima allo schermo, a 1 il suo fondo in fondo */
@@ -74,6 +74,8 @@ const brand = (page: Page) =>
 const brandWord = (page: Page) => brand(page).locator("p");
 const clients = (page: Page) => page.locator("section").filter({ hasText: "Alfa · Beta" });
 const clientRows = (page: Page) => clients(page).locator("div[aria-hidden=true]");
+const reviews = (page: Page) =>
+  page.locator("section").filter({ has: page.getByRole("heading", { name: "Dicono di noi" }) });
 const blog = (page: Page) => page.locator("section").filter({ has: page.getByRole("heading", { name: "Dal blog" }) });
 const office = (page: Page) =>
   page.locator("section").filter({ has: page.getByRole("heading", { name: "Vieni a trovarci" }) });
@@ -316,6 +318,37 @@ test.describe("i gesti del mouse e della tastiera", () => {
     });
   });
 
+  test("le recensioni scorrono coi bottoni e con le frecce della tastiera, e la barra si riempie fino in fondo", async ({
+    page,
+  }) => {
+    await scrollInto(reviews(page), 0.5);
+    // Swiper dà a ogni scheda il suo posto, come «2 / 6»
+    const cards = reviews(page).getByRole("group");
+    await expect(cards).toHaveCount(6);
+    const previous = reviews(page).getByRole("button", { name: "Recensione precedente" });
+    const next = reviews(page).getByRole("button", { name: "Recensione successiva" });
+    /** Quanto è piena la barra, da 0 a 1 */
+    const filled = () =>
+      reviews(page)
+        .locator(".swiper-pagination-progressbar-fill")
+        .evaluate((bar) => new DOMMatrix(getComputedStyle(bar).transform).a);
+    // In cima non si torna indietro
+    await expect(previous).toBeDisabled();
+    const start = await filled();
+    await next.click();
+    await expect(cards.nth(1)).toHaveClass(/swiper-slide-active/);
+    await expect(previous).toBeEnabled();
+    await expect.poll(filled).toBeGreaterThan(start);
+    await page.keyboard.press("ArrowLeft");
+    await expect(cards.first()).toHaveClass(/swiper-slide-active/);
+
+    // In fondo l'ultima scheda si vede intera, la barra è piena e non si va più avanti
+    for (let index = 0; index < 5; index++) await page.keyboard.press("ArrowRight");
+    await expect(next).toBeDisabled();
+    await expect(cards.last()).toBeInViewport({ ratio: 1 });
+    await expect.poll(filled).toBe(1);
+  });
+
   test("dal blog, la voce sotto il mouse o col focus si allarga e le altre si stringono", async ({ page, browserName }) => {
     const items = blog(page).getByRole("listitem");
     await items.first().scrollIntoViewIfNeeded();
@@ -540,6 +573,10 @@ test.describe("senza JavaScript", () => {
     for (const image of await gallery(page).getByRole("img").all()) await expect(image).toBeVisible();
     expect((await brand(page).boundingBox())?.height).toBeCloseTo(viewport, 0);
     expect(await width(clientRows(page).first())).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+    // Le recensioni scorrono di lato da sé, senza bottoni
+    await expect(reviews(page).getByRole("figure")).toHaveCount(6);
+    await expect(reviews(page).locator(".swiper")).toHaveCSS("overflow-x", "auto");
+    await expect(reviews(page).getByRole("button")).toHaveCount(0);
     await expect(blog(page).getByRole("link")).toHaveText([/Open day/, /Una nuova sede/, /Dieci anni/, /Come lavoriamo/]);
     await expect(scene(page)).toHaveCSS("mask-image", "none");
     await expect(office(page).getByRole("img", { name: "L'ingresso della sede" })).toBeVisible();

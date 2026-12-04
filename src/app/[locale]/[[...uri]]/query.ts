@@ -201,6 +201,14 @@ export const PAGINA = /* GraphQL */ `
             testo
           }
         }
+        recensioni {
+          titolo
+          elenco {
+            testo
+            nome
+            ruolo
+          }
+        }
         dalBlog {
           titolo
           articoli {
@@ -490,6 +498,7 @@ export type PageNode = {
   galleria: { immagini: { nodes: Image["node"][] } | null } | null;
   marchio: { parola: string | null; immagine: Image | null } | null;
   clienti: { righe: { testo: string }[] | null } | null;
+  recensioni: { titolo: string | null; elenco: { testo: string; nome: string; ruolo: string | null }[] | null } | null;
   /** Gli articoli nell'ordine scelto nel CMS, senza quelli che nella lingua non ci sono */
   dalBlog: { titolo: string | null; articoli: { nodes: Pick<Card, "uri" | "title" | "featuredImage">[] } | null } | null;
   invito: { titolo: string | null; nascosto: string | null; cta: Link | null; secondaria: Link | null } | null;

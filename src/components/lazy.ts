@@ -9,6 +9,7 @@ import { createElement, useEffect, useState } from "react";
 // CSS e precarica il loro JavaScript. Senza `loading` non hanno un `Suspense` loro, che metterebbe il loro HTML in fondo
 // al documento, da spostare con JavaScript: la pagina li aspetta per idratarsi, come quando stavano nei suoi file.
 // ponytail: gli effetti della Home stanno nei file di ogni pagina (8 KB compressi); se crescono, passano da qui
+export const Carousel = dynamic(() => import("./carousel").then((m) => m.Carousel));
 export const Gallery = dynamic(() => import("./gallery").then((m) => m.Gallery));
 export const FormFields = dynamic(() => import("./form/form-fields").then((m) => m.FormFields));
 

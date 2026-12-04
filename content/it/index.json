@@ -314,6 +314,41 @@
       }
     ]
   },
+  "recensioni": {
+    "titolo": "Dicono di noi",
+    "elenco": [
+      {
+        "testo": "Ci hanno ascoltato prima di proporre qualsiasi cosa. In tre mesi gli ordini uscivano in metà tempo.",
+        "nome": "Giulia Ferri",
+        "ruolo": "Direttrice operativa, Alfa"
+      },
+      {
+        "testo": "Un'agenda sola per venti tecnici: oggi sappiamo sempre chi è dove, e i clienti lo sentono.",
+        "nome": "Marco Villa",
+        "ruolo": "Responsabile dell'assistenza, Beta"
+      },
+      {
+        "testo": "Il portale ha tolto di mezzo le email perse: documenti e scadenze stanno in un posto solo.",
+        "nome": "Elena Conti",
+        "ruolo": "Amministrazione, Gamma"
+      },
+      {
+        "testo": "Una formazione concreta: sei mesi dopo le persone usano davvero ciò che hanno imparato.",
+        "nome": "Paolo Riva",
+        "ruolo": "Risorse umane, Delta"
+      },
+      {
+        "testo": "Rispondono in giornata, e quando serve vengono di persona. Non è scontato.",
+        "nome": "Sara Greco",
+        "ruolo": "Titolare, Epsilon"
+      },
+      {
+        "testo": "Lavoriamo insieme da cinque anni, e ogni progetto è partito da una domanda fatta bene.",
+        "nome": "Luca Moretti",
+        "ruolo": "Direttore generale, Zeta"
+      }
+    ]
+  },
   "dalBlog": {
     "titolo": "Dal blog",
     "articoli": [

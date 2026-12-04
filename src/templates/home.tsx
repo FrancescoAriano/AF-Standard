@@ -11,6 +11,7 @@ import { ManifestoSection } from "./home/manifesto";
 import { MethodSection } from "./home/method";
 import { NumbersSection } from "./home/numbers";
 import { OfficeSection } from "./home/office";
+import { ReviewsSection } from "./home/reviews";
 import { ServicesSection } from "./home/services";
 import { VisionSection } from "./home/vision";
 import { WordsSection } from "./home/words";
@@ -35,6 +36,7 @@ export function HomeTemplate({ page }: { page: PageNode }) {
       <GallerySection gallery={page.galleria} />
       <BrandSection brand={page.marchio} />
       <ClientsSection clients={page.clienti} />
+      <ReviewsSection reviews={page.recensioni} />
       <BlogSection blog={page.dalBlog} />
       <OfficeSection office={page.sede} />
       <InviteSection invite={page.invito} />

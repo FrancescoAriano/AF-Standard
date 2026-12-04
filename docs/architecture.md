@@ -19,7 +19,7 @@ con `@tailwindcss/turbopack`: le impostazioni di `create-next-app` 16.4, col cod
 | `next-transition-router` | il velo fra le pagine: intercetta i link e lascia animare uscita ed entrata (D11)             |
 | `motion`                | la tenda del velo, il cursore, il bottone che si riempie, lo stato del puntatore e le scene di scroll degli effetti (D12) |
 | `lenis`                 | lo scorrimento morbido, che segue le ancore e rispetta «riduci movimento» (D12)               |
-| `swiper`                | la galleria degli articoli, col suo core montato in un effetto (Movimento, sotto)              |
+| `swiper`                | il carosello: la galleria degli articoli e le recensioni della Home, col core montato in un effetto (Movimento, sotto) |
 | `lucide-react`          | le icone: le frecce della galleria, l'hamburger e le X di menu e popup                        |
 | `@fortawesome/free-brands-svg-icons` | le icone dei social del piede, rese sul server: lucide 1 non ha i marchi, `simple-icons` non ha LinkedIn |
 | `vitest`                | i test di `test/unit/` e `test/acceptance/`                                                   |
@@ -78,14 +78,15 @@ src/
                                 componenti: passi del breadcrumb, immagini delle gallerie, sede e social
                                 dell'anagrafica, popup e marquee
     home/                       le sezioni della Home, una per file, dall'alto: hero, collage, manifesto, numbers,
-                                services, method, vision, words, work, gallery, brand, clients, blog, office, invite
+                                services, method, vision, words, work, gallery, brand, clients, reviews, blog, office,
+                                invite
   components/                   header (ferma in cima), nav-links, languages, breadcrumb, footer, hero, rich-text,
                                 item-grid, item-list (client: «Mostra altri»), term-links, json-ld; il movimento (D11,
                                 D12): page-transition (il velo), cursor, fill-button, dot-button, swap-button,
-                                split-text, reveal, mask-lines, fade-image, gallery e lightbox, mobile-menu,
-                                scroll-ruler (il righello); popup e marquee (D13); hours, faq e accordion (le risposte
-                                che risalgono), office-map (la mappa a due clic), whatsapp-button; lazy (i componenti
-                                coi pacchetti pesanti o di certi schermi, in file JavaScript loro)
+                                split-text, reveal, mask-lines, fade-image, carousel (Swiper), gallery e lightbox,
+                                mobile-menu, scroll-ruler (il righello); popup e marquee (D13); hours, faq e accordion
+                                (le risposte che risalgono), office-map (la mappa a due clic), whatsapp-button; lazy (i
+                                componenti coi pacchetti pesanti o di certi schermi, in file JavaScript loro)
     effects/                    gli effetti di Olivier Larose (D15), uno per file: della Home zoom-parallax,
                                 scroll-text, count-up, hover-gallery, stacked-cards, scroll-path,
                                 perspective-sections, text-parallax, horizontal-scroll, scroll-hint (l'invito delle
@@ -217,7 +218,7 @@ La fonte viene dall'ambiente: con `AF_CONSOLE_URL` il CMS, senza `content/` (D4)
   suo HTML in fondo al documento, da spostare con JavaScript (illeggibile senza). Da un componente server `next/dynamic`
   non divide niente. Un componente che serve solo su certi schermi, come il righello, lo rende lì un altro componente
   di `lazy.ts`, dopo un `matchMedia`: il server non lo rende, quindi i suoi file li scarica solo chi lo vede.
-- **Una libreria che tocca il DOM**: `src/components/gallery.tsx`. Il server rende il markup che la libreria si
+- **Una libreria che tocca il DOM**: `src/components/carousel.tsx`. Il server rende il markup che la libreria si
   aspetta, e il browser la monta in un `useEffect` che la distrugge nella pulizia, così Activity la smonta e la
   rimonta con la pagina.
 - **Lo stato condiviso fra interazioni**: `src/lib/pointer.ts`, un modulo di motion value, non un componente. Lo scrive
@@ -606,12 +607,16 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   in lui (col Tab Firefox porta un link solo fino al bordo dello schermo). `FadeImage` fa lo stesso con le immagini:
   aspetta caricamento e metà sullo schermo, poi compare in 0,2 s. Activity rimostra una pagina con le animazioni CSS che
   ripartono, e gli effetti rifanno l'attesa.
-- **La galleria** (`src/components/gallery.tsx`) è il core di Swiper (`A11y`, `Keyboard`, `Navigation`, `Pagination` a
-  barra; le frecce cambiano immagine quando la galleria è sullo schermo, Pagina su e giù restano alla pagina), sta in
-  file JavaScript suoi (`lazy.ts`) ed è montata in un `useEffect` sul markup che il server ha già reso: `<Swiper>` di
-  `swiper/react` crea l'istanza durante il render, e il `Date.now()` del costruttore ferma il prerender con Cache
-  Components. Le frecce sono `FillButton` con le icone di lucide; senza JavaScript la galleria scorre in orizzontale
-  (`noscript:overflow-x-auto!`, col `!` perché il CSS di Swiper non sta in un layer) e le frecce non ci sono. Ogni foto
+- **Il carosello** (`src/components/carousel.tsx`) è il core di Swiper (`A11y`, `Keyboard`, `Navigation`,
+  `Pagination` a barra; le frecce cambiano slide quando il carosello è sullo schermo, Pagina su e giù restano alla
+  pagina), sta in file JavaScript suoi (`lazy.ts`) ed è montato in un `useEffect` sul markup che il server ha già reso:
+  `<Swiper>` di `swiper/react` crea l'istanza durante il render, e il `Date.now()` del costruttore ferma il prerender
+  con Cache Components. Le frecce sono `FillButton` con le icone di lucide, spente in cima e in fondo; senza
+  JavaScript il carosello scorre in orizzontale (`noscript:overflow-x-auto!`, col `!` perché il CSS di Swiper non sta
+  in un layer) e le frecce non ci sono. Le slide arrivano già rese (`slides`), e la loro misura è del CSS
+  (`slidesPerView: "auto"`): senza classi una per volta, con `slide` quante ne entrano, e lo spazio fra loro è il loro
+  margine, che Swiper conta nelle misure (`spaceBetween` lo metterebbe solo con JavaScript, spostando le schede).
+- **La galleria** (`src/components/gallery.tsx`) è un `Carousel` con un'immagine per volta. Ogni foto
   è un link al suo file, che con JavaScript apre `Lightbox` (`src/components/lightbox.tsx`), il dialog del pattern a
   tutto schermo: X, frecce dei bottoni e della tastiera, che girano in tondo, e «Foto 2 di 3» in un `aria-live`.
   Chiudendo, la galleria va all'ultima foto vista e il focus al suo link, che il browser non ricorda: Swiper, al clic,
@@ -730,6 +735,9 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     `useVelocity` di Motion vale 0 se fra due fotogrammi passano più di 30 ms (un telefono lento, la CPU sotto carico),
     e senza tetto un salto della pagina farebbe schizzare la riga. Nascosta da Activity tiene le sue copie, come il
     marquee. Ferma, il testo va a capo;
+  - `Carousel` (recensioni): le schede sono larghe una parte della colonna (85%, poi 45% e 38%), così quella che
+    sporge a destra dice che ce ne sono altre; alte uguali (`h-auto!` sulla slide, che Swiper vuole al 100%); il
+    numero di ogni scheda è decorativo (`aria-hidden`), perché Swiper dice già al lettore di schermo «1 / 6»;
   - `ExpandGallery` (dal blog): in CSS, la voce sotto il mouse o col focus cresce (`flex-grow` da 1 a 3) e i nomi delle
     altre spariscono; il nome tiene due righe, così la fila non cambia altezza. Col tocco niente cambia: ogni regola
     del mouse passa da una variante `hover` di Tailwind, che vale solo in `@media (hover: hover)`, e `has-[li:hover]`
@@ -837,7 +845,8 @@ ferma (`timeout-minutes`).
 
 Ogni pagina è statica e la scarica la CDN; il JavaScript è quello della rotta, una sola per tutte le pagine, meno i
 componenti di `lazy.ts`. Misurato su `next start`, come somma compressa (gzip) degli script che l'HTML della pagina
-cita: 273 KB su Home, blog e Privacy, 290 su Contatti (Zod), 300 su un articolo con galleria (Swiper e la lightbox).
+cita: 275 KB su blog e Privacy, 292 su Contatti (Zod), 301 sulla Home (Swiper, per le recensioni), 303 su un articolo
+con galleria (Swiper e la lightbox).
 Il grosso è React con Next e Motion, che servono al layout in ogni pagina; il righello (3 KB) lo scarica solo uno
 schermo da `xl`.
 Motion con `LazyMotion` e `m` ne toglierebbe 3: `animate` e gli hook di scroll si portano dietro il motore.

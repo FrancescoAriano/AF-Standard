@@ -314,6 +314,41 @@
       }
     ]
   },
+  "recensioni": {
+    "titolo": "What clients say",
+    "elenco": [
+      {
+        "testo": "They listened before proposing anything. Within three months our orders were shipping in half the time.",
+        "nome": "Giulia Ferri",
+        "ruolo": "Operations director, Alfa"
+      },
+      {
+        "testo": "A single schedule for twenty technicians: we always know who is where, and our clients can tell.",
+        "nome": "Marco Villa",
+        "ruolo": "Head of support, Beta"
+      },
+      {
+        "testo": "The portal put an end to lost emails: documents and deadlines live in one place.",
+        "nome": "Elena Conti",
+        "ruolo": "Administration, Gamma"
+      },
+      {
+        "testo": "Hands-on training: six months later people really use what they learned.",
+        "nome": "Paolo Riva",
+        "ruolo": "Human resources, Delta"
+      },
+      {
+        "testo": "They answer within the day, and come in person when it matters. That is not a given.",
+        "nome": "Sara Greco",
+        "ruolo": "Owner, Epsilon"
+      },
+      {
+        "testo": "We have worked together for five years, and every project started from a well-asked question.",
+        "nome": "Luca Moretti",
+        "ruolo": "Managing director, Zeta"
+      }
+    ]
+  },
   "dalBlog": {
     "titolo": "From the blog",
     "articoli": [

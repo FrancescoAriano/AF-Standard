@@ -93,6 +93,12 @@ const pageFile = z.strictObject({
   galleria: optional(z.strictObject({ immagini: gallery })),
   marchio: optional(z.strictObject({ parola: text, immagine: optional(image) })),
   clienti: optional(z.strictObject({ righe: optional(z.array(z.strictObject({ testo: z.string().min(1) }))) })),
+  recensioni: optional(
+    z.strictObject({
+      titolo: text,
+      elenco: optional(z.array(z.strictObject({ testo: z.string().min(1), nome: z.string().min(1), ruolo: text }))),
+    }),
+  ),
   /** Gli articoli come indirizzi, nell'ordine scelto */
   dalBlog: optional(z.strictObject({ titolo: text, articoli: optional(z.array(z.string())) })),
   invito: optional(z.strictObject({ titolo: text, nascosto: text, cta: optional(link), secondaria: optional(link) })),
@@ -194,6 +200,7 @@ function node(uri: string, after: string | null): PaginaQuery["nodeByUri"] {
         galleria: file.galleria,
         marchio: file.marchio,
         clienti: file.clienti,
+        recensioni: file.recensioni,
         dalBlog: file.dalBlog && {
           titolo: file.dalBlog.titolo,
           articoli: file.dalBlog.articoli && {

@@ -5,7 +5,7 @@ import { Reveal } from "@/components/reveal";
 
 import { imageProps } from "../props";
 
-/** 14 · La sede: titolo e testo, e la sua foto, che si apre da un arco mentre la pagina scende finché copre lo schermo */
+/** 15 · La sede: titolo e testo, e la sua foto, che si apre da un arco mentre la pagina scende finché copre lo schermo */
 export function OfficeSection({ office }: { office: PageNode["sede"] }) {
   const image = imageProps(office?.immagine ?? null);
   if (!office?.titolo && !office?.testo && !image) return null;

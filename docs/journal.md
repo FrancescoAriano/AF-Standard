@@ -17,6 +17,23 @@ Modello:
 
 ---
 
+## 2026-12-04 · Dopo S11 — Le recensioni in un carosello, con frecce e barra
+
+- **Fatto**: su richiesta dell'utente, una sezione con uno Swiper. Quello della galleria degli articoli è ora `Carousel`
+  (`src/components/carousel.tsx`), per qualsiasi slide: frecce, barra, tastiera e trascinamento, e senza JavaScript
+  scorre da sé; `Gallery` lo usa con un'immagine per volta e la lightbox. Nella Home la sezione 13, `recensioni`
+  (`titolo`, `elenco`: `testo`, `nome`, `ruolo`), fra i clienti e il blog: schede affiancate, e quella che sporge dice
+  che ce ne sono altre. Le sezioni dopo scalano di un numero.
+- **Deviazioni dal piano**: una sezione in più nel §3, e il carosello in D12.
+- **Pattern nuovi**: una libreria che tocca il DOM → ora `src/components/carousel.tsx`.
+- **Debiti**: il seed di AF Console non ha il gruppo `recensioni`: col CMS la query `Pagina`, che è di ogni pagina,
+  fallisce finché non c'è. La Home ora scarica Swiper: 26 KB compressi in più (301 in tutto). In WebKit il test dei
+  clienti che accelerano con lo scroll cade sotto carico, e non per questa sezione: da solo, 40 volte in parallelo, 14
+  sul commit prima e 6 con lei.
+- **Per la prossima sessione**: prima di pubblicare col CMS, nel seed di AF Console il template Home vuole `recensioni`
+  dopo `clienti` (`titolo` stringa; `elenco` ripetitore, al più 8: `testo` testo e `nome` stringa obbligatori, `ruolo`
+  stringa), coi contenuti di `content/{lingua}/index.json`; poi il seed, e il test di accettazione col CMS.
+
 ## 2026-12-04 · Dopo S11 — L'audit: marquee e clienti vuoti al ritorno, i link del marquee, i test instabili
 
 - **Fatto**: da un audit del modello. Nascosti da Activity, marquee e `ScrollVelocity` misuravano zero e perdevano le

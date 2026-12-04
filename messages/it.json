@@ -41,7 +41,8 @@
     "text": "Ciao, vi scrivo dal sito"
   },
   "home": {
-    "keepScrolling": "Continua a scorrere"
+    "keepScrolling": "Continua a scorrere",
+    "reviews": { "previous": "Recensione precedente", "next": "Recensione successiva" }
   },
   "footer": {
     "invite": { "label": "Parliamo del vostro lavoro", "href": "/contatti/" },

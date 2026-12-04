@@ -384,6 +384,8 @@ Dal prototipo, scelte dell'utente:
 - **Galleria** di un articolo: Swiper, col mouse, col tocco, con la tastiera e con le frecce, e una barra che si
   riempie. **Scelta dell'utente** (2026-10-11, da ZenFit): una foto si apre a tutto schermo (`Lightbox`, un
   `<dialog>`), con frecce, Esc e il numero della foto; senza JavaScript porta al suo file.
+- **Carosello** (richiesta dell'utente, 2026-12-04): lo Swiper della galleria, con frecce e barra, è `Carousel`, per
+  qualsiasi slide: nella Home porta le recensioni, più schede affiancate.
 - **Domande frequenti** (2026-10-11, da ZenFit): `<details>` nativi con lo stesso nome, una risposta aperta alla
   volta, senza JavaScript e trovabili col «trova» del browser. La risposta scende e risale anche in Safari (2026-10-19,
   da Martina Bussolino): una riga di griglia al posto dell'altezza fino ad `auto`, e `Accordion` per la chiusura.
@@ -504,9 +506,10 @@ campi in ogni template: `titolo` (testo, obbligatorio), `sottotitolo`, `immagine
 | 10  | `galleria`: `immagini` (galleria, al più 12)                                                   | `ParallaxColumns`, `FadeImage`      |
 | 11  | `marchio`: `parola`, `immagine`                                                                | `TextClip`                          |
 | 12  | `clienti`: `righe` (ripetitore, al più 2: `testo`)                                             | `ScrollVelocity`                    |
-| 13  | `dal-blog`: `titolo`, `articoli` (relazione con gli articoli, al più 4)                        | `ExpandGallery`                     |
-| 14  | `sede`: `titolo`, `testo`, `immagine` (la stessa sezione di Contatti; 2026-10-09)               | `ScrollMask`                        |
-| 15  | `invito`: `titolo`, `nascosto`, `cta` e `secondaria` (link)                                    | `MaskCursor`, `DotButton`, `SwapButton` |
+| 13  | `recensioni`: `titolo`, `elenco` (ripetitore, al più 8: `testo`, `nome`, `ruolo`; 2026-12-04)  | `Carousel`                          |
+| 14  | `dal-blog`: `titolo`, `articoli` (relazione con gli articoli, al più 4)                        | `ExpandGallery`                     |
+| 15  | `sede`: `titolo`, `testo`, `immagine` (la stessa sezione di Contatti; 2026-10-09)               | `ScrollMask`                        |
+| 16  | `invito`: `titolo`, `nascosto`, `cta` e `secondaria` (link)                                    | `MaskCursor`, `DotButton`, `SwapButton` |
 
 **Blog** (`/blog/`, l'archivio degli articoli) e le pagine dei termini (`/category/…/`, `/tag/…/`): il titolo in
 `SplitText` (`ImageTrail` è passato all'apertura della Home, per scelta dell'utente, 2026-10-09); i filtri delle

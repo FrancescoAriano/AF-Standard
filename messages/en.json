@@ -41,7 +41,8 @@
     "text": "Hello, I'm writing from your website"
   },
   "home": {
-    "keepScrolling": "Keep scrolling"
+    "keepScrolling": "Keep scrolling",
+    "reviews": { "previous": "Previous review", "next": "Next review" }
   },
   "footer": {
     "invite": { "label": "Let's talk about your work", "href": "/en/contact/" },
