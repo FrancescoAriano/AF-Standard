@@ -4,9 +4,21 @@ import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import Link from "next/link";
 import { type ComponentProps, type FocusEvent, type PointerEvent, type ReactNode, useEffect, useState } from "react";
 
-import { dot, GROW } from "@/lib/pointer";
+import { dot } from "@/lib/pointer";
 
-type Props = { children: ReactNode; className?: string } & (
+/**
+ * Come il colore si allarga e come rientra: all'inizio piano, così si vede il punto gonfiarsi sotto la freccia, poi di
+ * corsa fino al bordo, dove si posa. Più svelto a rientrare
+ */
+const FILL = { duration: 0.7, ease: [0.4, 0, 0.1, 1] } as const;
+const DRAIN = { duration: 0.5, ease: [0.4, 0, 0.2, 1] } as const;
+
+type Props = {
+  children: ReactNode;
+  className?: string;
+  /** Tenuto pieno anche senza freccia né focus, come il bottone di un menu finché è aperto */
+  held?: boolean;
+} & (
   | ({ href: string } & Omit<ComponentProps<typeof Link>, "children" | "className" | "href">)
   | ({ href?: undefined } & Omit<ComponentProps<"button">, "children" | "className">)
 );
@@ -22,13 +34,13 @@ function cover(element: HTMLElement, x: number, y: number) {
 
 /**
  * Il bottone del sito (D12), o un link con `href` che ne ha l'aspetto: una pillola col bordo. Col mouse sopra il punto
- * del cursore sparisce e diventa il colore d'accento: un cerchio col centro sul punto, che cresce finché copre il
- * bottone e, quando la freccia esce, rientra nel punto che se ne va. Dentro il cerchio il testo ha il colore della
- * pagina. Col focus della tastiera nasce dal centro; col tocco niente; con «riduci movimento» il colore arriva subito;
- * disabilitato resta vuoto. In 0,3 s, come il cursore che diventa «Apri» (`GROW`). Misure e spazi sono di chi lo usa
- * (`px-6 py-3`, `size-12`)
+ * del cursore sparisce e diventa il colore d'accento: un cerchio col centro sul punto, che si gonfia e poi corre a
+ * coprire il bottone (`FILL`) e, quando la freccia esce, rientra nel punto che se ne va (`DRAIN`). Dentro il cerchio il
+ * testo ha il colore della pagina, e il bordo prende l'accento. Premuto si stringe appena. Col focus della tastiera il
+ * colore nasce dal centro; col tocco niente; con «riduci movimento» arriva subito; disabilitato resta vuoto; tenuto
+ * (`held`) è pieno da subito, senza crescere. Misure e spazi sono di chi lo usa (`px-6 py-3`, `size-12`)
  */
-export function FillButton({ children, className = "", ...props }: Props) {
+export function FillButton({ children, className = "", held = false, ...props }: Props) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   // Il bottone, e se il colore nasce dal punto del cursore o, con la tastiera, dal centro
@@ -38,7 +50,11 @@ export function FillButton({ children, className = "", ...props }: Props) {
   const clipPath = useTransform(() => {
     // Prima si leggono tutti i valori, così Motion ricalcola quando uno cambia
     const [x, y, progress] = [dot.x.get(), dot.y.get(), grown.get()];
-    if (!origin || progress === 0) return "circle(0px)";
+    if (progress === 0) return "circle(0px)";
+    // Pieno copre tutto, anche se il bottone si sposta sotto il punto (`Magnet`) o è tenuto senza un punto da cui
+    // nascere
+    if (progress === 1) return "circle(150%)";
+    if (!origin) return "circle(0px)";
     const { element, fromDot } = origin;
     const box = element.getBoundingClientRect();
     const left = fromDot ? x - box.left - element.clientLeft : element.clientWidth / 2;
@@ -48,13 +64,15 @@ export function FillButton({ children, className = "", ...props }: Props) {
 
   useEffect(() => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const animation = animate(grown, hovered || focused ? 1 : 0, still ? { duration: 0 } : GROW);
+    const full = held || hovered || focused;
+    const animation = animate(grown, full ? 1 : 0, still || held ? { duration: 0 } : full ? FILL : DRAIN);
     return () => animation.stop();
-  }, [hovered, focused, grown]);
+  }, [held, hovered, focused, grown]);
 
   const shared = {
     // Il punto del cursore sparisce: è lui che riempie il bottone
     "data-cursor": "",
+    "data-held": held || undefined,
     onPointerEnter: (event: PointerEvent<HTMLElement>) => {
       if (event.pointerType !== "mouse") return;
       setOrigin({ element: event.currentTarget, fromDot: true });
@@ -69,7 +87,7 @@ export function FillButton({ children, className = "", ...props }: Props) {
       setFocused(true);
     },
     onBlur: () => setFocused(false),
-    className: `group/fill relative inline-flex items-center justify-center overflow-hidden rounded-full border border-current text-sm uppercase tracking-widest disabled:opacity-40 aria-disabled:opacity-40 ${className}`,
+    className: `group/fill relative inline-flex items-center justify-center overflow-hidden rounded-full border border-current text-sm uppercase tracking-widest transition-[scale,border-color] duration-400 ease-out-quint not-disabled:hover:border-accent not-disabled:focus-visible:border-accent not-disabled:active:scale-[0.97] data-held:border-accent disabled:opacity-40 aria-disabled:opacity-40 motion-reduce:transition-none ${className}`,
   };
   const content = (
     <>

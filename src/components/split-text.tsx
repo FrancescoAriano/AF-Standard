@@ -22,7 +22,7 @@ export function SplitText({ text, as: Heading = "h1", className }: Props) {
           <span aria-hidden="true" className="-mb-[0.15em] inline-block overflow-hidden pb-[0.15em] align-bottom">
             <span
               className="inline-block animate-rise motion-reduce:animate-none"
-              style={{ animationDelay: `${index * 0.06}s` }}
+              style={{ animationDelay: `${index * 0.075}s` }}
             >
               {word}
             </span>

@@ -17,7 +17,8 @@
     "map": "Mappa"
   },
   "cursor": {
-    "open": "Apri"
+    "open": "Apri",
+    "drag": "Trascina"
   },
   "popup": {
     "close": "Chiudi"

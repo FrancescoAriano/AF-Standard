@@ -24,7 +24,7 @@ export function Faq({ title, items }: Props) {
               {question}
               <Plus
                 aria-hidden="true"
-                className="size-5 shrink-0 text-accent transition-transform duration-300 ease-out-quint group-[[open]:not([data-closing])]:rotate-45 motion-reduce:transition-none"
+                className="size-5 shrink-0 text-accent transition-transform duration-400 ease-out-quint group-[[open]:not([data-closing])]:rotate-45 motion-reduce:transition-none"
               />
             </summary>
             {/* La riga che scende (`accordion`): l'involucro, senza margini, si stringe fino a zero */}

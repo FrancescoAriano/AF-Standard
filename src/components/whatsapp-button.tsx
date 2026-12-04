@@ -28,9 +28,9 @@ export function WhatsAppButton({ href, text, label, newTab }: Props) {
         href={url.href}
         target="_blank"
         aria-label={`${label} (${newTab})`}
-        // Sull'accento il punto del cursore sparirebbe: lascia il posto al bottone, come sopra `FillButton`
-        data-cursor=""
-        className="pointer-events-auto absolute right-6 bottom-6 flex size-12 items-center justify-center rounded-full bg-accent text-background transition-colors duration-300 ease-out-quint hover:bg-foreground focus-visible:bg-foreground xl:right-auto xl:left-6"
+        // Sull'accento il punto del cursore non si vedrebbe: qui ha il colore della pagina
+        data-cursor-color="page"
+        className="pointer-events-auto absolute right-6 bottom-6 flex size-12 items-center justify-center rounded-full bg-accent text-background transition-colors duration-400 ease-out-quint hover:bg-foreground focus-visible:bg-foreground xl:right-auto xl:left-6"
       >
         <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} className="size-7 fill-current">
           {[path].flat().map((d) => (

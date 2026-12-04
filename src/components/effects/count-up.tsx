@@ -5,7 +5,7 @@ import { useLocale } from "next-intl";
 import { useEffect, useRef } from "react";
 
 /** In quanti secondi arriva al numero, con `ease-out-quint` */
-const DURATION = 2;
+const DURATION = 2.5;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /** Le cifre nella forma della lingua, coi decimali del valore: 98 conta per interi, 4,5 per decimi */
@@ -15,7 +15,7 @@ function formatter(locale: string, value: number) {
 }
 
 /**
- * Un numero che conta da zero in 2 s quando arriva sullo schermo. Il numero finale sta nell'HTML: lo legge il lettore
+ * Un numero che conta da zero in 2,5 s quando arriva sullo schermo. Il numero finale sta nell'HTML: lo legge il lettore
  * di schermo, e si vede senza JavaScript, con «riduci movimento» e quando il numero è già sullo schermo all'arrivo della
  * pagina, come le entrate di `reveal.tsx`. Mentre conta tiene la larghezza del numero finale
  */

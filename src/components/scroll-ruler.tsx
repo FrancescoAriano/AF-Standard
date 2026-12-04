@@ -348,7 +348,7 @@ export function ScrollRuler() {
   /** La panoramica si apre col mouse sul nastro, e si chiude quando il mouse lascia nastro e fascia dei titoli */
   function hover(on: boolean) {
     setHovering(on);
-    animate(overview, on ? 1 : 0, { duration: reduced ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] });
+    animate(overview, on ? 1 : 0, { duration: reduced ? 0 : 0.75, ease: [0.22, 1, 0.36, 1] });
   }
 
   // Le tacche cambiano con l'altezza della pagina, non con lo scroll né col mouse
@@ -365,7 +365,7 @@ export function ScrollRuler() {
         aria-hidden="true"
         data-scroll-ruler
         style={{ height }}
-        className="pointer-events-none fixed top-0 right-0 z-30 w-14 text-white mix-blend-difference transition-opacity duration-300 will-change-transform group-data-hovering/ruler:opacity-0"
+        className="pointer-events-none fixed top-0 right-0 z-30 w-14 text-white mix-blend-difference transition-opacity duration-400 will-change-transform group-data-hovering/ruler:opacity-0"
       >
         {ticks}
       </div>
@@ -388,7 +388,7 @@ export function ScrollRuler() {
         ref={titles}
         aria-hidden="true"
         data-scroll-ruler
-        className="pointer-events-none fixed inset-y-0 right-0 z-30 w-md pt-[calc(var(--marquee-height)+6rem)] pb-8 text-white mix-blend-difference transition-opacity duration-300 data-ended:opacity-0 group-data-hovering/ruler:data-ended:opacity-100"
+        className="pointer-events-none fixed inset-y-0 right-0 z-30 w-md pt-[calc(var(--marquee-height)+6rem)] pb-8 text-white mix-blend-difference transition-opacity duration-400 data-ended:opacity-0 group-data-hovering/ruler:data-ended:opacity-100"
       >
         {marks.map(({ label, top }) => (
           <p
@@ -416,7 +416,7 @@ export function ScrollRuler() {
         aria-hidden="true"
         data-scroll-ruler
         data-ruler-overview
-        className="pointer-events-none fixed inset-y-0 right-0 z-30 w-14 text-white opacity-0 mix-blend-difference transition-opacity duration-300 group-data-hovering/ruler:opacity-100"
+        className="pointer-events-none fixed inset-y-0 right-0 z-30 w-14 text-white opacity-0 mix-blend-difference transition-opacity duration-400 group-data-hovering/ruler:opacity-100"
       >
         {overviewTicks}
         {/* Dove porta il clic */}
@@ -475,7 +475,7 @@ function Percent({ scrollY }: { scrollY: MotionValue<number> }) {
         <span key={index} className="h-[1em] overflow-hidden">
           <span
             style={{ translate: `0 -${digit}em` }}
-            className="flex flex-col transition-[translate] duration-300 ease-out-quint motion-reduce:transition-none"
+            className="flex flex-col transition-[translate] duration-400 ease-out-quint motion-reduce:transition-none"
           >
             {DIGITS.map((value) => (
               <span key={value}>{value}</span>

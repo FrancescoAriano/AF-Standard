@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-/** Col mouse sopra o col focus della tastiera ogni lettera va dove dicono le sue variabili, in 0,75 s */
+/** Col mouse sopra o col focus della tastiera ogni lettera va dove dicono le sue variabili, in 0,95 s */
 const SCATTERED =
   "group-hover/disperse:translate-x-(--x) group-hover/disperse:translate-y-(--y) group-hover/disperse:rotate-(--r) group-focus-visible/disperse:translate-x-(--x) group-focus-visible/disperse:translate-y-(--y) group-focus-visible/disperse:rotate-(--r)";
 
@@ -47,7 +47,7 @@ export function DisperseLink({ href, children, className = "" }: Props) {
           <span
             key={index}
             style={scatter(index, letters.length)}
-            className={`inline-block whitespace-pre transition-[translate,rotate] duration-750 ease-[cubic-bezier(0.33,1,0.68,1)] ${SCATTERED} ${STILL}`}
+            className={`inline-block whitespace-pre transition-[translate,rotate] duration-950 ease-[cubic-bezier(0.33,1,0.68,1)] ${SCATTERED} ${STILL}`}
           >
             {letter}
           </span>

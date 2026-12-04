@@ -325,8 +325,14 @@ test.describe("i gesti del mouse e della tastiera", () => {
     // Swiper dà a ogni scheda il suo posto, come «2 / 6»
     const cards = reviews(page).getByRole("group");
     await expect(cards).toHaveCount(6);
+    // Sopra le schede il cursore invita a trascinare
+    await cards.first().hover();
+    await expect(page.locator("[data-cursor-dot]").filter({ visible: true })).toHaveText("Trascina");
     const previous = reviews(page).getByRole("button", { name: "Recensione precedente" });
     const next = reviews(page).getByRole("button", { name: "Recensione successiva" });
+    // Un bottone ha la mano; spento, la freccia
+    await expect(next).toHaveCSS("cursor", "pointer");
+    await expect(previous).not.toHaveCSS("cursor", "pointer");
     /** Quanto è piena la barra, da 0 a 1 */
     const filled = () =>
       reviews(page)

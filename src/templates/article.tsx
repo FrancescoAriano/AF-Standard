@@ -41,7 +41,7 @@ export async function ArticleTemplate({ post, site }: { post: PostNode; site: { 
       <ScrollProgress />
       <header className="grid gap-4">
         <SplitText text={post.title} className="max-w-3xl text-4xl text-balance" />
-        <Reveal delay={0.2}>
+        <Reveal delay={0.25}>
           <time dateTime={date.toISOString()} className="text-sm uppercase tracking-widest">
             {format.dateTime(date, { dateStyle: "long" })}
           </time>

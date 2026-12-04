@@ -1,9 +1,8 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
-import { animate, motion, useMotionValue, useTransform } from "motion/react";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import Link from "next/link";
-import { type FocusEvent, type PointerEvent, useLayoutEffect, useRef } from "react";
+import { type FocusEvent, type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { dot, GROW } from "@/lib/pointer";
 import { raiseTopLayer } from "@/lib/top-layer";
@@ -36,15 +35,21 @@ function still() {
  * Il menu sotto `lg` (D12): l'hamburger apre un `<dialog>` modale a tutto schermo, sotto il marquee, che ha in cima la
  * riga della testata con la X al posto dell'hamburger e, sotto, le voci grandi e numerate, poi la sede e i social. Il
  * dialog porta il focus alla X, chiude con Esc e lo restituisce all'hamburger; la pagina sotto è inerte e ferma
- * (`globals.css`). Un link a un'altra pagina lo lascia aperto: la tenda del velo scende sopra di lui, e lui si chiude
+ * (`globals.css`). Hamburger e X sono due bottoni nello stesso punto, e a vista uno solo: la stessa icona, che da tre
+ * righe diventa una croce (`Bars`), e lo stesso colore, pieno finché il menu è aperto e anche dopo, se la freccia è
+ * rimasta lì. Un link a un'altra pagina lo lascia aperto: la tenda del velo scende sopra di lui, e lui si chiude
  * sotto di lei, quando Next nasconde la pagina (Activity). Sulle voci una fascia d'accento a tutta larghezza segue il
  * punto del cursore, entrando e uscendo dai bordi dell'elenco, o sta sulla voce della tastiera; dentro la fascia i
  * colori sono invertiti. Con «riduci movimento» la fascia sta sulla voce sotto la freccia, senza seguirla
  */
 export function MobileMenu({ name, homeHref, label, items, languages, address, social, openLabel, closeLabel }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const hamburger = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const [opened, setOpened] = useState(false);
+  // Chiuso dalla X con la freccia ferma lì sopra: l'hamburger resta pieno finché lei non si muove
+  const [lingering, setLingering] = useState(false);
   // La fascia segue il punto del cursore (`pointer`) o sta su una voce (`item`), col centro in `center`: in pixel dalla
   // cima dell'elenco
   const band = useMotionValue<"pointer" | "item" | null>(null);
@@ -69,6 +74,16 @@ export function MobileMenu({ name, homeHref, label, items, languages, address, s
     return () => element?.close();
   }, []);
 
+  // Alla prima mossa l'hamburger sente la freccia da sé, se gli sta ancora sopra
+  useEffect(() => {
+    if (!lingering) return;
+    const controller = new AbortController();
+    addEventListener("pointermove", (event) => event.pointerType === "mouse" && setLingering(false), {
+      signal: controller.signal,
+    });
+    return () => controller.abort();
+  }, [lingering]);
+
   function open() {
     const element = dialog.current;
     if (!element || element.open) return;
@@ -77,9 +92,20 @@ export function MobileMenu({ name, homeHref, label, items, languages, address, s
     // Tenda e cursore restano sopra il dialog
     raiseTopLayer();
     closeButton.current?.focus();
+    setOpened(true);
   }
 
   const close = () => dialog.current?.close();
+
+  // Comunque si chiuda: la X, Esc, un link, Activity
+  function closed() {
+    setOpened(false);
+    // L'hamburger era sotto la X, e l'arrivo della freccia non l'ha sentito: lo dice il punto del cursore, che solo il
+    // mouse muove. Nascosto (Activity) non ha misure
+    const box = hamburger.current?.getBoundingClientRect();
+    const [x, y] = [dot.x.get(), dot.y.get()];
+    setLingering(!!box && x > box.left && x < box.right && y > box.top && y < box.bottom);
+  }
 
   function pointerMove(event: PointerEvent<HTMLElement>) {
     if (event.pointerType !== "mouse") return;
@@ -108,16 +134,19 @@ export function MobileMenu({ name, homeHref, label, items, languages, address, s
   return (
     <>
       <FillButton
+        ref={hamburger}
         onClick={open}
+        held={opened || lingering}
         aria-haspopup="dialog"
         aria-label={openLabel}
         className="size-12 shrink-0 lg:hidden noscript:hidden"
       >
-        <Menu aria-hidden="true" />
+        <Bars cross={opened} />
       </FillButton>
       <dialog
         ref={dialog}
         aria-label={label}
+        onClose={closed}
         onClick={(event) => {
           if (!(event.target instanceof Element && event.target.closest("a"))) return;
           // Il velo parte con lo stesso clic e il menu si chiude sotto di lui; se non parte (la pagina aperta, un altro
@@ -143,17 +172,9 @@ export function MobileMenu({ name, homeHref, label, items, languages, address, s
             </Link>
             <div className="flex items-center gap-x-6">
               <Languages label={languages.label} items={languages.items} />
-              <button
-                ref={closeButton}
-                type="button"
-                onClick={close}
-                aria-label={closeLabel}
-                // Sull'accento il punto del cursore ha il colore della pagina
-                data-cursor-color="page"
-                className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-background"
-              >
-                <X aria-hidden="true" />
-              </button>
+              <FillButton ref={closeButton} onClick={close} held aria-label={closeLabel} className="size-12 shrink-0">
+                <Bars cross={opened} />
+              </FillButton>
             </div>
           </div>
           {/* Le voci stanno al centro dello spazio fra la riga della testata e la sede */}
@@ -222,6 +243,33 @@ export function MobileMenu({ name, homeHref, label, items, languages, address, s
         </div>
       </dialog>
     </>
+  );
+}
+
+/** Il secondo tempo dell'icona parte a metà del primo */
+const BEAT = GROW.duration / 2;
+
+/**
+ * L'icona dei due bottoni del menu: tre righe, le misure di quelle di Lucide, che a menu aperto diventano una croce.
+ * In due tempi: quelle di sopra e di sotto si raccolgono al centro mentre quella di mezzo si ritira, poi si incrociano;
+ * chiudendo, al contrario. Con «riduci movimento» cambia di colpo
+ */
+function Bars({ cross }: { cross: boolean }) {
+  const reduced = useReducedMotion();
+  const gather = reduced ? { duration: 0 } : { ...GROW, delay: cross ? 0 : BEAT };
+  const turn = reduced ? { duration: 0 } : { ...GROW, delay: cross ? BEAT : 0 };
+  return (
+    <span aria-hidden="true" className="relative block size-6">
+      {[-1, 0, 1].map((side) => (
+        <motion.span
+          key={side}
+          initial={false}
+          animate={side ? { y: cross ? 0 : side * 7, rotate: cross ? side * 45 : 0 } : { scaleX: cross ? 0 : 1 }}
+          transition={{ y: gather, scaleX: gather, rotate: turn }}
+          className="absolute inset-x-[3px] top-1/2 -mt-px h-0.5 rounded-full bg-current"
+        />
+      ))}
+    </span>
   );
 }
 

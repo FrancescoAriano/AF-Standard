@@ -5,20 +5,20 @@ import type { ComponentProps } from "react";
 type Props = Omit<ComponentProps<typeof Link>, "children" | "className"> & { children: string; className?: string };
 
 /** I passaggi, fermi con «riduci movimento» */
-const MOVE = "transition duration-300 ease-out motion-reduce:transition-none";
+const MOVE = "transition duration-400 ease-out motion-reduce:transition-none";
 
 /**
  * Un link col gesto del punto, dalla guida «Creative Buttons» di Olivier Larose: un pallino davanti al testo che, col
  * mouse sopra o col focus della tastiera, cresce e riempie la pillola del colore d'accento, mentre il testo si sposta
  * a sinistra e da destra entra una freccia. In CSS: col tocco resta fermo, con «riduci movimento» cambia senza moto.
- * Sopra di lui il punto del cursore sparisce. Il bottone del sito resta `FillButton`: questo è per una sezione che
- * vuole un gesto suo, come `SwapButton`
+ * Sopra di lui il punto del cursore resta, col colore della pagina, che sull'accento si vede. Il bottone del sito resta
+ * `FillButton`: questo è per una sezione che vuole un gesto suo, come `SwapButton`
  */
 export function DotButton({ children, className = "", ...props }: Props) {
   return (
     <Link
       {...props}
-      data-cursor=""
+      data-cursor-color="page"
       className={`group/dot relative isolate inline-flex items-center gap-4 overflow-hidden rounded-full border border-current px-8 py-4 text-sm uppercase tracking-widest ${className}`}
     >
       <span

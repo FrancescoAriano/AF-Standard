@@ -99,8 +99,8 @@ export function ImageTrail({ images, children, className = "" }: Props) {
             <div
               key={index}
               data-trail
-              // Sparendo si dissolve in 0,5 s, e resta visibile finché non è trasparente
-              className="invisible absolute aspect-3/4 w-[clamp(8rem,14vw,14rem)] -translate-1/2 bg-current/5 opacity-0 transition-[opacity,visibility] duration-500 ease-out"
+              // Sparendo si dissolve in 0,6 s, e resta visibile finché non è trasparente
+              className="invisible absolute aspect-3/4 w-[clamp(8rem,14vw,14rem)] -translate-1/2 bg-current/5 opacity-0 transition-[opacity,visibility] duration-600 ease-out"
             >
               <Image src={src} alt="" fill sizes="14rem" className="object-cover" />
             </div>

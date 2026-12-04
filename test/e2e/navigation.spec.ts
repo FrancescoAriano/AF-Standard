@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 
 import { axe, ready, tab, veil, watchVeil } from "./helpers";
 
@@ -72,10 +72,20 @@ test("un filtro cambia le schede sul posto: senza velo, con la sua riga ferma e 
   await page.mouse.wheel(0, 400);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(390);
   const still = await top();
+  // Sopra la riga anche un'animazione infinita, come quella di `ScrollHint`: non ha una fine a cui portarla
+  await page.addStyleTag({
+    content: "@keyframes probe { to { opacity: 0.5 } } main nav[aria-label=Percorso] { animation: probe 1s infinite }",
+  });
   await filters.getByRole("link", { name: "Tutti" }).focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/blog/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Articoli");
+  // Il titolo cambia senza rientrare: appena arrivato è già fermo, e a entrare sono solo le schede
+  const moving = (locator: Locator) =>
+    locator.evaluate(
+      (element) => element.getAnimations({ subtree: true }).filter(({ playState }) => playState === "running").length,
+    );
+  expect(await moving(page.getByRole("heading", { level: 1 }))).toBe(0);
   await expect(filters.getByRole("link", { name: "Tutti" })).toBeFocused();
   // Al pixel: Firefox scorre anche di frazioni
   expect(Math.abs((await top()) - still)).toBeLessThanOrEqual(1);

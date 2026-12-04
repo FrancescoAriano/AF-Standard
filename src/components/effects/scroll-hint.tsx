@@ -59,7 +59,7 @@ export function ScrollHint({
     <div
       aria-hidden="true"
       data-shown={shown || undefined}
-      className={`pointer-events-none invisible text-center text-[11px] leading-none uppercase [text-box:trim-both_cap_alphabetic] tracking-[0.2em] opacity-0 transition-[opacity,visibility] duration-500 data-shown:visible data-shown:animate-pulse-muted data-shown:opacity-100 ${className}`}
+      className={`pointer-events-none invisible text-center text-[11px] leading-none uppercase [text-box:trim-both_cap_alphabetic] tracking-[0.2em] opacity-0 transition-[opacity,visibility] duration-600 data-shown:visible data-shown:animate-pulse-muted data-shown:opacity-100 ${className}`}
     >
       {label}
     </div>

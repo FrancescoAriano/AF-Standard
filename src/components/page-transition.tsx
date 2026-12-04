@@ -6,8 +6,8 @@ import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "re
 
 import { raiseTopLayer } from "@/lib/top-layer";
 
-/** Ognuna delle due metà del velo, in secondi: in tutto 1 s (D11) */
-const HALF = 0.5;
+/** Ognuna delle due metà del velo, in secondi: in tutto 1,2 s (D11) */
+const HALF = 0.6;
 
 /**
  * La tenda sopra lo schermo, sullo schermo e sotto. Tutte coi `%`: Motion scrive i valori intermedi col modello di

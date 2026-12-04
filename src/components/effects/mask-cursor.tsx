@@ -8,7 +8,7 @@ import { dot } from "@/lib/pointer";
 /** Il raggio del cerchio sopra un figlio, in pixel */
 const LARGE = 200;
 /** Come cambia misura: la curva della guida, che supera la misura e torna */
-const RESIZE = { duration: 0.5, ease: "backOut" } as const;
+const RESIZE = { duration: 0.6, ease: "backOut" } as const;
 /** Quanto lo strato del cerchio esce dal riquadro, sopra e sotto: il cerchio grande, anche quando supera la misura */
 const REACH = LARGE * 1.2;
 
@@ -24,7 +24,7 @@ type Props = {
 /**
  * Un cerchio d'accento che segue il mouse e, dentro di sé, mostra un'altra versione del contenuto: la guida «Mask
  * Cursor Effect» di Olivier Larose. Il cerchio nasce dal punto del cursore, col centro sul punto (`src/lib/pointer.ts`):
- * sopra un figlio cresce in 0,5 s, e quando la freccia esce si richiude su di lui. Il punto non sparisce mai: dentro il
+ * sopra un figlio cresce in 0,6 s, e quando la freccia esce si richiude su di lui. Il punto non sparisce mai: dentro il
  * cerchio, dello stesso colore, non si vede, e uscendo non deve ricomparire. Il cerchio ritaglia (`clip-path`) uno
  * strato d'accento che esce dal riquadro sopra e sotto quanto il cerchio grande, così non si taglia ai bordi del
  * riquadro e passa sopra ciò che gli sta intorno, ma sotto ciò che è posizionato dopo di lui. Dentro lo strato il

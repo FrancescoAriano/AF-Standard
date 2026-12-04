@@ -35,7 +35,7 @@ export async function ArchiveTemplate({ uri, node, categories, loadAction }: Pro
         <SplitText text={node.__typename === "ContentType" ? node.label : node.name} className="text-4xl text-balance" />
       </div>
       <div className="mx-auto grid max-w-5xl gap-12 px-6 pb-16">
-        {/* Un filtro cambia titolo e schede sul posto: la pagina non scende sotto il velo e non torna in cima */}
+        {/* Un filtro cambia titolo e schede sul posto: senza velo, senza tornare in cima, e rientrano solo le schede */}
         {filters.some(({ current }) => current) && (
           <NavLinks label={t("filters.post.label")} items={filters} inPlace />
         )}

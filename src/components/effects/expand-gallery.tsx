@@ -23,7 +23,7 @@ type Props = {
 /**
  * Una fila di immagini col loro nome sotto: quella sotto il mouse, o col focus della tastiera, si allarga al triplo e
  * le altre si stringono, morbide, come nelle gallerie di Olivier Larose. Sotto la larga il nome e una freccia, sotto le
- * strette niente. In CSS: ogni voce cresce (`flex-grow`) da 1 a 3 in 0,7 s con `ease-out-quint`. Sul telefono le voci
+ * strette niente. In CSS: ogni voce cresce (`flex-grow`) da 1 a 3 in 0,85 s con `ease-out-quint`. Sul telefono le voci
  * stanno una sotto l'altra, coi nomi; col tocco restano uguali; con «riduci movimento» cambiano senza moto. Sopra una
  * voce il cursore dice «Apri»
  */
@@ -33,7 +33,7 @@ export function ExpandGallery({ items }: Props) {
       {items.map(({ title, href, image }) => (
         <li
           key={href}
-          className="group/item min-w-0 flex-1 transition-[flex-grow] duration-700 ease-out-quint hover:grow-3 has-[a:focus-visible]:grow-3 motion-reduce:transition-none"
+          className="group/item min-w-0 flex-1 transition-[flex-grow] duration-850 ease-out-quint hover:grow-3 has-[a:focus-visible]:grow-3 motion-reduce:transition-none"
         >
           <Link href={href} data-cursor="open" className="grid gap-4">
             <span className="relative h-64 overflow-hidden bg-current/5 sm:h-[clamp(14rem,24vw,26rem)]">
@@ -50,12 +50,12 @@ export function ExpandGallery({ items }: Props) {
             </span>
             {/* Il nome sta in due righe, così una voce che si stringe non cambia l'altezza della fila */}
             <span
-              className={`flex items-start gap-2 text-2xl transition-opacity duration-300 motion-reduce:transition-none sm:h-[2lh] ${NAME}`}
+              className={`flex items-start gap-2 text-2xl transition-opacity duration-400 motion-reduce:transition-none sm:h-[2lh] ${NAME}`}
             >
               <span className="line-clamp-2 text-balance">{title}</span>
               <ArrowRight
                 aria-hidden="true"
-                className={`mt-1.5 size-5 shrink-0 transition duration-300 motion-reduce:transition-none ${ARROW}`}
+                className={`mt-1.5 size-5 shrink-0 transition duration-400 motion-reduce:transition-none ${ARROW}`}
               />
             </span>
           </Link>

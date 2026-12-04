@@ -27,7 +27,7 @@ export function MaskLines({ lines, className = "" }: Props) {
         <div key={index} className="overflow-hidden">
           <div
             className="animate-rise motion-reduce:animate-none motion-safe:in-data-waiting:animate-none motion-safe:in-data-waiting:translate-y-[110%]"
-            style={{ animationDelay: `${index * 0.075}s` }}
+            style={{ animationDelay: `${index * 0.09}s` }}
           >
             {line}
           </div>

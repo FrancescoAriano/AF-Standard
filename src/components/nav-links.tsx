@@ -27,7 +27,9 @@ type Props = {
  * salterebbe (CLS). Il `p-1` tiene dentro il contorno del focus, che chi scorre taglierebbe, e il `-m-1` lo toglie dalle
  * misure. Sul posto, la pagina nuova è un albero nuovo, alto quanto le sue schede: senza un riferimento il browser
  * terrebbe fermo ciò che sta sotto la pagina (scroll anchoring), e la riga salterebbe. La riga della pagina nuova torna
- * dove stava quella della vecchia, e il link col focus, sparito con la vecchia, lo passa allo stesso link della nuova
+ * dove stava quella della vecchia, e il link col focus, sparito con la vecchia, lo passa allo stesso link della nuova.
+ * Ciò che sta sopra la riga, come il titolo, nasce con la pagina nuova ma non rientra: le sue entrate (in CSS) finiscono
+ * subito, e a muoversi sono solo le schede
  */
 export function NavLinks({ label, items, inPlace = false }: Props) {
   const nav = useRef<HTMLElement>(null);
@@ -37,6 +39,16 @@ export function NavLinks({ label, items, inPlace = false }: Props) {
     if (!inPlace || !previous || !element) return;
     const { top, focus } = previous;
     previous = null;
+    // Sopra la riga la pagina sembra la stessa: il suo titolo cambia senza rientrare, e rientrano solo le schede
+    for (const animation of element.closest("main")?.getAnimations({ subtree: true }) ?? []) {
+      const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
+      const above = target && element.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_PRECEDING;
+      // Solo le entrate, a tempo e con una fine: una legata allo scroll resterebbe ferma alla fine, e su una infinita,
+      // come quella di `ScrollHint`, `finish()` lancia, e la pagina diventa quella d'errore
+      const entrance =
+        animation.timeline === document.timeline && Number.isFinite(animation.effect?.getComputedTiming().endTime);
+      if (above && entrance && animation instanceof CSSAnimation) animation.finish();
+    }
     scrollBy({ top: element.getBoundingClientRect().top - top, behavior: "instant" });
     const link = [...element.querySelectorAll("a")].find((a) => a.getAttribute("href") === focus);
     link?.focus({ preventScroll: true });

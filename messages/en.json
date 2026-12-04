@@ -17,7 +17,8 @@
     "map": "Map"
   },
   "cursor": {
-    "open": "Open"
+    "open": "Open",
+    "drag": "Drag"
   },
   "popup": {
     "close": "Close"

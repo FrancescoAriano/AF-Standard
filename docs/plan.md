@@ -325,7 +325,7 @@ Dal prototipo, l'aspetto che l'utente ha approvato, con i suoi difetti corretti:
 Dal prototipo, scelte dell'utente:
 
 - Una tenda del colore `--wash` scende dall'alto e copre tutto lo schermo, piede compreso; sotto di lei la pagina
-  cambia, poi la tenda continua a scendere e scopre la nuova, in 1 s.
+  cambia, poi la tenda continua a scendere e scopre la nuova, in 1,2 s (1 s fino al 2026-12-04).
 - Le animazioni sono in JavaScript, con next-transition-router e Motion. Indietro e avanti del browser, «Mostra altri»,
   i moduli e i filtri del blog (D14) cambiano la pagina senza velo; con «riduci movimento» la pagina cambia subito.
 - La barra di scorrimento resta anche mentre la tenda si muove, accanto a lei, e il suo spazio resta sempre
@@ -344,26 +344,32 @@ Dal prototipo, scelte dell'utente:
 - **Scroll**: Lenis nel layout, che segue anche le ancore; con «riduci movimento» segue la rotella uno a uno, e sotto
   un `<dialog>` modale si ferma.
 - **Menu mobile**, sotto `lg`, come lo screenshot di ZenFit: un `<dialog>` modale a tutto schermo, sotto il marquee, con
-  in cima la riga della testata e la X tonda d'accento al posto dell'hamburger; le voci grandi, maiuscole e strette,
-  numerate da 01 e divise da righe, al centro dello spazio libero (2026-10-09), con la pagina aperta in accento; in
-  fondo la sede e i social dell'anagrafica. Sulle voci una fascia d'accento a tutta larghezza segue il punto del
-  cursore, entrando e uscendo dai bordi dell'elenco, o la voce della tastiera, e dentro la fascia i colori sono
-  invertiti. Un link verso un'altra pagina lascia il menu aperto: la tenda scende sopra di lui, e lui si chiude sotto.
-  **Scartati**: un popover, che non rende inerte la pagina; la riga dei link sotto le voci; una fascia che scatta da una
-  voce all'altra.
+  in cima la riga della testata e la X tonda d'accento al posto dell'hamburger: a vista un bottone solo, con le tre
+  righe che diventano una croce in due tempi e il colore che resta pieno dall'apertura alla chiusura, se la freccia non
+  se ne va (richiesta dell'utente, 2026-12-04); le voci grandi, maiuscole e strette, numerate da 01 e divise da righe,
+  al centro dello spazio libero (2026-10-09), con la pagina aperta in accento; in fondo la sede e i social
+  dell'anagrafica. Sulle voci una fascia d'accento a tutta larghezza segue il punto del cursore, entrando e uscendo dai
+  bordi dell'elenco, o la voce della tastiera, e dentro la fascia i colori sono invertiti. Un link verso un'altra pagina
+  lascia il menu aperto: la tenda scende sopra di lui, e lui si chiude sotto. **Scartati**: un popover, che non rende
+  inerte la pagina; la riga dei link sotto le voci; una fascia che scatta da una voce all'altra.
 - **Testata** (richiesta dell'utente, 2026-10-09): sempre ferma sotto il marquee, e le scene `sticky` che non
   coprono lo schermo si fermano sotto di lei (`--header-bottom`). Da `lg` il menu sta al centro, fra il nome e le
   lingue. **Scartata**, dopo la prova dell'utente: la testata che esce scendendo e torna risalendo, come headroom.js.
 - **Cursore**: un punto d'accento segue la freccia, che resta; sopra `data-cursor="open"` diventa un cerchio con
-  «Apri», sopra un bottone sparisce, sopra `data-cursor="stick"` si aggancia all'elemento col magnete e ne ripete
-  l'icona sopra di sé (una fusione dei colori non arriva al piede in ogni browser). Il colore lo
-  decide la sezione con `data-cursor-color`, uno dei pochi toni nominati: dove lo sfondo è d'accento il punto prende il
-  colore della pagina. Solo col puntatore fine e senza «riduci movimento», sopra tenda e menu. **Scartate**: variabili
-  `--cursor` della sezione lette con `getComputedStyle`.
-- **Bottone**: `FillButton` è il bottone del sito: col mouse sopra il colore d'accento nasce dal punto del cursore e
-  copre la pillola, col focus nasce dal centro. `DotButton` e `SwapButton` stanno accanto, per una sezione che vuole
-  un gesto suo. **Scartati**: il magnete sul bottone, un bottone che si colora in CSS, il colore che nasce dove entra
-  la freccia.
+  «Apri», sopra un carosello che scorre con «Trascina» (`data-cursor="drag"`, richiesta dell'utente, 2026-12-04; sulle
+  foto della galleria resta «Apri»), sopra `FillButton` sparisce, perché è lui a riempirlo; sopra i bottoni che
+  cambiano solo col mouse (WhatsApp, `DotButton`, `SwapButton`) resta, col colore della pagina (richiesta dell'utente,
+  2026-12-04). Il colore lo decide la sezione con `data-cursor-color`, uno dei pochi toni nominati: dove lo sfondo è
+  d'accento il punto prende il colore della pagina. Solo col puntatore fine e senza «riduci movimento», sopra tenda e
+  menu. **Scartate**: variabili `--cursor` della sezione lette con `getComputedStyle`; il punto che si aggancia ai
+  social del piede e ne ripete l'icona (`data-cursor="stick"`), che all'utente non piaceva (2026-12-04).
+- **Bottone**: `FillButton` è il bottone del sito: col mouse sopra il colore d'accento nasce dal punto del cursore,
+  si gonfia e poi copre la pillola, col focus nasce dal centro; premuto si stringe appena. `DotButton` e `SwapButton`
+  stanno accanto, per una sezione che vuole un gesto suo. Rivisto su richiesta dell'utente (2026-12-04): più lento,
+  0,7 s per riempirsi e 0,5 per vuotarsi, e col bordo che prende l'accento; e i social del piede sono `FillButton`
+  tondi in `Magnet`, che li fa seguire la freccia e la trattiene per un tratto. Ogni `<button>` acceso ha la mano, come
+  un link (richiesta dell'utente, 2026-12-04). **Scartati**: il magnete sulla pillola, un bottone che si colora in CSS,
+  il colore che nasce dove entra la freccia.
 - **Righello** (richiesta dell'utente, 2026-10-09, da getartcraft.com): da `xl`, col mouse e con JavaScript, al posto
   della barra di scorrimento un righello alto quanto la pagina, che scorre con lei: tacche e numeri in centesimi della
   pagina, col passo che si adatta alla sua altezza, e un indicatore d'accento con la percentuale, che cade sempre sulla
@@ -374,7 +380,10 @@ Dal prototipo, scelte dell'utente:
   titolo, anche nella panoramica, porta alla sua sezione. Niente fondo: si inverte su ciò che sta sotto.
   **Scartati**: una striscia di fondo, che sullo scuro (il piede) era una banda grigia; il titolo che arriva a tempo
   quando la sezione cambia, che non seguiva la rotella; nella panoramica, la fascia grigia della parte che si vede.
-- **Velocità**: il cursore che diventa «Apri» e il bottone che si colora vanno in 0,3 s con `ease-out-quint`.
+- **Velocità**: il cursore che diventa «Apri» e i passaggi col mouse vanno in 0,4 s con `ease-out-quint`. Su richiesta
+  dell'utente (2026-12-04) ogni animazione a tempo è più lenta di circa un quarto: 0,3 s sono 0,4, le entrate 1,1 s
+  invece di 0,9, il velo 1,2 s invece di 1. Non le molle che seguono la freccia, né ciò che segue lo scroll o scorre da
+  sé (marquee, clienti).
 - **Entrate**: il titolo sale parola per parola, e il lettore di schermo lo legge una volta; i blocchi salgono quando
   arrivano sullo schermo, ogni volta che ci arrivano dal basso (**scelta dell'utente**, 2026-10-19, come in AB
   Strength e Martina Bussolino); le righe di un testo salgono una per una (`MaskLines`). Ciò che entra non fa da
@@ -485,7 +494,7 @@ campi in ogni template: `titolo` (testo, obbligatorio), `sottotitolo`, `immagine
 | Testata (la rende la pagina) | nome del sito, menu, `Languages`, `MobileMenu`, l'hamburger in `FillButton` | `navigation`, anagrafica, traduzioni del nodo |
 | Movimento         | `Lenis`, `PageTransition`, `Cursor`, `ScrollRuler` (da `xl`, al posto della barra)            | gli `h2` della pagina        |
 | Breadcrumb        | `Breadcrumb` e il suo JSON-LD, tranne in home                                                 | `ancestors`, `genitore`      |
-| Piede             | `StickyFooter`; `TextPath` con l'invito a scrivere, verso Contatti; `ElasticLine` fra le parti; email e telefono in `DisperseLink`; gli orari in `Hours` (2026-10-11); social senza bordo (scelta dell'utente, 2026-10-09) con `data-cursor="stick"`; le pagine legali; «Torna su», che porta il focus al contenuto (2026-10-19, da AB Strength e Martina Bussolino); `FitText` col nome del sito largo quanto la colonna (2026-10-09) | anagrafica, `footer` dei messaggi |
+| Piede             | `StickyFooter`; `TextPath` con l'invito a scrivere, verso Contatti; `ElasticLine` fra le parti; email e telefono in `DisperseLink`; gli orari in `Hours` (2026-10-11); social senza bordo (scelta dell'utente, 2026-10-09), `FillButton` tondi in `Magnet` (2026-12-04); le pagine legali; «Torna su», che porta il focus al contenuto (2026-10-19, da AB Strength e Martina Bussolino); `FitText` col nome del sito largo quanto la colonna (2026-10-09) | anagrafica, `footer` dei messaggi |
 | Popup             | `Popup`                                                                                       | `popups`                     |
 | WhatsApp          | `WhatsAppButton` (2026-10-11)                                                                 | anagrafica, `whatsapp` dei messaggi |
 | Dati e visite     | JSON-LD `Organization`, `Analytics`                                                           | anagrafica                   |

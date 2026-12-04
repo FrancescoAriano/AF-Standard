@@ -17,6 +17,24 @@ Modello:
 
 ---
 
+## 2026-12-04 · Dopo S11 — Il titolo fermo coi filtri, i bottoni, il cursore, l'hamburger e i tempi
+
+- **Fatto**: su richiesta dell'utente. Cambiando filtro nel blog il titolo non rientra più: `NavLinks`, sul posto, porta
+  alla fine le entrate CSS di ciò che in `<main>` sta sopra la riga. `FillButton` copre la pillola in 0,7 s (era un
+  lampo di 0,3), si vuota in 0,5, prende il bordo d'accento, premuto si stringe, e con `held` resta pieno. I social del
+  piede sono `FillButton` tondi in `Magnet`, al posto del punto che si agganciava (`stick`). Sui bottoni che cambiano
+  solo col mouse il punto resta, col tono `page`, e sopra un `Carousel` che scorre dice «Trascina». L'icona del menu è
+  `Bars`, tre righe che diventano croce, e la X è un `FillButton` tenuto pieno: a mouse fermo l'hamburger non si svuota
+  più. Ogni `<button>` acceso ha la mano. Ogni animazione a tempo dura un quarto in più (`duration-*` 200 → 250,
+  300 → 400, 400 → 500, 500 → 600, 700 → 850, 750 → 950; il velo 1,2 s); le molle, lo scroll e il marquee no.
+- **Deviazioni dal piano**: D11 e D12, con la data. Il magnete, scartato sulla pillola, c'è sui social tondi, dove
+  c'era già con l'aggancio: da confermare con l'utente.
+- **Pattern nuovi**: nessuno.
+- **Debiti**: nessuno.
+- **Per la prossima sessione**: `Magnet` sente la freccia sull'elemento che muove: un'area ferma lasciava il bottone
+  vuoto dopo uno scatto, e non va riproposta. `Bars` è in Motion perché nel dialog, da `display: none`, il CSS non
+  anima. Nella galleria le foto dicono «Apri», e «Trascina» lì non si vede. Tutto va riportato a mano nei siti.
+
 ## 2026-12-04 · Dopo S11 — Le recensioni in un carosello, con frecce e barra
 
 - **Fatto**: su richiesta dell'utente, una sezione con uno Swiper. Quello della galleria degli articoli è ora `Carousel`

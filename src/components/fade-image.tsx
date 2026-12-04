@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 
 /**
  * Un'immagine che arriva scorrendo e compare in dissolvenza quando è caricata ed è sullo schermo per metà: la guida
- * «Placeholder guide using Next Image» di Olivier Larose, in 0,2 s con la sua curva. Prima si vede il fondo del
+ * «Placeholder guide using Next Image» di Olivier Larose, in 0,25 s con la sua curva. Prima si vede il fondo del
  * contenitore (`bg-current/5`). Un'immagine già sullo schermo quando la pagina parte resta com'è, senza aspettare
  * JavaScript; con «riduci movimento» compare senza dissolvenza, senza JavaScript si vede e basta. Le prop sono quelle
  * di `next/image`
@@ -44,7 +44,7 @@ export function FadeImage({ alt, className = "", ...props }: ImageProps) {
       ref={ref}
       alt={alt}
       {...props}
-      className={`transition-opacity duration-200 ease-[cubic-bezier(0.3,0.2,0.2,0.8)] data-waiting:opacity-0 motion-reduce:transition-none ${className}`}
+      className={`transition-opacity duration-250 ease-[cubic-bezier(0.3,0.2,0.2,0.8)] data-waiting:opacity-0 motion-reduce:transition-none ${className}`}
     />
   );
 }

@@ -175,37 +175,29 @@ test.describe("il cursore", () => {
     await expect.poll(radius).toBeGreaterThan(20);
   });
 
-  test("si aggancia ai social del piede e ne ripete l'icona, e su un altro link si stacca", async ({ page }) => {
+  test("i social del piede vanno incontro alla freccia e si riempiono, e lasciati tornano al loro posto", async ({
+    page,
+  }) => {
     await page.goto("/privacy-policy/");
     await ready(page);
     await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-    const stick = page.getByRole("contentinfo").getByRole("link", { name: "Instagram" });
-    // Sull'elemento fermo, e poi a destra del suo centro
-    await stick.hover();
-    const box = await stick.boundingBox();
+    const social = page.getByRole("contentinfo").getByRole("link", { name: "Instagram" });
+    const box = await social.boundingBox();
     const [x, y] = [(box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2];
+    const shift = async () => ((await social.boundingBox())?.x ?? 0) - (box?.x ?? 0);
+    // Sul suo centro, e poi a destra: il social segue la freccia (`Magnet`)
+    await page.mouse.move(x, y);
     await page.mouse.move(x + 15, y, { steps: 5 });
-    // Il punto è grande quanto l'elemento, e l'elemento va verso la freccia
-    await expect.poll(async () => (await dot(page).boundingBox())?.height ?? 0).toBeGreaterThan(40);
-    const shift = () => stick.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).e);
-    await expect.poll(shift).toBeGreaterThan(0);
-    // Sopra di sé ripete l'icona, che altrimenti coprirebbe, nel suo colore
-    const copy = page.locator("[data-cursor-copy]");
-    await expect(copy.locator("svg")).toHaveCount(1);
-    await expect(copy).toHaveCSS("color", await stick.evaluate((element) => getComputedStyle(element).color));
+    await expect.poll(shift).toBeGreaterThan(2);
+    // È un bottone come gli altri: il punto del cursore sparisce e il colore lo riempie
+    await expect(dot(page)).toHaveCount(0);
+    const fill = social.locator(":scope > [aria-hidden=true]");
+    await expect.poll(() => fill.evaluate((element) => getComputedStyle(element).clipPath)).toBe("circle(150%)");
 
-    // Agganciato si gira verso la freccia; lasciato torna dritto, o il testo di un cerchio («Apri») resterebbe storto
-    const straight = () =>
-      page
-        .locator("[data-top-layer] > div:has([data-cursor-dot])")
-        .evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).isIdentity);
-    await page.mouse.move(x + 15, y + 15, { steps: 5 });
-    await expect.poll(straight).toBe(false);
-    // Sull'informativa, dentro l'area in cui resterebbe agganciato, si stacca: torna un punto, senza icona
+    // Su un altro link torna al suo posto, e il punto ricompare
     await page.getByRole("contentinfo").getByRole("link", { name: "Privacy Policy" }).hover();
-    await expect.poll(straight).toBe(true);
-    await expect(copy.locator("svg")).toHaveCount(0);
-    await expect.poll(async () => (await dot(page).boundingBox())?.height ?? 100).toBeLessThan(20);
+    await expect.poll(async () => Math.abs(await shift())).toBeLessThan(0.5);
+    await expect(dot(page)).toHaveCount(1);
   });
 
   test("sul fondo d'accento della visione ha il colore della pagina", async ({ page }) => {
@@ -216,6 +208,23 @@ test.describe("il cursore", () => {
     await page.mouse.move(20, 300, { steps: 5 });
     const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     await expect(dot(page)).toHaveCSS("background-color", background);
+  });
+
+  test("sui bottoni che cambiano solo col mouse resta, col colore della pagina", async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    // Il bottone di WhatsApp, d'accento, e i due dell'invito, che l'accento riempie
+    const invite = page.locator("section").filter({ has: page.getByRole("heading", { name: "Lavoriamo insieme?" }) });
+    for (const button of [
+      page.getByRole("link", { name: /^Scrivici su WhatsApp/ }),
+      invite.getByRole("link", { name: "Scrivici" }),
+      invite.getByRole("link", { name: "Leggi il blog" }),
+    ]) {
+      await button.hover();
+      await expect(dot(page)).toHaveCount(1);
+      await expect(dot(page)).toHaveCSS("background-color", background);
+    }
   });
 
   test.describe("con «riduci movimento»", () => {

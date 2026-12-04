@@ -127,7 +127,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
           <aside aria-label={t("footer.invite.label")}>
             <Link
               href={messages.footer.invite.href}
-              className="block py-16 font-semibold transition-colors duration-300 ease-out-quint hover:text-accent focus-visible:text-accent"
+              className="block py-16 font-semibold transition-colors duration-400 ease-out-quint hover:text-accent focus-visible:text-accent"
             >
               <TextPath text={t("footer.invite.label")} />
             </Link>

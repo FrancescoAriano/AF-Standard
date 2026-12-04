@@ -29,10 +29,11 @@ type Props = {
 
 /**
  * Un carosello (D12) che scorre col mouse, col tocco, con le frecce della tastiera e coi bottoni, e una barra che si
- * riempie man mano che si va avanti; in fondo e in cima il bottone che non serve è spento. Con «riduci movimento» le
- * slide cambiano senza scorrere; senza JavaScript scorrono in orizzontale, senza bottoni. Il modulo `A11y` di Swiper
- * annuncia la slide. Il server rende il markup di Swiper e il browser lo monta in un effetto: `<Swiper>` di
- * `swiper/react` crea l'istanza durante il render, e il suo `Date.now()` ferma il prerender con Cache Components
+ * riempie man mano che si va avanti; in fondo e in cima il bottone che non serve è spento. Sopra le slide il cursore
+ * dice «Trascina», se una slide non dice altro (`data-cursor`). Con «riduci movimento» le slide cambiano senza
+ * scorrere; senza JavaScript scorrono in orizzontale, senza bottoni. Il modulo `A11y` di Swiper annuncia la slide. Il
+ * server rende il markup di Swiper e il browser lo monta in un effetto: `<Swiper>` di `swiper/react` crea l'istanza
+ * durante il render, e il suo `Date.now()` ferma il prerender con Cache Components
  */
 export function Carousel({ slides, labels, slide = "", ref }: Props) {
   const container = useRef<HTMLDivElement>(null);
@@ -53,9 +54,18 @@ export function Carousel({ slides, labels, slide = "", ref }: Props) {
       // Le frecce cambiano slide quando il carosello è sullo schermo; Pagina su e giù restano alla pagina
       keyboard: { enabled: true, pageUpDown: false },
       a11y: { prevSlideMessage: labels.previous, nextSlideMessage: labels.next },
-      speed: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 500,
+      speed: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600,
     });
     if (ref) ref.current = instance;
+    // Il cursore dice «Trascina» (`Cursor`) solo dove c'è da scorrere: con tutte le slide in vista Swiper si blocca
+    const element = container.current;
+    function label() {
+      if (instance.isLocked) element.removeAttribute("data-cursor");
+      else element.setAttribute("data-cursor", "drag");
+    }
+    label();
+    instance.on("lock", label);
+    instance.on("unlock", label);
     return () => {
       instance.destroy(true, true);
       if (ref) ref.current = null;

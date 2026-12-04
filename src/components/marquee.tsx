@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 /** Quanti pixel al secondo scorre */
 const SPEED = 60;
 /** Come si ferma col mouse sopra, e riparte quando esce */
-const BRAKE = { duration: 0.8, ease: "easeOut" } as const;
+const BRAKE = { duration: 1, ease: "easeOut" } as const;
 /** Lo spazio fra il link col focus e il bordo destro, come quello fra le copie (`pr-6`) */
 const MARGIN = 24;
 

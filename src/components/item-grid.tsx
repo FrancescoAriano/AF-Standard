@@ -21,7 +21,7 @@ export function ItemGrid({ items, heading: Heading = "h2", top = false }: Props)
     <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
       {items.map(({ href, title, text, image }, index) => (
         <li key={href}>
-          <Reveal delay={(index % 3) * 0.1}>
+          <Reveal delay={(index % 3) * 0.125}>
             <Link href={href} data-cursor="open" className="grid gap-4">
               <div className="relative aspect-4/3 bg-current/5">
                 {image && (

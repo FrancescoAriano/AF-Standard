@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { axe, ready, tab, uncovered, withoutJavaScript } from "./helpers";
 
@@ -9,6 +9,22 @@ test.use({ viewport: { width: 390, height: 844 } });
 const hamburger = (page: Page) => page.getByRole("button", { name: "Apri il menu" });
 const menu = (page: Page) => page.getByRole("dialog", { name: "Menu principale" });
 const entries = (page: Page) => menu(page).getByRole("navigation", { name: "Menu principale" });
+
+/** Il ritaglio del colore che riempie l'hamburger (`FillButton`): `circle(150%)` pieno, `circle(0px)` vuoto */
+function fill(page: Page) {
+  return hamburger(page).locator(":scope > [aria-hidden=true]");
+}
+
+/** Di quanti gradi è girata la riga di sopra dell'icona: 0 fra le tre righe, 45 nella croce */
+function turned(button: Locator) {
+  return button
+    .locator("[aria-hidden=true] > span")
+    .first()
+    .evaluate((bar) => {
+      const { a, b } = new DOMMatrix(getComputedStyle(bar).transform);
+      return Math.abs(Math.round((Math.atan2(b, a) * 180) / Math.PI));
+    });
+}
 
 /** Se la fascia d'accento copre il centro della voce del menu col nome dato */
 function banded(page: Page, name: string) {
@@ -56,6 +72,44 @@ test("col mouse si apre, la fascia segue il punto sulle voci, e si chiude con la
 
   await menu(page).getByRole("button", { name: "Chiudi il menu" }).click();
   await expect(menu(page)).toBeHidden();
+});
+
+test("aperto e richiuso senza muovere il mouse, il bottone resta pieno e l'icona va da tre righe a croce e ritorno", async ({
+  page,
+}) => {
+  await page.goto("/blog/");
+  await ready(page);
+  const clip = () => fill(page).evaluate((element) => getComputedStyle(element).clipPath);
+  const box = await hamburger(page).boundingBox();
+  await page.mouse.move((box?.x ?? 0) + 30, (box?.y ?? 0) + 26, { steps: 3 });
+  await expect.poll(clip).toBe("circle(150%)");
+  await expect(hamburger(page)).toHaveCSS("cursor", "pointer");
+  expect(await turned(hamburger(page))).toBe(0);
+  // Da qui a ogni fotogramma: la X gli sta sopra e poi sparisce, e lui non deve svuotarsi mai
+  await fill(page).evaluate((element) => {
+    function check() {
+      if (getComputedStyle(element).clipPath !== "circle(150%)") element.dataset.drained = "";
+      requestAnimationFrame(check);
+    }
+    check();
+  });
+
+  await page.mouse.down();
+  await page.mouse.up();
+  const close = menu(page).getByRole("button", { name: "Chiudi il menu" });
+  await expect(close).toBeFocused();
+  await expect.poll(() => turned(close)).toBe(45);
+  await expect.poll(() => turned(hamburger(page))).toBe(45);
+
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(menu(page)).toBeHidden();
+  await expect.poll(() => turned(hamburger(page))).toBe(0);
+  await expect(fill(page)).not.toHaveAttribute("data-drained");
+
+  // Quando la freccia se ne va si svuota, come ogni bottone
+  await page.mouse.move(40, 300, { steps: 5 });
+  await expect.poll(clip).toBe("circle(0px)");
 });
 
 test("con la tastiera si apre, la fascia sta sulla voce del focus, ed Esc lo chiude", async ({ page, browserName }) => {
@@ -144,6 +198,11 @@ test.describe("col tocco", () => {
     await ready(page);
     await hamburger(page).tap();
     await expect(menu(page)).toBeVisible();
+    // Chiuso dalla X l'hamburger è vuoto: col tocco niente gli resta sopra
+    await menu(page).getByRole("button", { name: "Chiudi il menu" }).tap();
+    await expect(menu(page)).toBeHidden();
+    await expect.poll(() => fill(page).evaluate((element) => getComputedStyle(element).clipPath)).toBe("circle(0px)");
+    await hamburger(page).tap();
     expect(await banded(page, "Blog")).toBe(false);
     await entries(page).getByRole("link", { name: "Blog" }).tap();
     await expect(page).toHaveURL("/blog/");

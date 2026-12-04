@@ -26,7 +26,7 @@ export function Hero({ title, subtitle, image, cta, parallax = false }: Props) {
     <div className="grid gap-8">
       <SplitText text={title} className="max-w-3xl text-4xl text-balance" />
       {(subtitle || cta) && (
-        <Reveal delay={0.2} className="grid justify-items-start gap-8">
+        <Reveal delay={0.25} className="grid justify-items-start gap-8">
           {subtitle && <p className="max-w-2xl text-lg text-pretty">{subtitle}</p>}
           {cta && (
             <FillButton href={cta.href} target={cta.target ?? undefined} className="px-6 py-3">

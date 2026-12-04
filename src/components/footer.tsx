@@ -13,6 +13,8 @@ import Link from "next/link";
 import { DisperseLink } from "./effects/disperse-link";
 import { ElasticLine } from "./effects/elastic-line";
 import { FitText } from "./effects/fit-text";
+import { Magnet } from "./effects/magnet";
+import { FillButton } from "./fill-button";
 import { Hours } from "./hours";
 
 /** Le icone dei social, quelle di Font Awesome, per nome */
@@ -49,9 +51,10 @@ type Props = {
 
 /**
  * Il piede, coi colori della pagina invertiti: email e telefono grandi, che si sparpagliano sotto il mouse, chi è il
- * sito, la sua sede col link a Google Maps, e i suoi orari, i social tondi a cui il punto del cursore si aggancia, le
- * pagine di servizio, il ritorno su, che porta il focus al contenuto come «Salta al contenuto», e in fondo il nome del
- * sito a tutta larghezza, dopo una linea che il mouse piega
+ * sito, la sua sede col link a Google Maps, e i suoi orari, i social tondi, senza bordo, che seguono la freccia
+ * (`Magnet`) e si riempiono dal punto del cursore come ogni bottone, le pagine di servizio, il ritorno su, che porta il
+ * focus al contenuto come «Salta al contenuto», e in fondo il nome del sito a tutta larghezza, dopo una linea che il
+ * mouse piega
  */
 export function Footer({ name, legalName, vatNumber, address, hours, email, phone, social, links, top }: Props) {
   return (
@@ -91,18 +94,15 @@ export function Footer({ name, legalName, vatNumber, address, hours, email, phon
                 const [width, height, , , path] = ICONS[network].icon;
                 return (
                   <li key={href}>
-                    <a
-                      href={href}
-                      aria-label={label}
-                      data-cursor="stick"
-                      className="flex size-12 items-center justify-center rounded-full"
-                    >
-                      <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} className="size-5 fill-current">
-                        {[path].flat().map((d) => (
-                          <path key={d} d={d} />
-                        ))}
-                      </svg>
-                    </a>
+                    <Magnet className="rounded-full">
+                      <FillButton href={href} aria-label={label} className="size-12 border-transparent!">
+                        <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} className="size-5 fill-current">
+                          {[path].flat().map((d) => (
+                            <path key={d} d={d} />
+                          ))}
+                        </svg>
+                      </FillButton>
+                    </Magnet>
                   </li>
                 );
               })}

@@ -20,7 +20,7 @@ con `@tailwindcss/turbopack`: le impostazioni di `create-next-app` 16.4, col cod
 | `motion`                | la tenda del velo, il cursore, il bottone che si riempie, lo stato del puntatore e le scene di scroll degli effetti (D12) |
 | `lenis`                 | lo scorrimento morbido, che segue le ancore e rispetta «riduci movimento» (D12)               |
 | `swiper`                | il carosello: la galleria degli articoli e le recensioni della Home, col core montato in un effetto (Movimento, sotto) |
-| `lucide-react`          | le icone: le frecce della galleria, l'hamburger e le X di menu e popup                        |
+| `lucide-react`          | le icone: le frecce del carosello e della lightbox, le X di popup e lightbox                  |
 | `@fortawesome/free-brands-svg-icons` | le icone dei social del piede, rese sul server: lucide 1 non ha i marchi, `simple-icons` non ha LinkedIn |
 | `vitest`                | i test di `test/unit/` e `test/acceptance/`                                                   |
 | `@playwright/test`      | il test nel browser di `test/e2e/`, in Chromium, Firefox e WebKit                             |
@@ -91,7 +91,8 @@ src/
                                 scroll-text, count-up, hover-gallery, stacked-cards, scroll-path,
                                 perspective-sections, text-parallax, horizontal-scroll, scroll-hint (l'invito delle
                                 scene ferme), parallax-columns, text-clip, scroll-velocity, expand-gallery,
-                                mask-cursor; del piede sticky-footer, text-path, elastic-line, disperse-link, fit-text;
+                                mask-cursor; del piede sticky-footer, text-path, elastic-line, disperse-link, fit-text,
+                                magnet;
                                 delle altre pagine scroll-progress, parallax-image, image-trail, scroll-mask; dei soli
                                 siti clip-reveal (D15)
     form/                       site-form (sul server: campi e testi del modulo), form-fields (il form nel browser)
@@ -463,7 +464,10 @@ sito senza moduli può non avere l'informativa; dove un'etichetta ha il tag, `me
   sparisce nascosta da Activity: il browser terrebbe fermo ciò che sta sotto la pagina (scroll anchoring), e la riga
   salterebbe di quanto cambia l'altezza, come dopo uno scroll con la rotella da «Eventi» a «Tutti». `NavLinks` ricorda
   al clic dove stava la riga e se il link aveva il focus; montando, la pagina nuova scorre perché la sua riga stia lì, e
-  il focus va allo stesso link.
+  il focus va allo stesso link. Anche il titolo è della pagina nuova, e rientrerebbe (`SplitText`): prima del primo
+  disegno `NavLinks` porta alla fine le animazioni CSS di ciò che in `<main>` sta sopra la riga, così il titolo cambia
+  fermo e a entrare sono solo le schede. Solo quelle a tempo e con una fine: una legata allo scroll resterebbe ferma
+  alla fine, e su una infinita (`ScrollHint`) `finish()` lancia, e la pagina diventerebbe quella d'errore.
 - **«Mostra altri»** (D6) è l'action `loadMore` di `[[...uri]]/actions.ts`, che richiama `Pagina` con `$after`: la
   pagina resta statica e la sua prima pagina di schede è nell'HTML. Senza JavaScript restano le prime 12.
 - **`<main id="content">` sta in ogni pagina**: le pagine che Next tiene nascoste dopo una visita (Activity) hanno il
@@ -483,6 +487,7 @@ sito senza moduli può non avere l'informativa; dove un'etichetta ha il tag, `me
 `max-w-5xl` con `px-6`, i titoli delle pagine sono `text-4xl`, quelli delle sezioni `text-2xl`, le etichette
 `text-sm uppercase tracking-widest`; la pagina aperta nel menu è in `text-accent`. Ogni bottone, e ogni link che ne ha
 l'aspetto, è `FillButton`: una pillola col bordo, `text-sm uppercase tracking-widest`, con misure e spazi di chi lo usa;
+un `<button>` acceso ha la mano come un link (`globals.css`: Tailwind 4 gli lascia la freccia);
 `DotButton` e `SwapButton`, con lo stesso aspetto e un gesto loro, stanno solo nell'invito della Home (D12).
 I link fuori da un testo hanno la riga di D10 (l'utilità `link` di `globals.css`, uno sfondo che segue anche gli a capo):
 menu, lingue, breadcrumb, termini, piede, recapiti, titoli delle schede; quelli dentro `RichText` restano sottolineati.
@@ -510,7 +515,7 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
 
 - **Il velo** (`src/components/page-transition.tsx`, D11) è next-transition-router con `auto`, che sente i clic sui
   link su `<html>`, prima del `next/link` di React su `document`, e una tenda `bg-wash` mossa da Motion in due metà di
-  0,5 s. La tenda è un popover nel top layer, aperto solo durante il velo, e prende clic e freccia. Finché si muove
+  0,6 s. La tenda è un popover nel top layer, aperto solo durante il velo, e prende clic e freccia. Finché si muove
   `<html>` ha `data-transition` (`leaving`, `entering`): in `globals.css` ferma con `leaving` le entrate della pagina
   nuova, che partono quando la tenda comincia a scoprirla. La barra di scorrimento resta, accanto alla tenda (D11):
   toglierla, anche tenendone lo spazio, allargava `vw`, e i `clamp` della pagina crescevano per tornare indietro a
@@ -588,30 +593,39 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   link mentre la tenda scende.
 - **Il cursore** (`src/components/cursor.tsx`) è un punto d'accento che segue la freccia con la molla di
   `src/lib/pointer.ts`; si vede solo con `pointer-fine:` e `motion-safe:`. Legge gli attributi più vicini alla freccia:
-  `data-cursor="open"` è il cerchio con «Apri» (`cursor.open` dei messaggi, passato dal layout), un valore vuoto lo fa
-  sparire (`FillButton`), `stick` lo aggancia all'elemento col magnete della guida «Sticky Cursor» (i social del
-  piede); `data-cursor-color` sceglie un tono di `TONES`: `page` dove lo sfondo è d'accento. Agganciato, il punto copre
-  l'elemento, e sopra di sé ne ripete il contenuto (una copia dei nodi, `cloneNode`) nel colore calcolato
-  dell'elemento, dritta e al centro: una fusione dei colori (`mix-blend-mode`) dal top layer al piede `sticky` nel
-  browser dell'utente non arrivava, e l'icona spariva (gli screenshot di Playwright la mostrano: non si prova con
-  loro). Resta agganciato nell'area tripla dell'elemento, ma non sopra un altro link o un altro `data-cursor`. Mentre
-  il velo si muove resta un punto. Il punto si muove anche quando non si vede, perché `FillButton` lo legge.
+  `data-cursor="open"` è il cerchio con «Apri» e `data-cursor="drag"` quello con «Trascina», che `Carousel` mette sulle
+  sue slide dove c'è da scorrere (i testi sono `cursor` dei messaggi, passato dal layout); un valore vuoto lo fa
+  sparire (`FillButton`); `data-cursor-color` sceglie un tono di `TONES`: `page` dove lo sfondo è d'accento. Sui
+  bottoni che cambiano solo col mouse, in CSS (`WhatsAppButton`, `DotButton`, `SwapButton`), il punto resta, col tono
+  `page`: l'accento è il loro fondo o li riempie. Mentre il velo si muove resta un punto. Il punto si muove anche
+  quando non si vede, perché `FillButton` lo legge.
 - **`FillButton`** (`src/components/fill-button.tsx`) copre la pillola con un cerchio d'accento centrato sul punto del
-  cursore (`clip-path` calcolato da `useTransform` sui motion value di `pointer.ts`), in 0,3 s come il cursore; col
-  focus della tastiera nasce dal centro, col tocco niente, con «riduci movimento» il colore arriva subito.
+  cursore (`clip-path` calcolato da `useTransform` sui motion value di `pointer.ts`): in 0,7 s, piano all'inizio, così
+  si vede il punto gonfiarsi, poi di corsa fino al bordo (`FILL`); uscendo rientra nel punto in 0,5 s (`DRAIN`). Pieno
+  il ritaglio è `circle(150%)`, che copre anche un bottone che si sposta. Il bordo prende l'accento e premuto il
+  bottone si stringe (`active:scale-[0.97]`), in CSS. Col focus della tastiera nasce dal centro, col tocco niente, con
+  «riduci movimento» il colore arriva subito. Con `held` è pieno da subito e ci resta, senza freccia né focus: lo
+  usano i due bottoni del menu mobile.
+- **`Magnet`** (`src/components/effects/magnet.tsx`) sposta ciò che contiene verso la freccia, di un terzo della
+  distanza dal suo centro da fermo, con una molla; lasciato torna al suo posto. Sente la freccia sull'elemento che si
+  muove, e non in un'area ferma attorno: così «sopra» vale insieme per lui e per il `FillButton` che contiene. Con
+  un'area ferma, dopo uno scatto del mouse il bottone arrivava sotto la freccia ferma senza un evento, e restava
+  vuoto. `rounded-full` gli dà la forma del bottone, o sentirebbe la freccia negli angoli.
 - **Le entrate sono in CSS**: `animate-rise` (parole e righe sotto una maschera) e `animate-enter` (blocchi che salgono
   comparendo) in `@theme` di `globals.css`, tolte da `motion-reduce:animate-none`. `SplitText` è un componente server:
-  rende il titolo con `aria-label` e le parole nascoste ai lettori di schermo, sfalsate di 0,06 s; entra col primo
+  rende il titolo con `aria-label` e le parole nascoste ai lettori di schermo, sfalsate di 0,075 s; entra col primo
   disegno, anche senza JavaScript. `Reveal` è client solo per far aspettare un blocco che nasce sotto lo schermo: lo
   mette in `data-waiting` (fermo e trasparente) finché non sale di un decimo dello schermo, o finché il focus non entra
   in lui (col Tab Firefox porta un link solo fino al bordo dello schermo). `FadeImage` fa lo stesso con le immagini:
-  aspetta caricamento e metà sullo schermo, poi compare in 0,2 s. Activity rimostra una pagina con le animazioni CSS che
-  ripartono, e gli effetti rifanno l'attesa.
+  aspetta caricamento e metà sullo schermo, poi compare in 0,25 s. Activity rimostra una pagina con le animazioni CSS
+  che ripartono, e gli effetti rifanno l'attesa.
 - **Il carosello** (`src/components/carousel.tsx`) è il core di Swiper (`A11y`, `Keyboard`, `Navigation`,
   `Pagination` a barra; le frecce cambiano slide quando il carosello è sullo schermo, Pagina su e giù restano alla
   pagina), sta in file JavaScript suoi (`lazy.ts`) ed è montato in un `useEffect` sul markup che il server ha già reso:
   `<Swiper>` di `swiper/react` crea l'istanza durante il render, e il `Date.now()` del costruttore ferma il prerender
-  con Cache Components. Le frecce sono `FillButton` con le icone di lucide, spente in cima e in fondo; senza
+  con Cache Components. Sopra le slide il cursore dice «Trascina» (`data-cursor="drag"`, messo nell'effetto e tolto
+  quando Swiper si blocca perché le slide stanno tutte in vista); una slide col suo `data-cursor` vince, come le foto
+  della galleria con «Apri». Le frecce sono `FillButton` con le icone di lucide, spente in cima e in fondo; senza
   JavaScript il carosello scorre in orizzontale (`noscript:overflow-x-auto!`, col `!` perché il CSS di Swiper non sta
   in un layer) e le frecce non ci sono. Le slide arrivano già rese (`slides`), e la loro misura è del CSS
   (`slidesPerView: "auto"`): senza classi una per volta, con `slide` quante ne entrano, e lo spazio fra loro è il loro
@@ -622,7 +636,7 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   Chiudendo, la galleria va all'ultima foto vista e il focus al suo link, che il browser non ricorda: Swiper, al clic,
   non lascia il focus al link.
 - **Le domande frequenti** (`src/components/faq.tsx`) sono `<details name="faq">`: una risposta aperta alla volta, e
-  il browser apre quella dove il «trova» trova il testo. La risposta scende in 0,3 s (l'utilità `accordion` di
+  il browser apre quella dove il «trova» trova il testo. La risposta scende in 0,4 s (l'utilità `accordion` di
   `globals.css`: `::details-content` è una griglia con una riga da `0fr` a `1fr`, che anche Safari anima, e non
   l'altezza fino ad `auto`, che Safari non interpola), e risale chiudendosi: WebKit nasconde subito il contenuto di un
   `<details>` chiuso, e `Accordion` (`src/components/accordion.tsx`) lo tiene aperto con `data-closing`, fuori dal gruppo
@@ -643,20 +657,27 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   movimento» segue la rotella uno a uno da sé (`respectReducedMotion`). Con un `<dialog>` modale aperto `globals.css`
   toglie lo scorrimento a `<html>` (`html:has(dialog:modal)`), e Lenis si ferma da sé (`autoToggle`); i dialog hanno
   `data-lenis-prevent`. Le ancore si fermano sotto la testata, perché Lenis legge `scroll-padding-top`.
-- **I dialog** compaiono e spariscono in dissolvenza in 0,3 s, in CSS: `@starting-style` e `display`/`overlay` con
-  `allow-discrete` in `globals.css`, fermi con «riduci movimento».
+- **I dialog** compaiono e spariscono in dissolvenza in 0,4 s, in CSS: `@starting-style` e `display`/`overlay` con
+  `allow-discrete` in `globals.css`, fermi con «riduci movimento». Mentre spariscono non prendono la freccia
+  (`pointer-events: none`), che così sente subito ciò che sta sotto.
 - **Il menu mobile** (`src/components/mobile-menu.tsx`, D12) è un `<dialog>` modale sotto `lg`, aperto dall'hamburger in
   `FillButton`. Sta sotto il marquee (`--marquee-height`) e ripete in cima la riga della testata, con le stesse misure,
-  e la X tonda d'accento al posto dell'hamburger; porta il focus alla X. Le voci sono numerate, con la pagina aperta in
-  accento, al centro dello spazio fra la riga e il fondo (`my-auto`); in fondo sede e social, da `officeOf()`,
-  `addressLinkProps()` e `socialProps()` di `src/templates/props.ts`, che usa anche il piede. Accanto alla sede
-  «— Mappa» (`site.map`) porta a Google Maps (`mapsHref()`, sulle coordinate di `mapQuery()`), in una scheda nuova, con
-  «si apre in una nuova scheda» per i lettori di schermo (scelta dell'utente): sul telefono apre l'app. La fascia è una copia delle voci coi colori invertiti, ritagliata con `clip-path`
-  intorno al suo centro: col mouse il punto di `src/lib/pointer.ts`, quindi entra ed esce dai bordi dell'elenco con la
-  molla del cursore; con la tastiera il centro della voce del focus, e da una voce all'altra scorre in 0,3 s; col tocco
-  non c'è; con «riduci movimento» sta sulla voce sotto la freccia. Un link a un'altra pagina lascia il menu aperto, la tenda lo copre e lui si chiude quando
-  Activity nasconde la pagina; se il velo non parte (la pagina aperta, un altro sito, «riduci movimento») si chiude
-  subito.
+  e la X tonda d'accento al posto dell'hamburger; porta il focus alla X. I due bottoni stanno nello stesso punto e a
+  vista sono uno solo. L'icona è la stessa in tutti e due (`Bars`): tre righe che con lo stato `opened` diventano una
+  croce in due tempi, con Motion e non in CSS, perché nel dialog nascerebbe già croce, da `display: none`. La X è un
+  `FillButton` tenuto pieno (`held`), e l'hamburger lo è finché il menu è aperto; alla chiusura (`onClose`) resta
+  pieno se il punto del cursore sta nel suo riquadro (`lingering`), perché sotto la X l'arrivo della freccia non l'ha
+  sentito, e alla prima mossa del mouse torna a sentirla da sé. Col tocco il punto non si muove, e si svuota. Le voci
+  sono numerate, con la pagina aperta in accento, al centro dello spazio fra la riga e il fondo (`my-auto`); in fondo
+  sede e social, da `officeOf()`, `addressLinkProps()` e `socialProps()` di `src/templates/props.ts`, che usa anche il
+  piede. Accanto alla sede «— Mappa» (`site.map`) porta a Google Maps (`mapsHref()`, sulle coordinate di
+  `mapQuery()`), in una scheda nuova, con «si apre in una nuova scheda» per i lettori di schermo (scelta dell'utente):
+  sul telefono apre l'app. La fascia è una copia delle voci coi colori invertiti, ritagliata con `clip-path` intorno al
+  suo centro: col mouse il punto di `src/lib/pointer.ts`, quindi entra ed esce dai bordi dell'elenco con la molla del
+  cursore; con la tastiera il centro della voce del focus, e da una voce all'altra scorre in 0,4 s; col tocco non c'è;
+  con «riduci movimento» sta sulla voce sotto la freccia. Un link a un'altra pagina lascia il menu aperto, la tenda lo
+  copre e lui si chiude quando Activity nasconde la pagina; se il velo non parte (la pagina aperta, un altro sito,
+  «riduci movimento») si chiude subito.
 - **Il popup** (`src/components/popup.tsx`, D13) è il dialog del pattern: il server lo rende chiuso, il browser lo apre
   se `localStorage` non ha `popup:{id}`, e lo ricorda chiuso con la X, con Esc, col suo link o con un clic sullo
   sfondo. Il clic chiude se comincia e finisce fuori dal riquadro: il dialog stesso è anche il suo sfondo, quindi conta
@@ -666,7 +687,7 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   su `<html>` solo quando c'è un marquee (una classe e non `:has()`, perché Activity tiene nel documento il layout
   nascosto di un'altra lingua). Il server rende una copia del testo; nel browser le copie riempiono la striscia
   (`ResizeObserver`) e scorrono a 60 px al secondo (`useAnimationFrame`). Col mouse sopra la velocità va a zero in
-  0,8 s; col focus della tastiera (`:focus-visible`) si ferma subito, col link della prima copia sullo schermo: il
+  1 s; col focus della tastiera (`:focus-visible`) si ferma subito, col link della prima copia sullo schermo: il
   focus di un clic non la sposta, o il link scapperebbe da sotto il mouse. Le altre copie sono `aria-hidden` e il loro
   link ha `tabindex="-1"`: fuori dai lettori di schermo e dal Tab, ma col mouse si cliccano (`inert` li spegnerebbe).
   Quando Activity nasconde il layout la striscia misura zero: l'osservatore lo ignora, o resterebbe senza copie al
@@ -743,7 +764,7 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     del mouse passa da una variante `hover` di Tailwind, che vale solo in `@media (hover: hover)`, e `has-[li:hover]`
     da sola non lo è;
   - `ImageTrail` (apertura): ogni 120 px di strada del mouse compare sotto la freccia una foto del collage, al più
-    otto; compaiono di colpo e spariscono in dissolvenza (0,5 s, `opacity` e `visibility` nella stessa transizione,
+    otto; compaiono di colpo e spariscono in dissolvenza (0,6 s, `opacity` e `visibility` nella stessa transizione,
     così finché si dissolve resta visibile). Le foto si caricano al primo movimento, e la scia sparisce quando la
     freccia esce o Activity nasconde la pagina. Solo col mouse e senza «riduci movimento»;
   - `ScrollMask` (sede): la foto dietro un arco SVG in `mask-image`, che cresce dal centro sempre più in fretta
@@ -777,11 +798,11 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     perché fra `<main>` e `<footer>` nessun contenuto resti fuori da un landmark;
   - la sede, sotto la ragione sociale, con accanto «— Mappa» verso Google Maps, come nel menu mobile
     (`addressLinkProps()`);
-  - email e telefono sono `DisperseLink`: col mouse o col focus le lettere si sparpagliano in 0,75 s, in CSS; le mosse
+  - email e telefono sono `DisperseLink`: col mouse o col focus le lettere si sparpagliano in 0,95 s, in CSS; le mosse
     vengono da una formula sull'indice, le prime e le ultime più lontano. Il nome lo legge l'`aria-label`; con «riduci
     movimento» il testo si sottolinea. Lo stesso link sta nei recapiti di Contatti e nel ritorno della 404;
-  - i social sono le icone di Font Awesome, senza bordo, in un'area tonda di 48 px con `data-cursor="stick"`: il
-    cerchio lo disegna il punto del cursore che si aggancia;
+  - i social sono le icone di Font Awesome in `FillButton` tondi di 48 px, col bordo trasparente
+    (`border-transparent!`), ognuno in un `Magnet`: seguono la freccia e si riempiono come ogni bottone;
   - `ElasticLine` divide i recapiti dal nome: una curva quadratica che la freccia prende a 20 px e tiene fino a 80,
     ascoltando la finestra, e che lasciata vibra con una molla, in un secondo e mezzo; c'è anche fra il testo e i
     correlati di un articolo;

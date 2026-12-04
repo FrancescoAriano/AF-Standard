@@ -11,8 +11,8 @@ import { dot } from "@/lib/pointer";
 const LAG = { stiffness: 150, damping: 25, mass: 0.5 };
 
 /** Come l'anteprima compare e sparisce: le curve della guida */
-const OPEN = { duration: 0.4, ease: [0.76, 0, 0.24, 1] } as const;
-const CLOSE = { duration: 0.4, ease: [0.32, 0, 0.67, 0] } as const;
+const OPEN = { duration: 0.5, ease: [0.76, 0, 0.24, 1] } as const;
+const CLOSE = { duration: 0.5, ease: [0.32, 0, 0.67, 0] } as const;
 
 type Props = {
   /** `image` è solo l'indirizzo: l'anteprima è decorativa, la riga ha già il titolo */
@@ -60,13 +60,13 @@ export function HoverGallery({ items }: Props) {
             onPointerEnter={(event) => enter(event, index)}
             className="group/row relative grid gap-4 border-t border-current/15 py-8 last:border-b sm:grid-cols-2 sm:gap-8 sm:py-12"
           >
-            <h3 className="text-3xl text-balance transition duration-400 ease-out-quint group-hover/row:-translate-x-2.5 group-hover/row:opacity-50 motion-reduce:transition-none sm:text-5xl">
+            <h3 className="text-3xl text-balance transition duration-500 ease-out-quint group-hover/row:-translate-x-2.5 group-hover/row:opacity-50 motion-reduce:transition-none sm:text-5xl">
               {item.title}
             </h3>
             {/* Si sposta il testo, non chi contiene il link: diventerebbe il riquadro del suo `::after` */}
             <div className="grid content-start justify-items-start gap-4">
               {item.text && (
-                <p className="text-lg text-pretty transition duration-400 ease-out-quint group-hover/row:translate-x-2.5 group-hover/row:opacity-50 motion-reduce:transition-none">
+                <p className="text-lg text-pretty transition duration-500 ease-out-quint group-hover/row:translate-x-2.5 group-hover/row:opacity-50 motion-reduce:transition-none">
                   {item.text}
                 </p>
               )}
@@ -95,7 +95,7 @@ export function HoverGallery({ items }: Props) {
       >
         {shown !== null && (
           <div
-            className="h-full transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none"
+            className="h-full transition-transform duration-600 ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none"
             style={{ transform: `translateY(${-shown * 100}%)` }}
           >
             {items.map((item, index) => (
