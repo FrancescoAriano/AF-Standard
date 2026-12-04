@@ -49,6 +49,8 @@ export function ScrollVelocity({ text, reverse = false, className = "" }: Props)
     const [outer, inner] = [row.current, first.current];
     if (!outer || !inner || reduced) return;
     const observer = new ResizeObserver(() => {
+      // Nascosta da Activity la riga misura zero: tiene le copie che ha, e rimostrata l'effetto rimisura
+      if (!inner.offsetWidth) return;
       width.current = inner.offsetWidth;
       setCopies(Math.ceil(outer.clientWidth / width.current) + 1);
     });

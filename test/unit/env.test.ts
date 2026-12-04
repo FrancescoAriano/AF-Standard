@@ -29,6 +29,13 @@ describe("l'ambiente", () => {
     expect(usesCms()).toBe(true);
     expect(validateEnv).toThrow(/AF_CONSOLE_KEY/);
 
+    stubEnv({ ...CMS, AF_CONSOLE_WEBHOOK_SECRET: "" });
+    expect(validateEnv).toThrow(/AF_CONSOLE_WEBHOOK_SECRET/);
+
+    // La chiave col prefisso di prima, `hcms_`, non passa
+    stubEnv({ ...CMS, AF_CONSOLE_KEY: "hcms_chiave" });
+    expect(validateEnv).toThrow(/AF_CONSOLE_KEY/);
+
     stubEnv(CMS);
     expect(validateEnv).not.toThrow();
   });

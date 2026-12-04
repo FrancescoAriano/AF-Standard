@@ -24,7 +24,7 @@ import {
   addressLinkProps,
   hoursProps,
   hoursSchema,
-  mapQuery,
+  mapsHref,
   marqueeProps,
   officeOf,
   popupProps,
@@ -175,7 +175,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
               addressRegion: office.province,
             },
             geo: geo && { "@type": "GeoCoordinates", latitude: geo.latitude, longitude: geo.longitude },
-            hasMap: geo && `https://www.google.com/maps/search/?api=1&query=${mapQuery(geo)}`,
+            hasMap: geo && mapsHref(`${geo.latitude},${geo.longitude}`),
             openingHoursSpecification: details.openingHours.length > 0 ? hoursSchema(details.openingHours) : null,
             sameAs: social.map(({ href }) => href),
           }}

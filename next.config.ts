@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
     // Il lucchetto di `instant()` (`@next/playwright`), solo nella build del test nel browser: mai in produzione
     exposeTestingApiInProductionBuild: process.env.EXPOSE_TESTING_API === "1",
     // Il router indovinerebbe l'albero di una rotta che non ha ancora visto: col catch-all `[[...uri]]` ne nasce un
-    // giro di prefetch senza fine, centinaia di richieste al secondo dal blog (Next 16.4.0, come vercel/next.js#97135).
+    // giro di prefetch senza fine, centinaia di richieste al secondo dal blog (Next 16.4.6, come vercel/next.js#97135).
     // Spento, il router chiede l'albero una volta per indirizzo; `navigation.spec.ts` prova che il giro non torna
     optimisticRouting: false,
   },

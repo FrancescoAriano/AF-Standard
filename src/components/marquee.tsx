@@ -22,9 +22,10 @@ type Props = {
  * Il marquee del giorno (D13), che il server ha scelto ed è già nell'HTML: fisso in cima alla pagina, sopra la testata
  * e sopra il menu mobile aperto, alto `--marquee-height`, che il layout mette su `<html>`. Il testo, col suo link, si
  * ripete quanto serve a riempire la striscia e scorre verso sinistra; col mouse sopra rallenta fino a fermarsi, e col
- * focus sul link si ferma col link sullo schermo. I lettori di schermo leggono la prima copia, le altre sono inerti.
- * Con «riduci movimento», e senza JavaScript, resta fermo, e un testo più largo dello schermo si scorre a mano. Niente
- * bottone di pausa, per scelta dell'utente: è una deviazione da WCAG 2.2.2, in `docs/architecture.md`
+ * focus della tastiera sul link si ferma col link sullo schermo. I lettori di schermo e il Tab trovano solo la prima
+ * copia; col mouse si clicca il link di ognuna. Con «riduci movimento», e senza JavaScript, resta fermo, e un testo più
+ * largo dello schermo si scorre a mano. Niente bottone di pausa, per scelta dell'utente: è una deviazione da WCAG
+ * 2.2.2, in `docs/architecture.md`
  */
 export function Marquee({ label, text, link }: Props) {
   const strip = useRef<HTMLElement>(null);
@@ -42,6 +43,8 @@ export function Marquee({ label, text, link }: Props) {
     const [outer, inner] = [strip.current, first.current];
     if (!outer || !inner || reduced) return;
     const observer = new ResizeObserver(() => {
+      // Nascosta da Activity la striscia misura zero: tiene le copie che ha, e rimostrata l'effetto rimisura
+      if (!inner.offsetWidth) return;
       width.current = inner.offsetWidth;
       setCopies(Math.ceil(outer.clientWidth / width.current) + 1);
     });
@@ -78,6 +81,8 @@ export function Marquee({ label, text, link }: Props) {
         brake();
       }}
       onFocus={(event) => {
+        // Solo la tastiera: col focus del clic la striscia scapperebbe da sotto il mouse prima del rilascio
+        if (!event.target.matches(":focus-visible")) return;
         const outer = strip.current;
         hold.current.focus = true;
         speed.jump(0);
@@ -100,8 +105,7 @@ export function Marquee({ label, text, link }: Props) {
           <div
             key={index}
             ref={index === 0 ? first : undefined}
-            // Fuori dal Tab e, anche per chi non conosce `inert`, dai lettori di schermo
-            inert={index > 0}
+            // Le copie stanno fuori dai lettori di schermo, e il loro link fuori dal Tab: al mouse rispondono
             aria-hidden={index > 0 || undefined}
             className="flex shrink-0 items-center gap-6 pr-6"
           >
@@ -110,6 +114,7 @@ export function Marquee({ label, text, link }: Props) {
               <Link
                 href={link.href}
                 target={link.target ?? undefined}
+                tabIndex={index > 0 ? -1 : undefined}
                 className="font-semibold underline underline-offset-4"
               >
                 {link.label}

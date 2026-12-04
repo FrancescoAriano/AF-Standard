@@ -3,9 +3,13 @@ import Link from "next/link";
 
 import { FadeImage } from "@/components/fade-image";
 
-/** Il nome sotto un'immagine stretta non ci sta: sparisce finché un'altra è allargata, col mouse o col focus */
+/**
+ * Il nome sotto un'immagine stretta non ci sta: sparisce finché un'altra è allargata, col mouse o col focus.
+ * `group-hover` porta la regola dentro `@media (hover: hover)`: col tocco, dove `:hover` resta dopo il dito, i nomi
+ * restano
+ */
 const NAME =
-  "sm:group-has-[li:hover]/gallery:opacity-0 sm:group-has-[a:focus-visible]/gallery:opacity-0 sm:group-hover/item:opacity-100! sm:group-has-[a:focus-visible]/item:opacity-100!";
+  "sm:group-hover/gallery:group-has-[li:hover]/gallery:opacity-0 sm:group-has-[a:focus-visible]/gallery:opacity-0 sm:group-hover/item:opacity-100! sm:group-has-[a:focus-visible]/item:opacity-100!";
 
 /** La freccia c'è solo sotto l'immagine allargata, ed entra da sinistra */
 const ARROW =
@@ -34,7 +38,14 @@ export function ExpandGallery({ items }: Props) {
           <Link href={href} data-cursor="open" className="grid gap-4">
             <span className="relative h-64 overflow-hidden bg-current/5 sm:h-[clamp(14rem,24vw,26rem)]">
               {image && (
-                <FadeImage src={image} alt="" fill sizes="(min-width: 40rem) 50vw, 100vw" className="object-cover" />
+                <FadeImage
+                  src={image}
+                  alt=""
+                  fill
+                  // Con quattro voci la più larga è metà della colonna, che smette di crescere a 64rem
+                  sizes="(min-width: 64rem) 32rem, (min-width: 40rem) 50vw, 100vw"
+                  className="object-cover"
+                />
               )}
             </span>
             {/* Il nome sta in due righe, così una voce che si stringe non cambia l'altezza della fila */}

@@ -114,12 +114,13 @@ function write(glyph: Glyph, pose: Pose, clickable: boolean) {
 
 /**
  * Il righello al posto della barra di scorrimento, come quello di getartcraft.com: da `xl`, col mouse e con JavaScript,
- * dove lo rende `ScrollRuler` di `lazy.ts` (`globals.css` nasconde la barra alle stesse condizioni). Niente fondo: tacche e testi si invertono su ciò che sta
- * sotto (`mix-blend-difference`), neri sul chiaro e bianchi sullo scuro.
+ * dove lo rende `ScrollRuler` di `lazy.ts` (`globals.css` nasconde la barra alle stesse condizioni). Niente fondo:
+ * tacche e testi si invertono su ciò che sta sotto (`mix-blend-difference`), neri sul chiaro e bianchi sullo scuro.
  *
- * - Il nastro, alto quanto la pagina, si sposta con lei: una tacca ogni centesimo della pagina, lunga e col numero ogni
- *   cinque. L'indicatore d'accento, fisso, sta sullo schermo alto quanto la pagina è letta, quindi sulla tacca della
- *   sua percentuale, scritta su un'etichetta piena. Un clic porta lì la pagina, e trascinando la si scorre.
+ * - Il nastro, alto quanto la pagina, si sposta con lei: le tacche sono cinque per passo, lunga e col numero la prima,
+ *   e il passo cresce su una pagina corta, perché i numeri restino distanti (`ticksOf`). L'indicatore d'accento, fisso,
+ *   sta sullo schermo alto quanto la pagina è letta, quindi sulla tacca della sua percentuale, scritta su un'etichetta
+ *   piena. Un clic porta lì la pagina, e trascinando la si scorre.
  * - Il titolo di ogni sezione (gli `h2` di `<main>`) è fatto di lettere che lo scroll sposta, una dopo l'altra e lungo
  *   una curva, fra quattro posti: in piccolo nella fila in fondo, delle sezioni da leggere; in verticale sul nastro,
  *   accanto alla sua tacca, quando la tacca entra nello schermo; in grande in alto a destra, quando passa un terzo
@@ -335,7 +336,7 @@ export function ScrollRuler() {
 
   /** La pagina va alla percentuale del punto dello schermo sotto la freccia */
   function scrub(event: PointerEvent<HTMLDivElement>, immediate: boolean) {
-    const progress = Math.min(Math.max(event.clientY / innerHeight, 0), 1);
+    const progress = clamp(event.clientY / innerHeight);
     scrollPage(progress * (document.documentElement.scrollHeight - innerHeight), immediate);
   }
 

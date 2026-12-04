@@ -243,8 +243,8 @@ html[data-transition="leaving"] :is(.animate-rise, .animate-enter) {
  * `ClipReveal` (`src/components/effects/clip-reveal.tsx`) dove il browser lega un'animazione allo scroll: il riquadro si
  * apre e la foto torna alla sua misura lungo la vista del contenitore (`view-timeline`), dall'ingresso della sua cima a
  * 85vh dopo, con la curva `easeInOut`. La forma di partenza è quella del riquadro (`--clip-y`, `--clip-x`,
- * `--clip-round`). In Safari gira sul thread dello scroll; altrove scrive `--clip` il JavaScript, e con «riduci
- * movimento» o senza JavaScript il riquadro è aperto
+ * `--clip-round`), per `--clip`: un riquadro con `[--clip:0]` resta aperto anche qui. In Safari gira sul thread dello
+ * scroll; altrove scrive `--clip` il JavaScript, e con «riduci movimento» o senza JavaScript il riquadro è aperto
  */
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   @supports (animation-timeline: view()) {
@@ -267,7 +267,9 @@ html[data-transition="leaving"] :is(.animate-rise, .animate-enter) {
 
 @keyframes clip-reveal {
   from {
-    clip-path: inset(var(--clip-y, 14%) var(--clip-x, 14%) round var(--clip-round, 0px));
+    clip-path: inset(
+      calc(var(--clip) * var(--clip-y, 14%)) calc(var(--clip) * var(--clip-x, 14%)) round var(--clip-round, 0px)
+    );
   }
   to {
     clip-path: inset(0 round var(--clip-round, 0px));
@@ -276,7 +278,7 @@ html[data-transition="leaving"] :is(.animate-rise, .animate-enter) {
 
 @keyframes clip-zoom {
   from {
-    scale: 1.2;
+    scale: calc(1 + var(--clip) * 0.2);
   }
   to {
     scale: 1;

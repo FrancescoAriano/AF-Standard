@@ -112,8 +112,9 @@ src/
                                 mezzanotte (D13)
 test/
   unit/                         messaggi, query e scelta della fonte, ambiente, webhook, content/ e i suoi calcoli,
-                                config/ (moduli e redirect), moduli, il giorno di popup e marquee, ogni componente
-                                usato da una rotta o da un template, tranne quelli dei siti (components.test.ts)
+                                config/ (moduli e redirect), moduli, «Mostra altri», il giorno di popup e marquee,
+                                ogni componente usato da una rotta o da un template, tranne quelli dei siti
+                                (components.test.ts)
   acceptance/cms.test.ts        contro il CMS vero: Layout di ogni lingua, lingue, Uris, parità di ogni indirizzo,
                                 menu e destinazioni dei redirect, SubmitForm
   e2e/                          nel browser, sulla build senza CMS: navigazione, 404, moduli, axe-core, SEO, redirect
@@ -259,7 +260,8 @@ La fonte viene dall'ambiente: con `AF_CONSOLE_URL` il CMS, senza `content/` (D4)
 - **Un test nel browser**: `test/e2e/forms.spec.ts`. Elementi per ruolo ed etichetta, errori con
   `toHaveAccessibleDescription`, i casi senza JavaScript in un `describe` con `test.use(withoutJavaScript)`. Gli aiuti
   comuni stanno in `test/e2e/helpers.ts`: un caso che clicca qualcosa che vuole JavaScript (velo, cursore, «Mostra
-  altri», menu) aspetta prima il JavaScript del layout (`ready()`); uno che clicca un elemento appena arrivato sullo
+  altri», menu) aspetta prima il JavaScript del layout e l'idratazione della pagina, che arriva dopo (`ready()`): un
+  clic su un link non ancora idratato carica la pagina per intero. Uno che clicca un elemento appena arrivato sullo
   schermo aspetta che la sua entrata sia finita, perché mentre sale si sposta fra la pressione e il rilascio.
 - **I testi**: nei componenti server `getTranslations()`, coi tipi di `src/global.ts`; il menu con `getMessages()`. Ai
   componenti client un `NextIntlClientProvider` ristretto ai loro testi, come quello del layout per `error.tsx`, mai
@@ -659,9 +661,11 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   su `<html>` solo quando c'è un marquee (una classe e non `:has()`, perché Activity tiene nel documento il layout
   nascosto di un'altra lingua). Il server rende una copia del testo; nel browser le copie riempiono la striscia
   (`ResizeObserver`) e scorrono a 60 px al secondo (`useAnimationFrame`). Col mouse sopra la velocità va a zero in
-  0,8 s; col focus si ferma subito, col link della prima copia sullo schermo. Le altre copie sono `inert` e
-  `aria-hidden`. Con «riduci movimento» e senza JavaScript resta fermo, e un testo più largo dello schermo si scorre a
-  mano.
+  0,8 s; col focus della tastiera (`:focus-visible`) si ferma subito, col link della prima copia sullo schermo: il
+  focus di un clic non la sposta, o il link scapperebbe da sotto il mouse. Le altre copie sono `aria-hidden` e il loro
+  link ha `tabindex="-1"`: fuori dai lettori di schermo e dal Tab, ma col mouse si cliccano (`inert` li spegnerebbe).
+  Quando Activity nasconde il layout la striscia misura zero: l'osservatore lo ignora, o resterebbe senza copie al
+  ritorno. Con «riduci movimento» e senza JavaScript resta fermo, e un testo più largo dello schermo si scorre a mano.
 - **La Home** (§3 del piano) alterna sezioni calme e scene di scroll; gli effetti stanno in `src/components/effects/`,
   coi loro commenti, e leggono lo scroll della finestra, che Lenis muove. Ognuno ha lo stato fermo per «riduci
   movimento» e per chi è senza JavaScript, e niente esce dalla larghezza dello schermo (il test lo prova da 320 a 1920
@@ -712,9 +716,10 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     tornano da 1,2 a 1 con `zoom`. Dove il browser lega un'animazione allo scroll lo apre lui (`view-timeline` di
     `globals.css`), che in Safari gira sul thread dello scroll; altrove scrive `--clip` il JavaScript. La forma di
     partenza è del sito, in `--clip-y`, `--clip-x` e `--clip-round`;
-  - `ParallaxColumns` (galleria): quattro colonne, due sotto `sm`, alte quanto la scena, che scendono di 2–3,3 schermi;
-    le immagini sono alte e strette, quindi `sizes` è in `vh`, dall'altezza di un'immagine, perché una foto orizzontale
-    si taglia ai lati. Ferma, le colonne diventano `display: contents` e le immagini una griglia, tutte, anche sotto `sm`;
+  - `ParallaxColumns` (galleria): quattro colonne, due sotto `sm`, alte quanto la scena, che scendono di 1,25–3,3
+    schermi; le immagini sono alte e strette, quindi `sizes` è in `vh`, dall'altezza di un'immagine, perché una foto
+    orizzontale si taglia ai lati. Ferma, le colonne diventano `display: contents` e le immagini una griglia, tutte,
+    anche sotto `sm`;
   - `TextClip` (marchio): un velo del colore della pagina con la parola in nero, fuso con l'immagine sotto
     (`mix-blend-screen`, in scuro `multiply` col bianco), così la parola è testo vero; scorrendo cresce di 60 volte
     dal centro delle maiuscole (`text-box`), e alla fine il velo sparisce. Motion porta l'opacità del velo su una
@@ -723,9 +728,12 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
   - `ScrollVelocity` (clienti): il marquee di `marquee.tsx` che accelera con lo scroll, nel suo verso, e scorrendo in su
     si inverte. La spinta la calcola dallo scroll di ogni fotogramma, ammorbidita in 0,1 s e al più quindici volte:
     `useVelocity` di Motion vale 0 se fra due fotogrammi passano più di 30 ms (un telefono lento, la CPU sotto carico),
-    e senza tetto un salto della pagina farebbe schizzare la riga. Ferma, il testo va a capo;
+    e senza tetto un salto della pagina farebbe schizzare la riga. Nascosta da Activity tiene le sue copie, come il
+    marquee. Ferma, il testo va a capo;
   - `ExpandGallery` (dal blog): in CSS, la voce sotto il mouse o col focus cresce (`flex-grow` da 1 a 3) e i nomi delle
-    altre spariscono; il nome tiene due righe, così la fila non cambia altezza;
+    altre spariscono; il nome tiene due righe, così la fila non cambia altezza. Col tocco niente cambia: ogni regola
+    del mouse passa da una variante `hover` di Tailwind, che vale solo in `@media (hover: hover)`, e `has-[li:hover]`
+    da sola non lo è;
   - `ImageTrail` (apertura): ogni 120 px di strada del mouse compare sotto la freccia una foto del collage, al più
     otto; compaiono di colpo e spariscono in dissolvenza (0,5 s, `opacity` e `visibility` nella stessa transizione,
     così finché si dissolve resta visibile). Le foto si caricano al primo movimento, e la scia sparisce quando la
@@ -737,12 +745,13 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     `sede` è la stessa di Contatti, che però non ha la foto: nel CMS i gruppi sono
     per nome in tutto il progetto e le due sezioni uniscono i loro campi, quindi la query non cambia;
   - `MaskCursor` (invito): un cerchio d'accento col centro sul punto di `src/lib/pointer.ts` ritaglia (`clip-path`) uno
-    strato col testo nascosto: nasce dal punto del cursore sopra un figlio, e uscendo si richiude su di lui. Il punto non
-    sparisce mai, perché dello stesso colore dentro il cerchio non si vede, e uscendo non deve ricomparire; il raggio
-    non scende sotto zero, che la curva `backOut` supererebbe tornando. Il riquadro è largo quanto lo schermo e alto
-    quanto il più lungo dei due testi (una copia invisibile del nascosto nella stessa cella), e il testo nascosto lo
-    legge il lettore di schermo. Lo strato esce dal riquadro sopra e sotto quanto il cerchio grande, così il cerchio non
-    si taglia; i bottoni dopo di lui, posizionati, gli restano sopra. Accanto, `DotButton` e `SwapButton`, in CSS.
+    strato col testo nascosto: nasce dal punto del cursore sopra un figlio, e uscendo si richiude su di lui; senza un
+    testo nascosto non si apre. Il punto non sparisce mai, perché dello stesso colore dentro il cerchio non si vede, e
+    uscendo non deve ricomparire; il raggio non scende sotto zero, che la curva `backOut` supererebbe tornando. Il
+    riquadro è largo quanto lo schermo e alto quanto il più lungo dei due testi (una copia invisibile del nascosto nella
+    stessa cella), e il testo nascosto lo legge il lettore di schermo. Lo strato esce dal riquadro sopra e sotto quanto
+    il cerchio grande, così il cerchio non si taglia; i bottoni dopo di lui, posizionati, gli restano sopra. Accanto,
+    `DotButton` e `SwapButton`, in CSS.
 - **Il piede** (`src/components/footer.tsx`) si scopre da sotto la pagina, come se stesse fermo dietro di lei:
   - `StickyFooter` è in CSS, `sticky` in cima e in fondo insieme (`className`, come `lg:sticky` per un sito che lo vuole
     fermo solo da `lg`; altrove scorre con la pagina). Finché la pagina lo copre sta fermo in fondo allo
@@ -821,7 +830,8 @@ senza memoria (`withoutJavaScript`). axe-core gira con «riduci movimento», sul
 misurerebbe un'entrata a metà dissolvenza, e salterebbe i blocchi che aspettano trasparenti sotto lo schermo. La CI
 (`.github/workflows/ci.yml`) fa `check`, poi installa i browser e fa `test:e2e`, che contiene la build senza CMS. Passa
 ai passi `AF_CONSOLE_URL` dalle variabili del repository, `AF_CONSOLE_KEY` e `AF_CONSOLE_WEBHOOK_SECRET` dai segreti: nel
-modello sono vuote, un sito col CMS le imposta.
+modello sono vuote, un sito col CMS le imposta. Il suo token legge soltanto (`permissions`), e dopo mezz'ora il giro si
+ferma (`timeout-minutes`).
 
 ## Prestazioni
 
@@ -859,7 +869,7 @@ restano percorsi.
 | `vercel.json` con `regions: ["fra1"]`        | la regione predefinita è Washington (`iad1`); le funzioni parlano col CMS, che sta a Francoforte. Una regione sola, quella che il piano Hobby ammette |
 | `engines.node` a `24.x`                      | Vercel sceglie Node da qui, invece che dalle impostazioni del progetto, che in un progetto vecchio possono dire 20 o 22 |
 | il core di Swiper e non `swiper/react`       | `<Swiper>` legge `Date.now()` nel render, e Cache Components ferma il prerender (Movimento) |
-| `experimental.optimisticRouting: false`      | acceso, il router di Next 16.4.0 col catch-all `[[...uri]]` ripete il prefetch di una pagina all'infinito, centinaia di volte al secondo (come vercel/next.js#97135); `navigation.spec.ts` lo prova, e dice quando si può riaccendere |
+| `experimental.optimisticRouting: false`      | acceso, il router di Next 16.4.6 col catch-all `[[...uri]]` ripete il prefetch di una pagina all'infinito, centinaia di volte al secondo (come vercel/next.js#97135); `navigation.spec.ts` lo prova, e dice quando si può riaccendere |
 | `experimental.exposeTestingApiInProductionBuild` | solo con `EXPOSE_TESTING_API=1`, nella build del test nel browser, per `instant()`        |
 | `prefetch` sui link del menu                 | il prefetch predefinito scarica solo il guscio comune della rotta, vuoto col catch-all    |
 | `instant = false` nella pagina `[[...uri]]`  | tutta la pagina dipende dall'indirizzo, quindi il guscio comune è vuoto e Next in sviluppo avvisa che la navigazione non è istantanea; la via dell'avviso, `params` dentro un `<Suspense>`, darebbe alla 404 lo stato 200. Le navigazioni del menu sono istantanee col `prefetch` (`instant.spec.ts`), e `ensureStatic` resta |

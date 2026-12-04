@@ -1,8 +1,8 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { ready, settled, tab, widest, withoutJavaScript } from "./helpers";
+import { ready, settled, tab, uncovered, widest, withoutJavaScript } from "./helpers";
 
-// La Home (§3 del piano), dalla sezione 1 alla 14: ogni scena risponde allo scroll o al mouse, è ferma con «riduci
+// La Home (§3 del piano), dalla sezione 1 alla 15: ogni scena risponde allo scroll o al mouse, è ferma con «riduci
 // movimento», si legge senza JavaScript e non allarga la pagina
 
 /** Scorre fino a una frazione della scena: a 0 la sua cima è in cima allo schermo, a 1 il suo fondo in fondo */
@@ -261,6 +261,18 @@ test.describe("le scene rispondono allo scroll", () => {
     expect(await travelled(first, 40)).toBeLessThan(-60);
     await calm();
     expect(await travelled(first, -40)).toBeGreaterThan(0);
+  });
+
+  test("tornando indietro dal blog i clienti ci sono ancora", async ({ page }) => {
+    // Next tiene nascosta la Home (Activity), e nascoste le righe misurano zero
+    await page.getByRole("navigation", { name: "Menu principale" }).getByRole("link", { name: "Blog" }).click();
+    await expect(page).toHaveURL("/blog/");
+    await uncovered(page);
+    await page.goBack();
+    await expect(page).toHaveURL("/");
+    for (const index of [0, 1]) {
+      await expect.poll(() => clientRows(page).nth(index).evaluate((row) => row.children.length)).toBeGreaterThan(1);
+    }
   });
 });
 

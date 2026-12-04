@@ -6,7 +6,7 @@ const SPRING = { stiffness: 600, damping: 40, mass: 0.5 };
 /**
  * Lo stato che le interazioni condividono (D12): dove sta il punto del cursore, nelle coordinate della finestra. Lo
  * muove `Cursor`, che insegue la freccia con la molla o si aggancia a un elemento, anche quando il punto non si vede
- * (con «riduci movimento» senza molla); lo legge `FillButton`, che si riempie da lì
+ * (con «riduci movimento» senza molla); lo legge chi parte da lì, come `FillButton`, che si riempie da quel punto
  */
 export const dot = { x: springValue<number>(0, SPRING), y: springValue<number>(0, SPRING) };
 

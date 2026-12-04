@@ -135,6 +135,8 @@ test("il blog scarica le pagine dei suoi link una volta sola", async ({ page }) 
   await page.goto("/blog/");
   await ready(page);
   await page.waitForTimeout(2000);
+  // Se Next cambiasse nome all'header, il test passerebbe senza aver contato niente
+  expect(requests.size).toBeGreaterThan(0);
   expect([...requests].filter(([, count]) => count > 1)).toEqual([]);
 });
 

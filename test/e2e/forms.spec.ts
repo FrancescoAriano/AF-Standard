@@ -72,6 +72,7 @@ test.describe("con JavaScript", () => {
 
   test("il preventivo, in inglese, con una scelta, un numero e una data", async ({ page }) => {
     await page.goto("/en/contact/");
+    await ready(page);
     const quote = form(page, "Request a quote");
     await quote.getByLabel("Budget in euros (optional)").fill("8000");
     await quote.getByRole("button", { name: "Request the quote" }).click();

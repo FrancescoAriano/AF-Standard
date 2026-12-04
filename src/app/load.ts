@@ -8,7 +8,7 @@ import { afConsole } from "@/lib/af-console";
 import { TERM_URIS, type TermUrisQuery, URIS, type UrisQuery } from "./query";
 
 /** Un indirizzo del sito, con la data dell'ultima modifica in UTC quando la fonte la conosce */
-export type SiteUri = { uri: string; modified: string | null };
+type SiteUri = { uri: string; modified: string | null };
 
 type Connection<Node> = { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: Node[] };
 

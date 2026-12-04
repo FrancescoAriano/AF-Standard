@@ -58,8 +58,8 @@ export function MaskCursor({ children, hidden, className = "" }: Props) {
 
   function move(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== "mouse") return;
-    // Il riquadro è lo spazio intorno; ogni elemento dentro, un figlio
-    setSize(event.target === event.currentTarget ? 0 : LARGE);
+    // Il riquadro è lo spazio intorno; ogni elemento dentro, un figlio. Senza niente da scoprire il cerchio non si apre
+    setSize(!hidden || event.target === event.currentTarget ? 0 : LARGE);
   }
 
   return (

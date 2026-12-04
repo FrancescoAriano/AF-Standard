@@ -36,10 +36,16 @@ export async function watchVeil(page: Page) {
 
 /**
  * Il JavaScript del layout è partito: Lenis ha messo la sua classe a `<html>`, e prima di lui il velo ascolta i link.
- * Un clic che arriva prima carica la pagina per intero, senza velo né cursore
+ * Un clic che arriva prima carica la pagina per intero, senza velo né cursore. La pagina si idrata dopo il layout,
+ * coi file JavaScript suoi (`lazy.ts`), e fino ad allora React ferma i clic sui suoi link, che il browser segue da sé:
+ * si aspetta anche lei, da `<main>`, a cui React lega il suo nodo (`__reactFiber$…`) quando lo idrata
  */
 export async function ready(page: Page) {
   await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+  await page.waitForFunction(() => {
+    const main = document.querySelector("main");
+    return main !== null && Object.keys(main).some((key) => key.startsWith("__reactFiber$"));
+  });
 }
 
 export async function veil(page: Page): Promise<{ covered: boolean[]; started: number }> {

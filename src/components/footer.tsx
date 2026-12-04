@@ -49,9 +49,9 @@ type Props = {
 
 /**
  * Il piede, coi colori della pagina invertiti: email e telefono grandi, che si sparpagliano sotto il mouse, chi è il
- * sito, la sua sede col link a Google Maps, e i suoi orari, i social tondi a cui il punto del cursore si aggancia, le pagine di servizio, il
- * ritorno su, che porta il focus al contenuto come «Salta al contenuto», e in fondo il nome del sito a tutta larghezza,
- * dopo una linea che il mouse piega
+ * sito, la sua sede col link a Google Maps, e i suoi orari, i social tondi a cui il punto del cursore si aggancia, le
+ * pagine di servizio, il ritorno su, che porta il focus al contenuto come «Salta al contenuto», e in fondo il nome del
+ * sito a tutta larghezza, dopo una linea che il mouse piega
  */
 export function Footer({ name, legalName, vatNumber, address, hours, email, phone, social, links, top }: Props) {
   return (

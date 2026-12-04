@@ -7,7 +7,7 @@ import { FadeImage } from "@/components/fade-image";
 
 /**
  * Le misure della guida, per colonna: da dove parte, sopra la scena, e quanto scende mentre la scena attraversa lo
- * schermo. Le due esterne vanno più piano, così le colonne si sfalsano
+ * schermo. La prima e la terza vanno più piano, così le colonne si sfalsano
  */
 const COLUMNS = [
   { className: "-top-[45%]", travel: "200vh" },

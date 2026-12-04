@@ -376,7 +376,8 @@ test.describe("il righello su un telefono", () => {
   test("non c'è, e i suoi file non si scaricano", async ({ page }) => {
     const scripts: Promise<string>[] = [];
     page.on("response", (response) => {
-      if (response.url().endsWith(".js")) scripts.push(response.text());
+      // Uno script che arriva mentre la pagina si chiude non si legge più, e vale vuoto
+      if (response.url().endsWith(".js")) scripts.push(response.text().catch(() => ""));
     });
     await page.goto("/privacy-policy/");
     await ready(page);

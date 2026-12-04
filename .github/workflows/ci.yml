@@ -10,10 +10,16 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Alla CI basta leggere il repository
+permissions:
+  contents: read
+
 jobs:
   check:
     name: Lint, tipi, test, e build senza CMS nel browser
     runs-on: ubuntu-latest
+    # Senza, un server che non parte terrebbe la CI ferma sei ore; tutto il giro dura meno di un quarto d'ora
+    timeout-minutes: 30
     env:
       NEXT_TELEMETRY_DISABLED: 1
       # Un sito col CMS le mette fra le variabili e i segreti del repository; nel modello sono vuote, e il sito legge

@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { axe, ready, tab } from "./helpers";
+import { axe, ready, tab, uncovered } from "./helpers";
 
 // Popup e marquee del giorno (D13): li sceglie il server, quindi sono già nell'HTML. Quale si mostra fra inizio e fine
 // lo prova `test/unit/schedule.test.ts`, con le date finte; qui ci sono quelli di «Demo», attivi
@@ -107,7 +107,7 @@ test.describe("il marquee", () => {
     await page.goto("/blog/");
     await ready(page);
     // Le copie che riempiono la striscia ci sono, ma fuori dall'albero dell'accessibilità
-    await expect.poll(() => strip(page).locator("[inert]").count()).toBeGreaterThan(0);
+    await expect.poll(() => strip(page).locator("div[aria-hidden=true]").count()).toBeGreaterThan(0);
     await expect(strip(page).getByRole("link", { name: "Leggi" })).toHaveCount(1);
     expect((await strip(page).ariaSnapshot()).match(/nuova sede/g)).toHaveLength(1);
   });
@@ -127,6 +127,34 @@ test.describe("il marquee", () => {
 
     await page.mouse.move(200, 400);
     await expect.poll(() => shift(page)).not.toBe(stopped);
+  });
+
+  test("il link si clicca col mouse, anche in una copia", async ({ page }) => {
+    await page.goto("/blog/");
+    await ready(page);
+    // Sotto il mouse la striscia si ferma, e il link della seconda copia è sullo schermo
+    await strip(page).hover({ position: { x: 5, y: 5 } });
+    await page.waitForTimeout(1200);
+    const box = await strip(page).locator("a").nth(1).boundingBox();
+    await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2);
+    // Come una mano: fra la pressione e il rilascio passa qualche fotogramma, e il link deve restare sotto la freccia
+    await page.mouse.down();
+    await page.waitForTimeout(80);
+    await page.mouse.up();
+    await expect(page).toHaveURL("/blog/nuova-sede/");
+  });
+
+  test("tornando a una lingua già vista è ancora pieno", async ({ page }) => {
+    // Next tiene nascosto il layout dell'altra lingua (Activity), e nascosta la striscia misura zero
+    await page.goto("/blog/nuova-sede/");
+    await ready(page);
+    await page.getByRole("navigation", { name: "Altre lingue" }).getByRole("link", { name: "English" }).click();
+    await expect(page).toHaveURL(/\/en\//);
+    await uncovered(page);
+    await page.getByRole("navigation", { name: "Other languages" }).getByRole("link", { name: "Italiano" }).click();
+    await expect(page).toHaveURL("/blog/nuova-sede/");
+    await uncovered(page);
+    await expect(strip(page)).toContainText("Abbiamo una nuova sede a Milano");
   });
 
   test("col focus si ferma, col link sullo schermo", async ({ page, browserName }) => {

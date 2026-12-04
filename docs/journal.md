@@ -17,6 +17,24 @@ Modello:
 
 ---
 
+## 2026-12-04 · Dopo S11 — L'audit: marquee e clienti vuoti al ritorno, i link del marquee, i test instabili
+
+- **Fatto**: da un audit del modello. Nascosti da Activity, marquee e `ScrollVelocity` misuravano zero e perdevano le
+  copie: tornando a una lingua o a una pagina già vista restavano vuoti. I link del marquee non si cliccavano col
+  mouse: il focus del clic spostava la striscia (ora solo `:focus-visible`), e le copie erano `inert` (ora
+  `aria-hidden`, col link a `tabindex="-1"`). `ExpandGallery` col tocco non spegne più i nomi, e `sizes` si ferma alla
+  colonna; `MaskCursor` senza testo nascosto non apre il cerchio; `[--clip:0]` di `ClipReveal` vale anche dove anima il
+  browser; `hasMap` usa `mapsHref()`; `NavLinks` ignora i clic con Cmd, Ctrl, Maiusc e Alt. Nei test: `ready()` aspetta
+  anche l'idratazione della pagina (il velo fra le lingue era rosso 1 volta su 15, la lightbox in WebKit 1 su 2), il
+  test di guardia di `optimisticRouting` vuole almeno una richiesta, `actions.test.ts` prova «Mostra altri». La CI ha
+  `timeout-minutes` e `permissions`. I percorsi `../HelloCMS` sono `../AF-Console`, nel commit prima.
+- **Deviazioni dal piano**: nessuna. `optimisticRouting` resta spento: riacceso con 16.4.6, il giro di prefetch torna.
+- **Pattern nuovi**: nessuno.
+- **Debiti**: in Firefox `popup-marquee.spec.ts:57` resta appeso su `goto` 1 volta su 10 circa, e c'era già: causa non
+  trovata. Le action della CI sono a v5 e v4, le ultime a v7.
+- **Per la prossima sessione**: marquee, `ScrollVelocity`, `ExpandGallery`, `MaskCursor`, i fotogrammi di `ClipReveal`
+  e `ready()` vanno riportati a mano nei siti. `../HelloStandard-prototipo` non è più accanto al progetto.
+
 ## 2026-12-03 · Dopo S11 — Next 16.4.6, zod e nodemailer, per le falle di sicurezza
 
 - **Fatto**: `next`, `eslint-config-next` e `@next/playwright` da 16.4.0 a 16.4.6, e `npm audit fix`: zod 4.6.7 e

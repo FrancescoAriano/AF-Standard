@@ -36,7 +36,7 @@ export function officeOf(details: Details): Office | null {
 }
 
 /** La sede in una riga, come «Via Roma 1, 20121 Milano (MI)» */
-export function addressProps(office: Office | null): string | null {
+function addressProps(office: Office | null): string | null {
   if (!office) return null;
   const city = [office.zip, office.city, office.province && `(${office.province})`].filter(Boolean).join(" ");
   return [office.address, city].filter(Boolean).join(", ") || null;

@@ -49,8 +49,8 @@ function remember(id: string) {
  * Il popup del giorno (D13), che il server ha scelto ed è già nell'HTML: il browser decide solo se aprirlo. Un
  * `<dialog>` modale, che porta il focus alla X, rende inerte la pagina e chiude con Esc; compare e sparisce in
  * dissolvenza (`globals.css`). Chiuso con la X, con Esc, col suo link o con un clic fuori non torna: lo ricorda
- * `localStorage` con l'id del contenuto, una memoria che nasce dal «chiudi» del visitatore e non un cookie. Il link lo chiude prima di
- * navigare, così la tenda del velo scende su una pagina libera
+ * `localStorage` con l'id del contenuto, una memoria che nasce dal «chiudi» del visitatore e non un cookie. Il link lo
+ * chiude prima di navigare, così la tenda del velo scende su una pagina libera
  */
 export function Popup({ id, title, text, image, link, closeLabel }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);

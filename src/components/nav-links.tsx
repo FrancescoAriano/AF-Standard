@@ -44,8 +44,9 @@ export function NavLinks({ label, items, inPlace = false }: Props) {
 
   function remember(event: MouseEvent<HTMLUListElement>) {
     const link = event.target instanceof Element ? event.target.closest("a") : null;
-    // La pagina aperta non cambia
-    if (!inPlace || !link || link.getAttribute("aria-current") || !nav.current) return;
+    // La pagina aperta non cambia, e nemmeno con un tasto che apre il link altrove (una scheda, una finestra)
+    const elsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    if (!inPlace || !link || link.getAttribute("aria-current") || elsewhere || !nav.current) return;
     previous = {
       top: nav.current.getBoundingClientRect().top,
       focus: link === document.activeElement ? link.getAttribute("href") : null,
