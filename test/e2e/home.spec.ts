@@ -245,7 +245,13 @@ test.describe("le scene rispondono allo scroll", () => {
     await expect.poll(async () => Number(await opacity(brandWord(page).locator("..")))).toBeLessThan(0.01);
   });
 
-  test("i clienti scorrono da soli in versi opposti, e lo scroll li accelera nel suo verso", async ({ page }) => {
+  test("i clienti scorrono da soli in versi opposti, e lo scroll li accelera nel suo verso", async ({
+    page,
+    browserName,
+  }) => {
+    // WebKit su Linux, senza GPU, scorrendo la Home fa una dozzina di fotogrammi al secondo, e Motion non ne conta più
+    // di 40 ms: le righe vanno più piano di quanto si misura qui
+    test.skip(browserName === "webkit" && process.platform === "linux", "WebKit su Linux scorre a scatti");
     const [first, second] = [clientRows(page).nth(0), clientRows(page).nth(1)];
     // Da sola la riga fa 80 px al secondo, 24 in 300 ms: si aspetta che passi la spinta del salto fin qui
     const calm = () =>
@@ -593,6 +599,8 @@ test.describe("senza JavaScript", () => {
 });
 
 test("niente allarga la pagina, da 320 a 1920 px", async ({ page }) => {
+  // `widest` ridisegna la pagina a ogni mezzo schermo, per quattro larghezze: senza GPU, come in CI, oltre i 30 s
+  test.slow();
   await page.goto("/");
   await ready(page);
   // La stessa pagina a ogni larghezza: le scene si misurano sullo schermo, e lo rimisurano quando cambia

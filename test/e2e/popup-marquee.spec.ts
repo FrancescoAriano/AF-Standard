@@ -118,6 +118,8 @@ test.describe("il marquee", () => {
     const start = await shift(page);
     await expect.poll(() => shift(page)).not.toBe(start);
 
+    // La freccia parte da (0, 0), sulla striscia, ed entra prima che lei ascolti: esce e rientra
+    await page.mouse.move(200, 400);
     await strip(page).hover();
     // Dopo la frenata non si muove più
     await page.waitForTimeout(1200);

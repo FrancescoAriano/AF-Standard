@@ -15,6 +15,14 @@ function fill(page: Page) {
   return hamburger(page).locator(":scope > [aria-hidden=true]");
 }
 
+/**
+ * Il focus che il dialog chiuso restituisce all'hamburger: WebKit su Linux lo fa `:focus-visible` anche dopo un clic o
+ * un tocco, e il bottone resta pieno come col focus della tastiera finché non lo perde. Qui lo perde
+ */
+async function dropVisibleFocus(page: Page) {
+  if (await hamburger(page).evaluate((element) => element.matches(":focus-visible"))) await hamburger(page).blur();
+}
+
 /** Di quanti gradi è girata la riga di sopra dell'icona: 0 fra le tre righe, 45 nella croce */
 function turned(button: Locator) {
   return button
@@ -108,6 +116,7 @@ test("aperto e richiuso senza muovere il mouse, il bottone resta pieno e l'icona
   await expect(fill(page)).not.toHaveAttribute("data-drained");
 
   // Quando la freccia se ne va si svuota, come ogni bottone
+  await dropVisibleFocus(page);
   await page.mouse.move(40, 300, { steps: 5 });
   await expect.poll(clip).toBe("circle(0px)");
 });
@@ -201,6 +210,7 @@ test.describe("col tocco", () => {
     // Chiuso dalla X l'hamburger è vuoto: col tocco niente gli resta sopra
     await menu(page).getByRole("button", { name: "Chiudi il menu" }).tap();
     await expect(menu(page)).toBeHidden();
+    await dropVisibleFocus(page);
     await expect.poll(() => fill(page).evaluate((element) => getComputedStyle(element).clipPath)).toBe("circle(0px)");
     await hamburger(page).tap();
     expect(await banded(page, "Blog")).toBe(false);

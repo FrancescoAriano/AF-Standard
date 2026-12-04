@@ -406,6 +406,8 @@ test.describe("senza JavaScript", () => {
 });
 
 test("niente allarga le pagine, da 320 a 1920 px", async ({ page }) => {
+  // `widest` ridisegna la pagina a ogni mezzo schermo, per quattro larghezze: senza GPU, come in CI, oltre i 30 s
+  test.slow();
   for (const path of ["/blog/", "/blog/nuova-sede/", "/contatti/", "/privacy-policy/"]) {
     await page.goto(path);
     await ready(page);

@@ -812,7 +812,10 @@ JavaScript, ogni effetto si ferma con «riduci movimento», e senza JavaScript t
     disegna, non `measureText`, che in WebKit dà la scatola della lettera e non il suo inchiostro; la posizione
     dell'ultima la dà un `Range` sul testo, con la sua spaziatura; la riga esce a sinistra del margine della prima, in
     `em`. Rimisura solo se la larghezza cambia di più di un pixel: col mezzo pixel del carattere, che nel nome ne vale
-    quattro, gli arrotondamenti la facevano rimisurare all'infinito.
+    quattro, gli arrotondamenti la facevano rimisurare all'infinito. E non torna al carattere di prima per lo stesso
+    spazio: dove il testo si allarga a scatti di pixel (Chromium su Linux) nessun carattere sta entro il pixel, e due si
+    alternerebbero a ogni fotogramma, e con loro l'altezza della pagina; il righello, che la osserva, si ridisegnerebbe
+    a ogni fotogramma, e React rimanderebbe per secondi l'idratazione della Home.
     Misura prima del primo disegno (`useLayoutEffect`), perché il piede cambierebbe altezza dopo l'idratazione, e scala
     il carattere a ogni cambio del blocco o della riga (`ResizeObserver`); senza JavaScript va a capo.
 - **Le altre pagine**:

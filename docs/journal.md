@@ -17,6 +17,23 @@ Modello:
 
 ---
 
+## 2026-12-04 · Dopo S11 — La CI ferma sulla Home: `FitText` che oscillava, e WebKit su Linux
+
+- **Fatto**: la CI non era mai stata verde, e l'ultimo giro è scaduto ai 30 minuti coi test della Home fermi in
+  `ready()`. Riprodotta in Docker: in Chromium su Linux il testo si allarga a scatti di pixel, e `FitText` alternava
+  due caratteri a ogni fotogramma, e con loro l'altezza della pagina; `ScrollRuler`, che la osserva, rifaceva
+  `setMarks` a ogni fotogramma, e React rimandava di 4–16 s l'idratazione della Home. Ora `FitText` non torna al
+  carattere di prima per lo stesso spazio: la Home si idrata in mezzo secondo. Nei test: l'hamburger perde il focus che
+  WebKit su Linux restituisce `:focus-visible` anche dopo un clic; il marquee si prova con la freccia che entra dopo
+  l'idratazione; «niente allarga» ha il tempo triplo; i clienti non si provano in WebKit su Linux (12 fotogrammi al
+  secondo scorrendo la Home).
+- **Deviazioni dal piano**: nessuna.
+- **Pattern nuovi**: nessuno.
+- **Debiti**: i clienti accelerati in WebKit su Linux. `ScrollRuler` si ridisegna a ogni cambio d'altezza della pagina.
+- **Per la prossima sessione**: la CI si riproduce in Docker (`mcr.microsoft.com/playwright:v<versione>-noble`,
+  `--cpuset-cpus=0-3`, `CI=true`; la suite, 11 minuti). Non riproporre `FitText` che riparte dal carattere del blocco:
+  lo stato di mezzo sposta il WhatsApp in WebKit (`pages.spec.ts:69`). `FitText` va riportato a mano nei siti.
+
 ## 2026-12-04 · Dopo S11 — Il titolo fermo coi filtri, i bottoni, il cursore, l'hamburger e i tempi
 
 - **Fatto**: su richiesta dell'utente. Cambiando filtro nel blog il titolo non rientra più: `NavLinks`, sul posto, porta

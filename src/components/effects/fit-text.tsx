@@ -81,6 +81,8 @@ export function FitText({ text }: { text: string }) {
     if (!line || !box) return;
     // Il canvas lo rileggono `glyphInk`, a ogni misura
     const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    // Lo spazio dell'ultima misura, e il carattere che c'era prima dell'ultimo scritto per lui
+    let last = { room: 0, before: 0 };
     function fit() {
       if (!line || !box) return;
       // Lo spazio dentro il blocco, senza il suo padding
@@ -91,9 +93,15 @@ export function FitText({ text }: { text: string }) {
       // Il margine della prima lettera esce a sinistra, in `em`, così segue il carattere
       line.style.marginLeft = `${-ink.left / size}em`;
       const fitted = (size * room) / ink.width;
+      if (room !== last.room) last = { room, before: 0 };
       // Un pixel di scarto nella larghezza, non nel carattere, che in un nome di 300 px ne vale quattro: gli
-      // arrotondamenti del testo non lo fanno rimisurare all'infinito
-      if ((Math.abs(fitted - size) * ink.width) / size > 1) line.style.fontSize = `${fitted}px`;
+      // arrotondamenti del testo non lo fanno rimisurare all'infinito. Dove il testo si allarga a scatti di pixel,
+      // come in Chromium su Linux, nessun carattere sta entro il pixel: tornare a quello di prima ne alternerebbe due a
+      // ogni fotogramma, e con loro l'altezza della pagina, che il righello osserva
+      const near = (other: number) => (Math.abs(fitted - other) * ink.width) / size <= 1;
+      if (near(size) || near(last.before)) return;
+      last.before = size;
+      line.style.fontSize = `${fitted}px`;
     }
     fit();
     const observer = new ResizeObserver(fit);
