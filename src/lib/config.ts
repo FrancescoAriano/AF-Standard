@@ -6,7 +6,7 @@ import redirectsJson from "../../config/redirects.json";
 // I JSON di `config/`: la struttura del sito, senza testi (D2). Ognuno ha il suo schema ed è letto all'import, quindi un
 // file sbagliato ferma build e test, mai una pagina in produzione
 
-/** I tetti di `submitForm` (§14 di `../HelloCMS/docs/frontend.md`): campi per messaggio, caratteri per valore */
+/** I tetti di `submitForm` (§14 di `../AF-Console/docs/frontend.md`): campi per messaggio, caratteri per valore */
 const MAX_FIELDS = 50;
 const MAX_LENGTH = 5000;
 

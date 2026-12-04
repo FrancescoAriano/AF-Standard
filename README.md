@@ -1,6 +1,6 @@
 # AF Standard
 
-Il modello dei siti dell'agenzia: un sito Next che legge i contenuti da [AF Console](../HelloCMS) o, senza CMS, dai
+Il modello dei siti dell'agenzia: un sito Next che legge i contenuti da [AF Console](../AF-Console) o, senza CMS, dai
 file di `content/`. Un sito nuovo nasce copiandolo. Decisioni e fasi sono in [`docs/plan.md`](docs/plan.md), com'è
 fatto oggi in [`docs/architecture.md`](docs/architecture.md).
 
@@ -17,7 +17,7 @@ npm run dev
 Il sito sceglie la fonte dei contenuti dall'ambiente:
 
 - **senza CMS**: lascia vuota (o togli) `AF_CONSOLE_URL` nel `.env`. Il sito legge `content/`, che ha «Demo» in file;
-- **col CMS**: avvia `../HelloCMS` sulla porta 3001 (`npm run dev -- -p 3001`, col seed «Demo»: `npm run db:reset`),
+- **col CMS**: avvia `../AF-Console` sulla porta 3001 (`npm run dev -- -p 3001`, col seed «Demo»: `npm run db:reset`),
   crea una chiave in Impostazioni → Avanzate → Chiavi dell'API del progetto «Demo», e copia nel `.env` la chiave e il
   segreto di Impostazioni → Avanzate → Webhook del sito.
 
@@ -38,9 +38,9 @@ npm run test:e2e   # la build senza CMS, nel browser: Chromium, Firefox e WebKit
 ```
 
 I test stanno in `test/`: `unit/` gira sempre, `acceptance/` solo con `AF_CONSOLE_URL` e `AF_CONSOLE_KEY` nel `.env`, e
-allora vuole `../HelloCMS` acceso. `e2e/` fa la build senza CMS e la avvia sulla porta 3100, con le email verso un SMTP
-finto sulla 2525; la prima volta i browser si scaricano con `npx playwright install`. La build del test nel browser ha
-il lucchetto di `instant()` (`EXPOSE_TESTING_API=1`, che mette `playwright.config.ts`), per i test delle navigazioni
+allora vuole `../AF-Console` acceso. `e2e/` fa la build senza CMS e la avvia sulla porta 3100, con le email verso un
+SMTP finto sulla 2525; la prima volta i browser si scaricano con `npx playwright install`. La build del test nel browser
+ha il lucchetto di `instant()` (`EXPOSE_TESTING_API=1`, che mette `playwright.config.ts`), per i test delle navigazioni
 istantanee in `test/e2e/instant.spec.ts`: il loro banco di prova è in [`instant-nav.rig.md`](instant-nav.rig.md).
 
 Per provare il webhook in locale:
@@ -87,7 +87,7 @@ produzione.
 
 ## Un sito nuovo dal modello
 
-1. **Copia**: su GitHub, Use this template su `hellostandard` (in Settings è un Template repository), e clona il
+1. **Copia**: su GitHub, Use this template su `AF-Standard` (in Settings è un Template repository), e clona il
    repository nuovo.
 2. **Lingue**: lingue e predefinita in `src/i18n/routing.ts`, e un file per lingua in `messages/`, con le stesse
    chiavi; i tipi delle chiavi vengono dal file della predefinita, che `src/global.ts` importa. Col CMS sono le lingue

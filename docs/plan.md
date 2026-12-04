@@ -3,7 +3,7 @@
 Stato: **v1** (2026-10-09): decisioni chiuse con l'utente; completate tutte le fasi, da S1 a S11. Il 2026-10-19 sono
 entrate le estensioni e le correzioni di AB Strength e Martina Bussolino (D11, D12, D15, §3), e i testi legali di
 Martina, adattati a «Demo», riscritti il 2026-10-20 sulla legge e sulla privacy policy di iubenda (§3). Il CMS che il
-sito legge sta in `../HelloCMS/docs/plan.md` (decisioni) e in `../HelloCMS/docs/frontend.md` (l'API).
+sito legge sta in `../AF-Console/docs/plan.md` (decisioni) e in `../AF-Console/docs/frontend.md` (l'API).
 
 ## 0. Come si usa
 
@@ -81,7 +81,7 @@ query e un template, e il README dice come.
 - **Scelta dell'utente** (2026-10-08): l'esempio è «Demo», il progetto d'esempio del seed del CMS, un'azienda di
   servizi generica che è anche il progetto dei suoi test di accettazione: il modello lo riprende com'è.
   **Scartati**: un progetto nuovo «AF Standard» accanto a «Demo»; un sito d'esempio che racconta AF Standard stesso.
-- Il modello si sviluppa contro `../HelloCMS` in locale, col seed «Demo», e contro `content/`, che ha lo stesso «Demo»
+- Il modello si sviluppa contro `../AF-Console` in locale, col seed «Demo», e contro `content/`, che ha lo stesso «Demo»
   in file (D4).
 
 ### D2 · I contenuti nel CMS, i testi in `messages/`, la struttura in `config/`
@@ -116,7 +116,7 @@ L'equivalente di «solo SQL scritto a mano» del CMS:
 - niente generatori né librerie GraphQL: la query è una stringa, e `afConsole<PaginaQuery>(PAGINA, …)` ne riceve il
   tipo. Il tetto dei tipi scritti a mano è un tipo che promette un campo che la query non chiede: lo scopre il test di
   parità (D4) o chi lo usa;
-- ogni chiamata dichiara le aree che legge (`../HelloCMS/docs/frontend.md` §12), senza un valore predefinito;
+- ogni chiamata dichiara le aree che legge (`../AF-Console/docs/frontend.md` §12), senza un valore predefinito;
 - il test col CMS esegue ogni query, e il CMS ne valida campi, profondità e costo; un audit statico vuole
   un'operazione con nome per query e nessun `fragment`.
 
@@ -156,7 +156,7 @@ L'equivalente di «solo SQL scritto a mano» del CMS:
 - Si tengono le impostazioni di `create-next-app` 16.4: `cacheComponents` e `partialPrefetching` accesi.
 - **`afConsole()`** (`src/lib/af-console.ts`, `server-only`) è una funzione `"use cache"`: `cacheTag()` con le aree
   dichiarate, `cacheLife("max")`, e dentro una POST senza opzioni di cache, che dopo 10 s si arrende (2026-10-11, da
-  ZenFit: senza, un CMS fermo terrebbe ferme build, pagine, webhook e moduli). Di `../HelloCMS/docs/frontend.md` §2
+  ZenFit: senza, un CMS fermo terrebbe ferme build, pagine, webhook e moduli). Di `../AF-Console/docs/frontend.md` §2
   restano l'header `accept: application/graphql-response+json` e l'errore per una risposta senza `data` o con
   `errors`. La mutation `submitForm` parte fuori dalla cache. Niente `cache()` di React: una voce di `"use cache"`
   serve già `generateMetadata` e la pagina con una richiesta sola.
@@ -169,7 +169,7 @@ L'equivalente di «solo SQL scritto a mano» del CMS:
   tutti gli indirizzi della sitemap, nelle due modalità e con la stessa funzione. Un contenuto nuovo si genera alla
   prima visita e resta. Il tetto è un sito con migliaia di contenuti, la cui build li genera tutti: la via d'uscita è
   dare a `generateStaticParams` solo i più recenti.
-- **Il webhook** (`POST /api/revalidate`, `../HelloCMS/docs/frontend.md` §12): segreto confrontato con
+- **Il webhook** (`POST /api/revalidate`, `../AF-Console/docs/frontend.md` §12): segreto confrontato con
   `timingSafeEqual`, solo i tag conosciuti, `revalidateTag(tag, { expire: 0 })`. **Scelta dell'utente** (dal
   prototipo): dopo un salvataggio basta ricaricare una volta, invece di servire la pagina di prima mentre si prepara la
   nuova (`"max"`); è anche ciò che la guida di Next indica per un webhook. Il tetto: se il CMS non risponde proprio
@@ -201,7 +201,7 @@ L'equivalente di «solo SQL scritto a mano» del CMS:
 - **Scelta dell'utente** (2026-10-08, come nel prototipo): la home è un indirizzo come gli altri, nel catch-all
   facoltativo, e le sezioni della Home stanno nel ramo `Page` di `Pagina`. Il prezzo: ogni pagina chiede anche i
   gruppi della Home, che per lei valgono `null`, e il costo della query cresce con loro (§11 di
-  `../HelloCMS/docs/frontend.md`). **Scartata**: una rotta `(home)` con una query `Home` sua.
+  `../AF-Console/docs/frontend.md`). **Scartata**: una rotta `(home)` con una query `Home` sua.
 - La rotta sceglie il template con uno `switch` su `__typename` e, per le pagine, su `template.templateName`; un
   componente per ramo o template in `src/templates/`, che riceve il suo ramo già letto e non fa richieste.
 - **Scartate** (dal prototipo): una prima query che sceglie il template e poi quella del template; una query per post
@@ -223,7 +223,7 @@ L'equivalente di «solo SQL scritto a mano» del CMS:
   il suo proxy in `src/proxy.ts`, il plugin in `next.config.ts`, le pagine sotto `src/app/[locale]/`. La lingua della
   richiesta viene da `next/root-params`, come vogliono le guide di Next 16.4 e di next-intl, senza
   `setRequestLocale`.
-- Gli indirizzi sono quelli del CMS (`../HelloCMS/docs/frontend.md` §8): `localePrefix: "as-needed"`, la predefinita
+- Gli indirizzi sono quelli del CMS (`../AF-Console/docs/frontend.md` §8): `localePrefix: "as-needed"`, la predefinita
   senza prefisso, sempre con la barra finale (`trailingSlash: true`). Un `/it/…` scritto a mano porta allo stesso
   indirizzo senza prefisso.
 - La lingua è quella dell'indirizzo: `localeDetection: false` e `localeCookie: false`, così il sito resta senza
@@ -280,7 +280,7 @@ Dal prototipo, come l'ha voluto l'utente:
   traduzioni pubblicate, con `x-default` sulla lingua predefinita. Il layout dà il `metadataBase` e il modello del
   titolo, da `generalSettings`. **Scelta dell'utente** (2026-10-10): senza l'indirizzo del sito vale quello di
   produzione di Vercel, così canonici, sitemap e JSON-LD non restano percorsi.
-- `src/app/sitemap.ts` (Q12 di `../HelloCMS/docs/wp-queries.md`, a pagine di 100) e `src/app/robots.ts`, statici e
+- `src/app/sitemap.ts` (Q12 di `../AF-Console/docs/wp-queries.md`, a pagine di 100) e `src/app/robots.ts`, statici e
   aggiornati dal webhook come le pagine. **Scelta dell'utente** (2026-10-10): coi contenuti la loro ultima modifica,
   i termini tutti, a pagine, e col CMS gli archivi, che l'API non elenca, dalle voci interne dei menu.
 - Dati strutturati in JSON-LD: `Organization` dall'anagrafica nel layout, col logo; `WebSite` in home;
@@ -637,7 +637,7 @@ MAIL_FROM="Demo <sito@demo.example>"       # in produzione
 
 **I controlli**: `npm run check` è lint senza avvisi, tipi (`next typegen` e `tsc`) e test; `npm run test:e2e` fa la
 build senza CMS e la prova in Chromium, WebKit e Firefox. Il test col CMS vuole `AF_CONSOLE_URL` e `AF_CONSOLE_KEY`, e
-senza si salta: nel modello gira in locale contro `../HelloCMS`, nella CI di un sito col CMS mancare la chiave è un
+senza si salta: nel modello gira in locale contro `../AF-Console`, nella CI di un sito col CMS mancare la chiave è un
 errore. La CI del modello fa `check`, la build senza CMS e i test nel browser.
 
 | Test                           | Cosa prova                                                                                               |
@@ -681,7 +681,7 @@ Stato: completate tutte, da S1 a S11.
     `not-found` ed `error`;
   - i test di `messages`, `queries` (con l'audit di `usesCms()`), `revalidate` e dell'ambiente; nel test col CMS la
     query `Layout`, le lingue e la parità di `Layout`.
-- **Completa quando**: `npm run check` è verde; `/` e `/en/` rendono il layout col nome del sito, da `../HelloCMS` in
+- **Completa quando**: `npm run check` è verde; `/` e `/en/` rendono il layout col nome del sito, da `../AF-Console` in
   locale e da `content/`, e la build li dà statici; `/it/` porta a `/`; il webhook risponde 401 senza il segreto, 400
   senza tag conosciuti, 200 coi tag e 404 senza CMS; una chiave che manca in `en.json` ferma `check`.
 - **Completata** (2026-10-08). Deviazioni: i messaggi hanno già `navigation.header` e `footer` oltre a `site`, perché
@@ -704,8 +704,8 @@ Stato: completate tutte, da S1 a S11.
   - i test: i casi di `content.test.ts`; nel test col CMS la parità di `Home` e `Pagina` per ogni indirizzo, e i
     percorsi del menu.
 - **Completa quando**: ogni indirizzo di «Demo» risponde nelle due modalità, con una richiesta sola al CMS oltre a
-  `Layout`; `/non-esiste/` dà un 404 con la testata; la parità passa contro `../HelloCMS`; un contenuto salvato nel CMS
-  cambia la pagina senza deploy; la build dà statica ogni pagina.
+  `Layout`; `/non-esiste/` dà un 404 con la testata; la parità passa contro `../AF-Console`; un contenuto salvato nel
+  CMS cambia la pagina senza deploy; la build dà statica ogni pagina.
 - **Completata** (2026-10-08). Deviazioni: per scelta dell'utente niente query `Home` né `@languages` (D6): la home
   passa da `Pagina` nel catch-all facoltativo `[[...uri]]`, e la testata la rende la pagina; `TermLinks` arriva qui,
   perché l'articolo mostra i termini; la query `Uris` chiede tutti i contenuti e i termini e salta gli `uri` nulli, e
@@ -756,7 +756,7 @@ Stato: completate tutte, da S1 a S11.
   modello», col CMS e senza.
 - **Completa quando**: ogni pagina ha titolo, descrizione, canonico e hreflang con `x-default`; la sitemap elenca gli
   indirizzi di Q12, e senza CMS tutti i file; i redirect di «Demo» rispondono 308 e 307, e una partenza doppia o un
-  giro fermano `check`; una build di produzione in locale legge da `../HelloCMS`, e un'altra senza CMS da `content/`.
+  giro fermano `check`; una build di produzione in locale legge da `../AF-Console`, e un'altra senza CMS da `content/`.
 - **Completata** (2026-10-08). Deviazioni: `opengraph-image.png` sta in `src/app/[locale]/`, perché in `src/app/` non
   avrebbe il `metadataBase` del layout; il modello del titolo è un testo, `site.titleTemplate`; la 404 ha il suo titolo,
   con `notFound()` anche in `generateMetadata`; le partenze dei redirect finiscono con la barra, perché Next le
@@ -893,7 +893,7 @@ Stato: completate tutte, da S1 a S11.
 | Cosa                                      | Aggancio                                                                          |
 | ----------------------------------------- | --------------------------------------------------------------------------------- |
 | Banner dei cookie e script di terzi       | `config/scripts.json` per categoria di consenso, e un banner che li carica dopo  |
-| Ricerca                                   | Q13 di `../HelloCMS/docs/wp-queries.md`, in una pagina sua                        |
+| Ricerca                                   | Q13 di `../AF-Console/docs/wp-queries.md`, in una pagina sua                      |
 | Anteprima delle bozze                     | quella del CMS (§6 del suo piano), con `draftMode()` di Next                      |
 | Post type del cliente                     | un ramo in `Pagina` e un template; il README dice i passi                         |
 | Corpo degli articoli come in WPGraphQL    | `content` ed `excerpt` (L1 del CMS) al posto della sezione `articolo`             |

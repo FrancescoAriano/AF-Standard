@@ -105,7 +105,7 @@ export function readNode<Schema extends z.ZodType>(uri: string, schema: Schema):
   return entry ? parse(entry.file, entry.data, schema) : null;
 }
 
-// Ciò che il CMS calcola (§9 di `../HelloCMS/docs/frontend.md`)
+// Ciò che il CMS calcola (§9 di `../AF-Console/docs/frontend.md`)
 
 /** Una pagina di contenuti, come una connection del CMS: gli indirizzi al posto dei nodi */
 type Page = { pageInfo: { hasNextPage: boolean; endCursor: string | null }; uris: string[] };

@@ -1,4 +1,4 @@
-// Contro il CMS vero: in locale ../HelloCMS col seed «Demo», nella CI di un sito col CMS il suo progetto. Senza
+// Contro il CMS vero: in locale ../AF-Console col seed «Demo», nella CI di un sito col CMS il suo progetto. Senza
 // AF_CONSOLE_URL e AF_CONSOLE_KEY si salta
 
 import { readFileSync } from "node:fs";

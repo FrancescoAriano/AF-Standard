@@ -10,7 +10,9 @@ const bodySchema = z.object({ tags: z.array(z.string()) });
 
 const isTag = (tag: string): tag is AfConsoleTag => AF_CONSOLE_TAGS.some((known) => known === tag);
 
-/** Il webhook del CMS (§12 di `../HelloCMS/docs/frontend.md`): scade subito le aree che una modifica ha scritto (D5) */
+/**
+ * Il webhook del CMS (§12 di `../AF-Console/docs/frontend.md`): scade subito le aree che una modifica ha scritto (D5)
+ */
 export async function POST(request: Request) {
   if (!usesCms()) return new Response("Il sito non legge il CMS", { status: 404 });
 

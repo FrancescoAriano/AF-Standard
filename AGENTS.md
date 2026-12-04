@@ -10,10 +10,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # AF Standard
 
-La base da cui nascono i siti dell'agenzia: un sito Next completo che legge i contenuti da AF Console (`../HelloCMS`) o,
-senza CMS, dai file di `content/`. Un sito nuovo nasce copiandolo. È la ricostruzione da zero di
+La base da cui nascono i siti dell'agenzia: un sito Next completo che legge i contenuti da AF Console (`../AF-Console`)
+o, senza CMS, dai file di `content/`. Un sito nuovo nasce copiandolo. È la ricostruzione da zero di
 `../HelloStandard-prototipo`, che vale solo come riferimento funzionale e visivo: il suo codice non si copia né si
-adatta. Il piano è `docs/plan.md`; l'API del CMS è in `../HelloCMS/docs/frontend.md`.
+adatta. Il piano è `docs/plan.md`; l'API del CMS è in `../AF-Console/docs/frontend.md`.
 
 ## Protocollo di sessione
 
@@ -25,7 +25,7 @@ Una sessione lavora su una fase S di `docs/plan.md`, e la chiude con un commit s
 2. `docs/plan.md`, §1–§4 e la fase da fare;
 3. `docs/architecture.md`, se esiste (nasce in S1);
 4. le ultime tre voci di `docs/journal.md`;
-5. le parti di `../HelloCMS/docs/frontend.md` che la fase usa;
+5. le parti di `../AF-Console/docs/frontend.md` che la fase usa;
 6. in `node_modules/next/dist/docs/`, le guide delle API di Next che la fase tocca.
 
 **Durante**: se una decisione del §2 del piano non regge, fermati e chiedi. Non la cambi in silenzio, e non riproponi
@@ -43,13 +43,13 @@ Codice e documenti stanno nello stesso commit: niente commit `docs: …` a parte
 
 ## File di contesto
 
-| File                           | Contiene                                                                   | Si aggiorna                                                  |
-| ------------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `AGENTS.md`                    | regole valide sempre                                                       | di rado, solo con una regola nuova confermata dall'utente    |
-| `docs/plan.md`                 | decisioni, pagine di «Demo» e fasi                                         | lo stato delle fasi; le decisioni cambiano solo con l'utente |
-| `docs/architecture.md`         | com'è il sito oggi: stack, struttura, pattern canonici, deviazioni, perché | riscritto dove cambia, senza storia                          |
-| `docs/journal.md`              | cosa è successo, sessione per sessione                                     | una voce nuova in cima, le vecchie non si riscrivono         |
-| `../HelloCMS/docs/frontend.md` | l'API del CMS, per chi costruisce il sito                                  | nel CMS                                                      |
+| File                             | Contiene                                                                   | Si aggiorna                                                  |
+| -------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `AGENTS.md`                      | regole valide sempre                                                       | di rado, solo con una regola nuova confermata dall'utente    |
+| `docs/plan.md`                   | decisioni, pagine di «Demo» e fasi                                         | lo stato delle fasi; le decisioni cambiano solo con l'utente |
+| `docs/architecture.md`           | com'è il sito oggi: stack, struttura, pattern canonici, deviazioni, perché | riscritto dove cambia, senza storia                          |
+| `docs/journal.md`                | cosa è successo, sessione per sessione                                     | una voce nuova in cima, le vecchie non si riscrivono         |
+| `../AF-Console/docs/frontend.md` | l'API del CMS, per chi costruisce il sito                                  | nel CMS                                                      |
 
 Un pattern canonico in `docs/architecture.md` è un rimando al file che fa da modello, non codice copiato: il file di
 codice resta sempre vero, una copia invecchia.

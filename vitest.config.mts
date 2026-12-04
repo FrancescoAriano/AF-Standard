@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import { defineConfig } from "vitest/config";
 
-// Il .env di sviluppo, come lo legge Next: senza, il test col CMS si salterebbe anche con ../HelloCMS acceso
+// Il .env di sviluppo, come lo legge Next: senza, il test col CMS si salterebbe anche con ../AF-Console acceso
 if (existsSync(".env")) process.loadEnvFile(".env");
 
 export default defineConfig({

@@ -12,7 +12,7 @@ export const routing = defineRouting({
   alternateLinks: false,
 });
 
-/** La home di una lingua: `/` per la predefinita, `/{lingua}/` per le altre (§8 di `../HelloCMS/docs/frontend.md`) */
+/** La home di una lingua: `/` per la predefinita, `/{lingua}/` per le altre (§8 di `../AF-Console/docs/frontend.md`) */
 export function homePath(locale: Locale): string {
   return locale === routing.defaultLocale ? "/" : `/${locale}/`;
 }

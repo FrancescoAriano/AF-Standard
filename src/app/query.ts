@@ -1,5 +1,5 @@
-// Gli indirizzi di tutto il sito (Q12 di `../HelloCMS/docs/wp-queries.md`), per `generateStaticParams` del catch-all e
-// per la sitemap, in ogni lingua e a pagine di 100: i contenuti con la data dell'ultima modifica, e i termini con dei
+// Gli indirizzi di tutto il sito (Q12 di `../AF-Console/docs/wp-queries.md`), per `generateStaticParams` del catch-all
+// e per la sitemap, in ogni lingua e a pagine di 100: i contenuti con la data dell'ultima modifica, e i termini con dei
 // contenuti. I contenuti senza indirizzi, come i popup, hanno `uri` nullo. Aree: posts; i termini anche taxonomies
 
 export const URIS = /* GraphQL */ `

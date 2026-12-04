@@ -30,7 +30,7 @@ export function linkProps(link: Link | null) {
 
 type Details = LayoutQuery["details"];
 
-/** La sede da mostrare: l'operativa, se c'è (§10 di `../HelloCMS/docs/frontend.md`) */
+/** La sede da mostrare: l'operativa, se c'è (§10 di `../AF-Console/docs/frontend.md`) */
 export function officeOf(details: Details): Office | null {
   return details.operatingOffice ?? details.registeredOffice;
 }

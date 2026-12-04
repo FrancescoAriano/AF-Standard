@@ -4,7 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 
 import { cmsEnv } from "./env";
 
-/** Le aree del webhook (§12 di `../HelloCMS/docs/frontend.md`): ogni chiamata dichiara tutte quelle che legge */
+/** Le aree del webhook (§12 di `../AF-Console/docs/frontend.md`): ogni chiamata dichiara tutte quelle che legge */
 export const AF_CONSOLE_TAGS = ["posts", "taxonomies", "media", "details", "project"] as const;
 
 export type AfConsoleTag = (typeof AF_CONSOLE_TAGS)[number];
